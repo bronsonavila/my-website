@@ -6,7 +6,10 @@ import { ProjectsSection } from '@/components/home/ProjectsSection'
 
 export default async function Home() {
   return (
-    <div className="mx-auto max-w-screen-md space-y-24 px-6 pt-12 pb-24 font-sans md:px-8 md:pt-20 md:pb-32 lg:pt-24">
+    <main
+      id="main"
+      className="mx-auto max-w-screen-md space-y-24 px-6 pt-12 pb-24 font-sans md:px-8 md:pt-20 md:pb-32 lg:pt-24"
+    >
       <IntroSection />
 
       <AboutSection />
@@ -16,6 +19,6 @@ export default async function Home() {
       <ProjectsSection />
 
       <GalleriesSection />
-    </div>
+    </main>
   )
 }

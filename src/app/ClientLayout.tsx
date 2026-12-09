@@ -1,18 +1,14 @@
 'use client'
 
-import { ReactNode, useCallback, useState } from 'react'
+import { ReactNode } from 'react'
 import SpaceBackground from '@/components/space-background'
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
-  const [isCanvasReady, setCanvasReady] = useState(false)
-
-  const handleCanvasReady = useCallback(() => setCanvasReady(true), [])
-
   return (
     <>
-      <SpaceBackground onReady={handleCanvasReady} />
+      <SpaceBackground />
 
-      <div style={{ opacity: isCanvasReady ? 1 : 0 }}>{children}</div>
+      {children}
     </>
   )
 }

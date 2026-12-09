@@ -4,5 +4,5 @@ import { cn } from '@/lib/utils'
 export type SkeletonProps = React.HTMLAttributes<HTMLDivElement>
 
 export function Skeleton({ className, ...props }: SkeletonProps) {
-  return <div className={cn('bg-muted animate-pulse rounded-md', className)} {...props} />
+  return <div className={cn('bg-muted rounded-md motion-safe:animate-pulse', className)} {...props} />
 }
