@@ -1,10 +1,6 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
-
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-background: var(--background);
   --color-border: var(--border);
@@ -26,7 +22,6 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 :root {
@@ -34,7 +29,6 @@
 }
 
 .dark {
-  --accent-foreground: oklch(0.984 0.003 247.858);
   --accent: oklch(1 0 0 / 10%);
   --background: oklch(0.124 0.019 270);
   --border: oklch(1 0 0 / 10%);
@@ -45,7 +39,6 @@
   --muted: oklch(0.279 0.041 260.031);
   --primary-foreground: oklch(0.208 0.042 265.755);
   --primary: oklch(0.929 0.013 255.508);
-  --ring: var(--star);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.279 0.041 260.031);
   --star: rgb(255 220 180);
@@ -74,19 +67,10 @@
     @apply cursor-pointer;
   }
 
-  code,
-  kbd,
-  samp,
-  pre {
-    @apply font-mono;
-  }
-
-  pre {
-    @apply bg-muted text-foreground/90 border-border overflow-x-auto rounded-lg border p-4;
-  }
-
-  :not(pre) > code {
-    @apply bg-muted/60 border-border rounded border px-1.5 py-0.5;
+  /* Component hover and focus utilities take precedence over this default. */
+  a:hover,
+  a:focus-visible {
+    color: var(--star);
   }
 }
 
@@ -106,9 +90,4 @@
   outline-offset: 4px;
   --tw-ring-shadow: 0 0 #0000;
   --tw-ring-offset-shadow: 0 0 #0000;
-}
-
-a:hover,
-a:focus-visible {
-  color: var(--star);
 }
