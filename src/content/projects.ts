@@ -8,7 +8,7 @@ export const projects: Project[] = [
     hook: "Answers from an organization's own documents, with the page cited.",
     tier: 'flagship',
     tech: ['RAG', 'Python', 'FastAPI', 'AWS CDK', 'LLM Evaluation'],
-    links: { live: 'https://www.myhui.ai/', caseStudy: '/work/myhui-ai' }
+    links: { live: 'https://www.myhui.ai/' }
   },
   {
     slug: 'hi-lane-ai',

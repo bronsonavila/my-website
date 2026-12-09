@@ -24,8 +24,7 @@ export const roles: Role[] = [
         text: 'Protected answer quality with regression evaluations and automated tests for tenant isolation and access control. Routed all customer data through zero-data-retention AI models.'
       }
     ],
-    tech: ['Python', 'FastAPI', 'AWS CDK', 'RAG', 'LLM Evaluation'],
-    caseStudy: 'myhui-ai'
+    tech: ['Python', 'FastAPI', 'AWS CDK', 'RAG', 'LLM Evaluation']
   },
   {
     id: 'technology-consultant',

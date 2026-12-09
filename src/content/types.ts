@@ -33,7 +33,6 @@ export type Role = {
   location: string
   outcomes: Outcome[] // 2–3
   tech: string[] // at most 5
-  caseStudy?: string // slug under /work
 }
 
 export type Project = {
@@ -42,7 +41,7 @@ export type Project = {
   hook: string
   tier: 'flagship' | 'featured' | 'minor'
   tech: string[]
-  links: { live?: string; source?: string; caseStudy?: string }
+  links: { live?: string; source?: string }
 }
 
 export type ImageVariant = { src: string; width: number; height: number }
@@ -58,13 +57,3 @@ export type GalleryPhoto = {
 export type GallerySlug = 'kyiv' | 'chernobyl' | 'appalachian-trail'
 export type GalleryMeta = { slug: GallerySlug; title: string; year: string; intro: string }
 export type Gallery = GalleryMeta & { cover: GalleryPhoto; photos: GalleryPhoto[] } // display order
-
-export type CaseStudyMeta = {
-  slug: string
-  title: string
-  summary: string
-  role: string
-  period: string
-  stack: string[]
-  published: YearMonth
-}

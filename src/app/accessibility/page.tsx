@@ -79,14 +79,6 @@ export default function AccessibilityPage() {
                 27 of the 83 gallery photos have no caption yet. Until I write them, their alt text is a generic label
                 such as &ldquo;Kyiv photo 3&rdquo;.
               </li>
-              <li>
-                The{' '}
-                <Link className={LINK} href="/work/myhui-ai">
-                  MyHui AI case study
-                </Link>{' '}
-                has placeholders where a screenshot and a screen recording will go. Each one is labelled as a
-                placeholder and describes what will appear there.
-              </li>
             </ul>
           </section>
 
