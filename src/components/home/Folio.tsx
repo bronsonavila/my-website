@@ -432,8 +432,14 @@ export function Folio({ className }: { className?: string }) {
     let frame = 0
     let previous = 0
     let sizeDirty = true
+    let ceiling = 1
+    let floor = -1
     let light = lightFrom(honoluluSky(new Date()))
     let lightAt = 0
+
+    const surface = canvas.parentElement ?? canvas
+    const topBoundary = surface.querySelector<HTMLElement>('[data-folio-top]')
+    const bottomBoundary = surface.querySelector<HTMLElement>('[data-folio-bottom]')
 
     gl.clearColor(0, 0, 0, 0)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -466,12 +472,18 @@ export function Folio({ className }: { className?: string }) {
       }
 
       if (sizeDirty) {
-        const { width, height } = canvas.getBoundingClientRect()
+        const { width, height, top } = canvas.getBoundingClientRect()
         const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3_400_000 / Math.max(1, width * height)))
         canvas.width = Math.max(1, Math.round(width * density))
         canvas.height = Math.max(1, Math.round(height * density))
         gl.viewport(0, 0, canvas.width, canvas.height)
         aspect = width / Math.max(1, height)
+        // Reserve real text bounds, including wrapped lines and loaded fonts. The canvas stays
+        // full size while the projection fits into this clear vertical space.
+        const topEdge = topBoundary?.getBoundingClientRect().bottom ?? top
+        const bottomEdge = bottomBoundary?.getBoundingClientRect().top ?? top + height
+        ceiling = 1 - (2 * (topEdge - top + 16)) / Math.max(1, height)
+        floor = 1 - (2 * (bottomEdge - top - 24)) / Math.max(1, height)
         sizeDirty = false
       }
 
@@ -511,15 +523,35 @@ export function Folio({ className }: { className?: string }) {
       const flat = Math.hypot(backX, backZ)
       const rightX = backZ / flat
       const rightZ = -backX / flat
+      const upX = rightZ * backY
+      const upY = rightX * backZ - rightZ * backX
+      const upZ = -rightX * backY
 
       writeLeaves(data, planes, elapsed / SECONDS_PER_LEAF + 0.37 + look.x * 0.3)
       gl.bufferSubData(gl.ARRAY_BUFFER, FLOOR_VERTICES * FLOATS * 4, leafData)
 
+      // Fit the actual projected paper bounds, including the current turn and pointer angle.
+      // At the supplied desktop/phone sizes this leaves the original framing intact. Shorter
+      // windows and larger text get a smaller folio instead of paper crossing the headline.
+      let low = Infinity
+      let high = -Infinity
+      for (let i = 0; i < leafData.length; i += FLOATS) {
+        const x = leafData[i] - eyeX
+        const y = leafData[i + 1] - eyeY
+        const z = leafData[i + 2] - eyeZ
+        const depth = -(x * backX + y * backY + z * backZ)
+        const projected = (FOCAL * (x * upX + y * upY + z * upZ)) / depth
+        low = Math.min(low, projected)
+        high = Math.max(high, projected)
+      }
+      const fit = Math.min(1, Math.max(0.01, ceiling - floor) / (high - low))
+      const lift = Math.min(ceiling - high * fit, Math.max(floor - low * fit, 0.2 + 0.04 * wide))
+
       gl.uniform3f(at.camEye, eyeX, eyeY, eyeZ)
       gl.uniform3f(at.camFwd, -backX, -backY, -backZ)
       gl.uniform3f(at.camRight, rightX, 0, rightZ)
-      gl.uniform3f(at.camUp, rightZ * backY, rightX * backZ - rightZ * backX, -rightX * backY)
-      gl.uniform4f(at.lens, FOCAL / aspect, FOCAL, centre - (0.048 * size) / aspect, 0.2 + 0.04 * wide)
+      gl.uniform3f(at.camUp, upX, upY, upZ)
+      gl.uniform4f(at.lens, (FOCAL * fit) / aspect, FOCAL * fit, centre - (0.048 * size) / aspect, lift)
       gl.uniform3f(at.eye, eyeX, eyeY, eyeZ)
       gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
       gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
@@ -582,8 +614,9 @@ export function Folio({ className }: { className?: string }) {
     })
     const pauseObserver = new MutationObserver(onVisibility)
 
-    const surface = canvas.parentElement ?? canvas
     resize.observe(canvas)
+    if (topBoundary) resize.observe(topBoundary)
+    if (bottomBoundary) resize.observe(bottomBoundary)
     intersection.observe(canvas)
     pauseObserver.observe(document.documentElement, { attributes: true, attributeFilter: [SKY_PAUSED_ATTRIBUTE] })
     surface.addEventListener('pointermove', onPointer, { passive: true })
