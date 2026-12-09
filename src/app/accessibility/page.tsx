@@ -62,8 +62,8 @@ export default function AccessibilityPage() {
               <li>On a touch screen, swipe left or right to change the photo.</li>
               <li>The browser Back button closes an open gallery.</li>
               <li>
-                The sky in the background moves slowly. It stays still if your device asks for reduced motion, and on
-                small screens. It pauses while a gallery is open.
+                The decorative sculpture responds to a mouse pointer. It stays still on touch screens and when your
+                device asks for reduced motion. Rendering pauses off screen and in hidden tabs.
               </li>
               <li>Images have alt text.</li>
             </ul>

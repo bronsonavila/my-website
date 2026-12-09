@@ -12,7 +12,7 @@ export function GalleriesSection() {
 
   return (
     <Section id="photographs" label="Photographs">
-      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-3">
+      <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
         {galleries.map((gallery) => {
           const isOpen = active?.slug === gallery.slug
 
@@ -31,10 +31,10 @@ export function GalleriesSection() {
                 <DialogTrigger asChild>
                   <button
                     aria-label={`Open ${gallery.title} gallery`}
-                    className="group block w-full text-left"
+                    className="group grid w-full grid-cols-[6rem_1fr] items-center gap-5 text-left sm:block"
                     type="button"
                   >
-                    <span className="bg-muted relative block aspect-[3/2] overflow-hidden sm:aspect-[4/5]">
+                    <span className="bg-muted relative block aspect-[3/2] overflow-hidden sm:aspect-[3/2]">
                       {/* Exported WebP variants already supply responsive images. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -43,12 +43,12 @@ export function GalleriesSection() {
                         className="absolute inset-0 h-full w-full object-cover brightness-[0.82] saturate-[0.8] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
                         decoding="async"
                         loading="lazy"
-                        sizes="(min-width: 1344px) 416px, (min-width: 640px) 31vw, 100vw"
+                        sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"
                         style={{ backgroundImage: `url(${gallery.cover.blurDataURL})`, backgroundSize: 'cover' }}
                       />
                     </span>
 
-                    <span className="mt-3 flex items-baseline justify-between gap-4 text-[0.875rem]">
+                    <span className="flex items-baseline justify-between gap-3 text-[0.8125rem] sm:mt-3 sm:text-[0.875rem]">
                       <span className="quiet-link-in">{gallery.title}</span>
 
                       <span className="text-faint tabular-nums">{gallery.year}</span>

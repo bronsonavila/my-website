@@ -15,7 +15,7 @@ export function Section({ children, className, id, label }: SectionProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className={cn('page grid-12 scroll-mt-10 gap-y-6 pt-28 md:pt-40', className)}
+      className={cn('page grid-12 scroll-mt-10 gap-y-6 pt-20 md:pt-28', className)}
       id={id}
     >
       <h2 className="reveal text-faint text-[0.875rem] md:col-span-3" id={headingId}>

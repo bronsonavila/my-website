@@ -38,7 +38,7 @@
   --border: oklch(0.95 0.01 85 / 11%);
   --destructive-foreground: var(--primary-foreground);
   --destructive: oklch(0.704 0.191 22.216);
-  --faint: oklch(0.55 0.008 80);
+  --faint: oklch(0.66 0.008 80);
   --foreground: oklch(0.93 0.009 85);
   --muted-foreground: oklch(0.7 0.01 80);
   --muted: oklch(0.24 0.005 75);
@@ -165,25 +165,24 @@
     background-size: 100% 1px;
   }
 
-  /* The hero's WebGL swell fades in once its first frame is drawn. */
-  .swell {
+  /* The reserved canvas leaves a clean graphite field if WebGL is unavailable. */
+  .folio {
     opacity: 0;
-    transition: opacity 2.4s var(--ease-quiet);
+    transition: opacity 1.2s var(--ease-quiet);
   }
 
-  .swell[data-ready] {
+  .folio[data-ready] {
     opacity: 1;
   }
 
-  /* Hovering one row of the work index quiets the others. */
+  /* A local highlight preserves the contrast of every neighboring row. */
   .work-list a {
-    transition: opacity 0.5s var(--ease-quiet);
+    transition: background-color 0.3s var(--ease-quiet);
   }
 
-  @media (hover: hover) {
-    .work-list:has(a:hover) a:not(:hover) {
-      opacity: 0.32;
-    }
+  .work-list a:hover,
+  .work-list a:focus-visible {
+    background-color: var(--accent);
   }
 
   /* Opening sequence. Lines slide up out of a mask; smaller pieces fade up. Order comes from --i. */
@@ -205,20 +204,15 @@
     animation-delay: calc(var(--i, 0) * 120ms + 60ms);
   }
 
-  /* Sections settle in as they enter the viewport, only where scroll timelines exist. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .rise,
     .rise-line,
     .reveal {
       animation: none !important;
+    }
+
+    .folio {
+      transition: none;
     }
   }
 }

@@ -8,7 +8,7 @@ export const site: Site = {
     "Full-stack software engineer and former Hawaii attorney. Building MyHui AI, a RAG service that answers questions from an organization's documents with page-level citations.",
   lede: 'Software engineer and former attorney, based in Honolulu.',
   about: [
-    "I've built web applications for eight years, mostly in React and TypeScript. Right now I'm building MyHui AI, which answers questions from an organization's own documents and cites the page each answer comes from.",
+    'I build web applications with React, TypeScript and Python. Eight years across software companies, civic organizations and consulting for Hawaii legal organizations.',
     'Before software, I practiced law in Hawaii: criminal defense, civil rights litigation and legislative policy.'
   ],
   location: 'Honolulu, HI · HST',
