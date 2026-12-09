@@ -8,21 +8,19 @@ type SectionProps = {
   label: string
 }
 
-// A small label in the left column; the content takes the rest.
+// A quiet hairline rule and monospace label in the left column; the content takes the rest.
 export function Section({ children, className, id, label }: SectionProps) {
   const headingId = `${id}-heading`
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className={cn('page grid-12 scroll-mt-10 gap-y-6 pt-20 md:pt-28', className)}
-      id={id}
-    >
-      <h2 className="reveal text-faint text-[0.875rem] md:col-span-3" id={headingId}>
-        {label}
-      </h2>
+    <section aria-labelledby={headingId} className={cn('page scroll-mt-10 pt-16 md:pt-24', className)} id={id}>
+      <div className="grid-12 gap-y-6 border-t pt-7 md:pt-9">
+        <h2 className="label md:col-span-3 md:pt-0.5" id={headingId}>
+          {label}
+        </h2>
 
-      <div className="min-w-0 md:col-span-9">{children}</div>
+        <div className="min-w-0 md:col-span-9">{children}</div>
+      </div>
     </section>
   )
 }

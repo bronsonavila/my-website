@@ -62,8 +62,8 @@ export default function AccessibilityPage() {
               <li>On a touch screen, swipe left or right to change the photo.</li>
               <li>The browser Back button closes an open gallery.</li>
               <li>
-                The decorative sculpture responds to a mouse pointer. It stays still on touch screens and when your
-                device asks for reduced motion. Rendering pauses off screen and in hidden tabs.
+                The decorative sculpture moves slowly and responds to a mouse pointer. It stays still when your device
+                asks for reduced motion. Rendering pauses off screen, in hidden tabs, and while a photo gallery is open.
               </li>
               <li>Images have alt text.</li>
             </ul>

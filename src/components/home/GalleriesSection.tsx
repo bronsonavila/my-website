@@ -17,7 +17,7 @@ export function GalleriesSection() {
           const isOpen = active?.slug === gallery.slug
 
           return (
-            <li className="reveal" key={gallery.slug}>
+            <li key={gallery.slug}>
               <GalleryDialog
                 gallery={gallery}
                 onOpenChange={(nextOpen) => {
@@ -34,13 +34,13 @@ export function GalleriesSection() {
                     className="group grid w-full grid-cols-[6rem_1fr] items-center gap-5 text-left sm:block"
                     type="button"
                   >
-                    <span className="bg-muted relative block aspect-[3/2] overflow-hidden sm:aspect-[3/2]">
+                    <span className="bg-muted relative block aspect-[3/2] overflow-hidden ring-1 ring-white/10 ring-inset sm:aspect-[3/2]">
                       {/* Exported WebP variants already supply responsive images. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         {...getGalleryImageSources(gallery.cover)}
                         alt=""
-                        className="absolute inset-0 h-full w-full object-cover brightness-[0.82] saturate-[0.8] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
+                        className="absolute inset-0 h-full w-full object-cover brightness-[0.86] saturate-[0.84] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
                         decoding="async"
                         loading="lazy"
                         sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"
@@ -51,7 +51,7 @@ export function GalleriesSection() {
                     <span className="flex items-baseline justify-between gap-3 text-[0.8125rem] sm:mt-3 sm:text-[0.875rem]">
                       <span className="quiet-link-in">{gallery.title}</span>
 
-                      <span className="text-faint tabular-nums">{gallery.year}</span>
+                      <span className="text-faint font-mono text-[0.75rem] tabular-nums">{gallery.year}</span>
                     </span>
                   </button>
                 </DialogTrigger>

@@ -165,10 +165,19 @@
     background-size: 100% 1px;
   }
 
+  /* Subtle static backdrop if WebGL is unavailable; fades cleanly into --background. */
+  .hero-surface {
+    background-image: radial-gradient(
+      62% 58% at 64% 44%,
+      oklch(0.24 0.008 78 / 32%) 0%,
+      oklch(0.165 0.004 75 / 0%) 72%
+    );
+  }
+
   /* The reserved canvas leaves a clean graphite field if WebGL is unavailable. */
   .folio {
     opacity: 0;
-    transition: opacity 1.2s var(--ease-quiet);
+    transition: opacity 1.1s var(--ease-quiet);
   }
 
   .folio[data-ready] {
@@ -177,6 +186,7 @@
 
   /* A local highlight preserves the contrast of every neighboring row. */
   .work-list a {
+    border-radius: var(--radius-md);
     transition: background-color 0.3s var(--ease-quiet);
   }
 
@@ -185,29 +195,14 @@
     background-color: var(--accent);
   }
 
-  /* Opening sequence. Lines slide up out of a mask; smaller pieces fade up. Order comes from --i. */
+  /* Opening sequence. Order comes from --i. */
   .rise {
-    animation: rise 1.2s var(--ease-quiet) both;
-    animation-delay: calc(var(--i, 0) * 90ms + 250ms);
-  }
-
-  .rise-mask {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
-  }
-
-  .rise-line {
-    display: block;
-    animation: rise-line 1.4s var(--ease-quiet) both;
-    animation-delay: calc(var(--i, 0) * 120ms + 60ms);
+    animation: rise 1.1s var(--ease-quiet) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 180ms);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rise,
-    .rise-line,
-    .reveal {
+    .rise {
       animation: none !important;
     }
 
@@ -221,19 +216,6 @@
   from {
     opacity: 0;
     transform: translateY(0.75rem);
-  }
-}
-
-@keyframes rise-line {
-  from {
-    transform: translateY(110%);
-  }
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem);
   }
 }
 

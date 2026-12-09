@@ -15,7 +15,7 @@ export function ContactSection() {
   return (
     <>
       <Section id="contact" label="Contact">
-        <div className="reveal space-y-6 text-[0.9375rem]">
+        <div className="space-y-6 text-[0.9375rem]">
           <p className="text-muted-foreground">{site.availability}</p>
 
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
@@ -42,9 +42,9 @@ export function ContactSection() {
         </div>
       </Section>
 
-      <footer className="page mt-28 md:mt-40">
+      <footer className="page mt-24 md:mt-36">
         <div className="text-faint flex items-baseline justify-between gap-6 border-t py-6 text-[0.8125rem]">
-          <p>© {new Date().getFullYear()}</p>
+          <p className="font-mono text-[0.75rem] tracking-[0.04em]">© {new Date().getFullYear()} · Honolulu, HI</p>
 
           <Link className="quiet-link-in" href="/accessibility">
             Accessibility
