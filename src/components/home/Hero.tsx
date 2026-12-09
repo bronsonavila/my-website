@@ -1,5 +1,4 @@
 import { Folio } from './Folio'
-import { SkyCaption } from './SkyCaption'
 import { site } from '@/content/site'
 import type { CSSProperties } from 'react'
 
@@ -39,7 +38,7 @@ export function Hero() {
       </div>
 
       <div
-        className="page relative mt-auto grid gap-4 pb-8 md:pb-12 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end xl:gap-8"
+        className="page relative mt-auto pb-8 md:pb-12"
         data-folio-bottom
       >
         <p
@@ -48,8 +47,6 @@ export function Hero() {
         >
           {site.lede}
         </p>
-        {/* The pages above are lit from where the sun really stands over Honolulu; this says where. */}
-        <SkyCaption className="w-[44ch] max-w-full xl:pb-2 xl:text-right" />
       </div>
     </header>
   )
