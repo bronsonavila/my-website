@@ -1,81 +1,86 @@
-'use client'
-
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { ExternalLink } from 'lucide-react'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useState } from 'react'
+import { projectImages } from '@/content/galleries.generated'
 import Image from 'next/image'
-import styles from './components.module.css'
+import Link from 'next/link'
+import type { Project } from '@/content/types'
 
-type ProjectCardProps = {
-  description: string
-  imageUrl?: string
-  name: string
-  technologies: string[]
-  url: string
+const LINK = 'inline-block py-1 underline decoration-1 underline-offset-4'
+
+export function TechList({ className, tech }: { className?: string; tech: string[] }) {
+  return (
+    <ul aria-label="Technologies" className={cn('flex flex-wrap gap-1.5', className)}>
+      {tech.slice(0, 5).map((item) => (
+        <li key={item}>
+          <Badge className="text-muted-foreground font-mono font-normal" variant="outline">
+            {item}
+          </Badge>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
-export function ProjectCard({ description, imageUrl, name, technologies, url }: ProjectCardProps) {
-  const [isLoaded, setIsLoaded] = useState(false)
+// Each link is its own tab stop. The project name is appended for screen readers so that
+// "Live site" and "Source" stay distinct when links are listed out of context.
+export function ProjectLinks({ className, project }: { className?: string; project: Project }) {
+  const { caseStudy, live, source } = project.links
+  const suffix = <span className="sr-only">: {project.name}</span>
 
   return (
-    <div
-      className={cn(
-        'relative flex gap-4 transition-all sm:grid sm:grid-cols-8 sm:gap-4 lg:hover:!opacity-100',
-        styles.projectCard
-      )}
-    >
-      {imageUrl && (
-        <a
-          aria-label={`${name} (opens in a new tab)`}
-          className="border-border group/image relative block h-14 w-20 shrink-0 overflow-hidden rounded border shadow-md transition-shadow sm:col-span-2 sm:aspect-[3/2] sm:h-auto sm:w-auto"
-          href={url}
-          rel="noreferrer noopener"
-          tabIndex={-1}
-          target="_blank"
-        >
-          {!isLoaded && <Skeleton className="absolute inset-0" />}
-
-          <Image
-            alt={name}
-            className="object-cover brightness-90 transition-all"
-            fill
-            onLoad={() => setIsLoaded(true)}
-            sizes="(min-width: 640px) 150px, 80px"
-            src={imageUrl}
-          />
-        </a>
+    <ul className={cn('flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium', className)}>
+      {caseStudy && (
+        <li>
+          <Link className={LINK} href={caseStudy}>
+            Case study{suffix}
+          </Link>
+        </li>
       )}
 
-      <div className="z-10 sm:col-span-6 md:pt-2">
-        <h3>
-          <a
-            aria-label={`${name} (opens in a new tab)`}
-            className={cn(
-              'text-foreground focus-visible:text-primary inline-flex items-baseline text-base leading-tight font-semibold hover:underline',
-              styles.title
-            )}
-            href={url}
-            rel="noreferrer noopener"
-            target="_blank"
-          >
-            <span className="inline-flex gap-2">
-              {name} <ExternalLink className="inline-block h-4 w-4 shrink-0" />
-            </span>
+      {live && (
+        <li>
+          <a className={LINK} href={live}>
+            Live site{suffix}
           </a>
-        </h3>
+        </li>
+      )}
 
-        <p className="text-muted-foreground mt-2 text-sm leading-normal">{description}</p>
+      {source && (
+        <li>
+          <a className={LINK} href={source}>
+            Source{suffix}
+          </a>
+        </li>
+      )}
+    </ul>
+  )
+}
 
-        <ul className="mt-2 flex flex-wrap" aria-label="Technologies used">
-          {technologies.map((tech) => (
-            <li key={tech} className="mt-2 mr-1.5">
-              <Badge variant="secondary">{tech}</Badge>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+export function ProjectCard({ project }: { project: Project }) {
+  const image = projectImages[project.slug]
+
+  return (
+    <article>
+      {image && (
+        <Image
+          alt={`Screenshot of ${project.name}`}
+          blurDataURL={image.blurDataURL}
+          className="border-border h-auto w-full rounded-lg border brightness-90"
+          height={image.height}
+          placeholder="blur"
+          sizes="(min-width: 1120px) 496px, (min-width: 640px) 45vw, 100vw"
+          src={image.src}
+          width={image.width}
+        />
+      )}
+
+      <h3 className="mt-5 font-serif text-2xl leading-tight">{project.name}</h3>
+
+      <p className="text-muted-foreground mt-2 max-w-prose leading-relaxed">{project.hook}</p>
+
+      <TechList className="mt-4" tech={project.tech} />
+
+      <ProjectLinks className="mt-3" project={project} />
+    </article>
   )
 }
