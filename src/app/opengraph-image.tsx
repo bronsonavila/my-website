@@ -27,7 +27,8 @@ const stars = createStars()
 const lede = site.title.replace(`${site.name} · `, '')
 
 export default async function Image() {
-  const [sans, mono] = await Promise.all([
+  const [serif, sans, mono] = await Promise.all([
+    readFile(join(process.cwd(), 'src/assets/fonts/Newsreader-Medium.ttf')),
     readFile(join(process.cwd(), 'src/assets/fonts/Geist-SemiBold.ttf')),
     readFile(join(process.cwd(), 'src/assets/fonts/GeistMono-Regular.ttf'))
   ])
@@ -71,7 +72,18 @@ export default async function Image() {
             top: 218
           }}
         >
-          <div style={{ display: 'flex', fontSize: 96, lineHeight: 1.1, letterSpacing: -4 }}>{site.name}</div>
+          <div
+            style={{
+              display: 'flex',
+              fontFamily: 'Newsreader',
+              fontWeight: 500,
+              fontSize: 96,
+              lineHeight: 1.1,
+              letterSpacing: -4
+            }}
+          >
+            {site.name}
+          </div>
           <div style={{ display: 'flex', marginTop: 26, fontSize: 32, color: '#bcc0d0', lineHeight: 1.3 }}>{lede}</div>
         </div>
         <div
@@ -94,6 +106,7 @@ export default async function Image() {
     {
       ...size,
       fonts: [
+        { name: 'Newsreader', data: serif, weight: 500, style: 'normal' },
         { name: 'Geist', data: sans, weight: 600, style: 'normal' },
         { name: 'Geist Mono', data: mono, weight: 400, style: 'normal' }
       ]
