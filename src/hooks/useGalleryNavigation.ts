@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GalleryPhoto } from '@/content/types'
 
 export const galleryImageSizes =
-  '(min-width: 1536px) 984px, (min-width: 1280px) 856px, (min-width: 1024px) 728px, (min-width: 640px) calc(100vw - 136px), calc(100vw - 120px)'
+  '(min-width: 1536px) 968px, (min-width: 1280px) 840px, (min-width: 1024px) 712px, (min-width: 640px) calc(100vw - 152px), calc(100vw - 136px)'
 
 export function getGalleryImageSources(photo: GalleryPhoto) {
   const largest = photo.variants[photo.variants.length - 1]
@@ -29,26 +29,51 @@ async function cleanLegacyCaches() {
   }
 }
 
-export function useGalleryNavigation(photos: GalleryPhoto[], open: boolean) {
-  const [index, setIndex] = useState(0)
+type UseGalleryNavigationOptions = {
+  index?: number
+  onIndexChange?: (nextIndex: number) => void
+}
+
+export function useGalleryNavigation(photos: GalleryPhoto[], open: boolean, options: UseGalleryNavigationOptions = {}) {
+  const [uncontrolledIndex, setUncontrolledIndex] = useState(0)
+  const isControlled = options.index !== undefined
+  const index = isControlled ? options.index! : uncontrolledIndex
+  const indexRef = useRef(index)
+  const onIndexChangeRef = useRef(options.onIndexChange)
+
+  indexRef.current = index
+  onIndexChangeRef.current = options.onIndexChange
 
   useEffect(() => {
     void cleanLegacyCaches()
   }, [])
 
-  const resetNavigation = useCallback(() => setIndex(0), [])
+  const updateIndex = useCallback(
+    (nextIndex: number) => {
+      indexRef.current = nextIndex
+
+      if (isControlled) {
+        onIndexChangeRef.current?.(nextIndex)
+      } else {
+        setUncontrolledIndex(nextIndex)
+      }
+    },
+    [isControlled]
+  )
+
+  const resetNavigation = useCallback(() => updateIndex(0), [updateIndex])
 
   const goToPreviousImage = useCallback(() => {
     if (photos.length <= 1) return
 
-    setIndex((i) => (i - 1 + photos.length) % photos.length)
-  }, [photos.length])
+    updateIndex((indexRef.current - 1 + photos.length) % photos.length)
+  }, [photos.length, updateIndex])
 
   const goToNextImage = useCallback(() => {
     if (photos.length <= 1) return
 
-    setIndex((i) => (i + 1) % photos.length)
-  }, [photos.length])
+    updateIndex((indexRef.current + 1) % photos.length)
+  }, [photos.length, updateIndex])
 
   useEffect(() => {
     if (!open || photos.length <= 1) return
