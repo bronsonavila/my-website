@@ -1,38 +1,27 @@
-import { SiGithub, SiLinkedin } from 'react-icons/si'
-import { HiMail } from 'react-icons/hi'
+import { cn } from '@/lib/utils'
+import { site } from '@/content/site'
+
+// 'https://www.bronsonavila.com' → 'bronsonavila.com'
+function displayHost(url: string) {
+  return new URL(url).hostname.replace(/^www\./, '')
+}
 
 export function SocialLinks({ className }: { className?: string }) {
+  const links = [
+    { href: site.links.github, label: 'GitHub' },
+    { href: site.links.linkedin, label: 'LinkedIn' },
+    { href: site.links.consultancy, label: `Consulting: ${displayHost(site.links.consultancy)}` }
+  ]
+
   return (
-    <div className={className}>
-      <a
-        aria-label="GitHub"
-        className="text-muted-foreground hover:text-foreground transition-colors"
-        href="https://github.com/bronsonavila"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <SiGithub className="h-4 w-4 sm:h-5 sm:w-5" />
-      </a>
-
-      <a
-        aria-label="LinkedIn"
-        className="text-muted-foreground hover:text-foreground transition-colors"
-        href="https://linkedin.com/in/bronsonavila"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <SiLinkedin className="h-4 w-4 sm:h-5 sm:w-5" />
-      </a>
-
-      <a
-        aria-label="Email"
-        className="text-muted-foreground hover:text-foreground group transition-colors"
-        href="mailto:bronson.avila@gmail.com"
-      >
-        <span className="bg-muted-foreground group-hover:bg-foreground block rounded-[1.5px] transition-colors">
-          <HiMail className="h-4 w-4 fill-[rgb(5,5,10)] p-[1px] sm:h-5 sm:w-5 sm:p-[1.25px]" />
-        </span>
-      </a>
-    </div>
+    <ul className={cn('flex flex-wrap gap-x-6 gap-y-1 font-medium', className)}>
+      {links.map((link) => (
+        <li key={link.href}>
+          <a className="inline-block py-1 underline decoration-1 underline-offset-4" href={link.href}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }
