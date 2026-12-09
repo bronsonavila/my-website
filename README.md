@@ -1,36 +1,53 @@
-# My Website
+# bronsonavila.dev
 
-My personal website built with Next.js, React 19, Tailwind CSS, and Contentful.
+Source for my personal site, [bronsonavila.dev](https://bronsonavila.dev).
 
-![Lighthouse 100 across categories](./public/lighthouse-100.png)
+## Stack
 
-## Getting Started
+- Next.js 15 (App Router) and React 19
+- TypeScript
+- Tailwind CSS 4
+- MDX for case studies
 
-### 1. Prerequisites
+## Commands
 
-- Node.js 20+
-- `pnpm`
-- A Contentful space
-
-### 2. Environment Setup
-
-Create a `.env.local` file with your Contentful API credentials:
+Requires Node.js and `pnpm`.
 
 ```bash
-CONTENTFUL_SPACE_ID="your_space_id"
-CONTENTFUL_ACCESS_TOKEN="your_cda_token"
+pnpm install       # install dependencies
+pnpm dev           # dev server at http://localhost:3000
+pnpm build         # production build
+pnpm lint          # ESLint
+pnpm format:check  # Prettier check (pnpm format writes the fixes)
 ```
 
-### 3. Installation
+## Content
 
-```bash
-pnpm install
-```
+All content is in the repo. There is no CMS at runtime.
 
-### 4. Run Development Server
+- `src/content/*.ts` holds typed data: `site.ts` (name, intro, contact), `experience.ts`, `projects.ts` and
+  `galleries.meta.ts`. The types are in `src/content/types.ts`.
+- `src/content/case-studies/*.mdx` holds the case studies.
 
-```bash
-pnpm dev
-```
+### Add a case study
 
-The site will be available at [http://localhost:3000](http://localhost:3000).
+1. Write `src/content/case-studies/<slug>.mdx`. The file has no front matter. It can use the `Placeholder`, `Decision`,
+   `CitationFlow` and `Pipeline` components registered in `src/app/work/[slug]/page.tsx`.
+2. Add an entry with the same `slug` to `src/content/case-studies/index.ts` (title, summary, role, period, stack,
+   published). `src/lib/case-studies.ts` reads the MDX file by that slug.
+3. The page builds at `/work/<slug>` and the sitemap lists it. A slug with no entry returns a 404.
+4. To link to it from the home page, set `caseStudy: '<slug>'` on a role in `experience.ts`, or
+   `links.caseStudy: '/work/<slug>'` on a project in `projects.ts`.
+
+## Gallery photos
+
+The gallery photos are WebP files in `public/galleries/<gallery>/`, at widths of up to 960 and 1920 pixels. They were
+exported once from Contentful. `src/content/galleries.generated.ts` lists every file with its caption, alt text, dimensions and blur
+placeholder.
+
+The one-time export script was removed after the move; it is in the git history.
+To add photos, add the WebP files and their entries to the generated file together.
+
+## Deployment
+
+Vercel deploys the site from the `master` branch.
