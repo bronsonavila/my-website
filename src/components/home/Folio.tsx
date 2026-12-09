@@ -139,23 +139,24 @@ vec3 keyLight(vec3 p, float own) {
       float sr = (2.0 * bend * u / span) * flex;
       float sy = bend * u * u * (0.45 / leaf.z);
       float nextDenom = nl - sr * along - sy * climb;
-      if (abs(nextDenom) > 0.015) {
-        denom = nextDenom;
-        slopeSq = sr * sr + sy * sy;
-        t += s / denom;
-        q = p + u_key * t;
-        r = q.x * leaf.x + q.z * leaf.y;
-      }
+      // Fade the step in as the light leaves grazing incidence and cap its reach, so a moving
+      // leaf never makes its shadow jump between frames.
+      float trust = smoothstep(0.02, 0.08, abs(nextDenom)) * step(0.0, nextDenom * nl);
+      denom = mix(nl, nextDenom, trust);
+      slopeSq = (sr * sr + sy * sy) * trust;
+      t += trust * clamp(s / (nextDenom + sign(nextDenom) * 0.0001), -0.12, 0.12);
+      q = p + u_key * t;
+      r = q.x * leaf.x + q.z * leaf.y;
     }
 
-    if (t < 0.002) continue;
+    if (t < 0.0) continue;
 
     float blur = 0.028 * t + 0.004;
     float nCos = max(abs(denom) / sqrt(1.0 + slopeSq), 0.06);
     float invCosSq = 1.0 / (nCos * nCos);
     float wr = min(blur * sqrt(1.0 + along * along * invCosSq), 0.45);
     float wy = min(blur * sqrt(1.0 + climb * climb * invCosSq), 0.45);
-    float cover =
+    float cover = smoothstep(0.0, 0.03, t) *
       smoothstep(-wr, wr, r - INNER) * smoothstep(-wr, wr, leaf.w - r) * smoothstep(-wy, wy, leaf.z - q.y);
 
     lit *= 1.0 - cover * (1.0 - THROUGH);
@@ -525,13 +526,13 @@ function lightFrom({ sun, moon }: HonoluluSky) {
     : (1 - smooth(-12, -5, sun.altitude)) * smooth(-1, 10, moon.altitude) * (0.12 + 0.88 * moon.fraction)
   const strength = fromSun ? smooth(-5, 6, sun.altitude) * (1 - 0.18 * low) : 0.42 * moonlight
   const tint: Vector = fromSun ? [1, mix(0.965, 0.82, low), mix(0.91, 0.62, low)] : [0.74, 0.82, 0.95]
-  // Exposure opens up after dark, as eyes do: skylight alone carries a moonless night, dimmer and
-  // cooler than day but plain to see, and gives way a little when the moon is bright.
-  const night: Vector = [mix(0.6, 0.45, moonlight), mix(0.7, 0.52, moonlight), mix(0.92, 0.68, moonlight)]
+  // Let the paper settle into blue-grey after sunset. Keep enough sky to describe the folds,
+  // without lifting a moonless night back to daylight exposure. Moonlight supplies its own key.
+  const night: Vector = [mix(0.3, 0.23, moonlight), mix(0.38, 0.29, moonlight), mix(0.55, 0.41, moonlight)]
 
   return {
     ambient: [mix(night[0], 0.25, day), mix(night[1], 0.275, day), mix(night[2], 0.32, day)] as Vector,
-    fill: night.map((channel) => channel * 1.1 * (1 - day)) as Vector,
+    fill: night.map((channel) => channel * 0.55 * (1 - day)) as Vector,
     colour: tint.map((channel) => channel * strength) as Vector,
     direction: [
       -Math.cos(altitude) * Math.sin(bearing),
@@ -720,9 +721,11 @@ export function Folio({ className }: { className?: string }) {
         elapsed += delta / 1000
       }
 
-      if (sweeping || now - lightAt > 10_000) {
+      // A still frame must use the present light, even when reduced motion is enabled midway
+      // through the opening sweep. Also settle the final sweep frame before returning to 10s ticks.
+      if (still || sweeping || lightAt === 0 || now - lightAt > 10_000) {
         light = lightFrom(honoluluSky(new Date(skyNow())))
-        lightAt = now
+        lightAt = sweeping ? 0 : now
       }
 
       // Frame the folio by its own size: right of centre on a wide hero, centred above the text on a phone.

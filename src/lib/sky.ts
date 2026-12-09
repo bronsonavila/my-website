@@ -9,18 +9,22 @@ const SWEEP_SPAN_MS = 6 * 3_600_000
 
 let sweepStart: number | null = null
 let held = 0
+let motionPreference: MediaQueryList | null = null
 
 function startSkyClock(): void {
   const at = Date.parse(new URLSearchParams(window.location.search).get('at') ?? '')
   const holding = !Number.isNaN(at)
 
   if (holding) held = at - Date.now()
-  sweepStart = holding || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now()
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  sweepStart = holding || motionPreference.matches ? -Infinity : performance.now()
 }
 
 // How much of the opening sweep is left: 1 as it starts, 0 once the clock shows the present.
 function sweepLeft(): number {
   if (sweepStart === null) startSkyClock()
+  // A live preference change ends the sweep for both the caption and the WebGL still frame.
+  if (motionPreference?.matches) sweepStart = -Infinity
 
   return Math.max(0, 1 - (performance.now() - (sweepStart ?? 0)) / SWEEP_MS)
 }
