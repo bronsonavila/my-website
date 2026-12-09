@@ -1,21 +1,32 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
-export const usePrefersReducedMotion = () => {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+const subscribe = (onStoreChange: () => void) => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {}
+  }
 
-    setPrefersReducedMotion(mediaQuery.matches)
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY)
+  mediaQuery.addEventListener('change', onStoreChange)
 
-    const listener = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches)
+  return () => {
+    mediaQuery.removeEventListener('change', onStoreChange)
+  }
+}
 
-    mediaQuery.addEventListener('change', listener)
+const getSnapshot = () => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
 
-    return () => mediaQuery.removeEventListener('change', listener)
-  }, [])
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
 
-  return prefersReducedMotion
+const getServerSnapshot = () => false
+
+export const usePrefersReducedMotion = (): boolean => {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

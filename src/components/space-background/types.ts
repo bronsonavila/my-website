@@ -1,14 +1,17 @@
 export interface Nebula {
+  baseAngle: number
   baseHue: number
   canvas: HTMLCanvasElement
   distanceFactor: number
+  initialOffsetX: number
+  initialOffsetY: number
+  orbitRadius: number
   size: number
-  x: number
-  y: number
 }
 
 export interface SpaceAnimationState {
   backgroundRotation: number
+  elapsedMs: number
   isAnimationDisabled: boolean
   mouseX: number
   mouseY: number
@@ -22,17 +25,20 @@ export interface SpaceAnimationState {
 }
 
 export interface Star {
+  baseAngle: number
   brightness: number
   color: string
-  distanceFactor: number
-  isFast: boolean
+  initialOffsetX: number
+  initialOffsetY: number
+  orbitRadius: number
   phase: number
-  size: number
-  x: number
-  y: number
+  radius: number
+  rotationFactor: number
+  twinkleRate: number
 }
 
 export interface ViewportSnapshot {
+  dpr: number
   height: number
   isPortrait: boolean
   width: number
