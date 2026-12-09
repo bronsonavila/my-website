@@ -6,6 +6,7 @@
   --color-border: var(--border);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive: var(--destructive);
+  --color-faint: var(--faint);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
@@ -17,31 +18,35 @@
   --color-star: var(--star);
   --font-mono: var(--font-geist-mono);
   --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-newsreader);
-  --container-showcase: 70rem;
+  --font-serif: var(--font-display);
+  --container-showcase: 84rem;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+  --ease-quiet: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
 }
 
+/* Warm graphite and bone. One neutral family; no accent hue. */
 .dark {
-  --accent: oklch(1 0 0 / 10%);
-  --background: oklch(0.124 0.019 270);
-  --border: oklch(1 0 0 / 10%);
+  --accent: oklch(0.95 0.01 85 / 6%);
+  --background: oklch(0.165 0.004 75);
+  --border: oklch(0.95 0.01 85 / 11%);
   --destructive-foreground: var(--primary-foreground);
   --destructive: oklch(0.704 0.191 22.216);
-  --foreground: oklch(0.984 0.003 247.858);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --muted: oklch(0.279 0.041 260.031);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --primary: oklch(0.929 0.013 255.508);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.279 0.041 260.031);
-  --star: rgb(255 220 180);
+  --faint: oklch(0.55 0.008 80);
+  --foreground: oklch(0.93 0.009 85);
+  --muted-foreground: oklch(0.7 0.01 80);
+  --muted: oklch(0.24 0.005 75);
+  --primary-foreground: oklch(0.165 0.004 75);
+  --primary: oklch(0.93 0.009 85);
+  --secondary-foreground: oklch(0.93 0.009 85);
+  --secondary: oklch(0.24 0.005 75);
+  --star: oklch(0.98 0.006 85);
 }
 
 @layer base {
@@ -50,12 +55,20 @@
   }
 
   ::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--foreground);
+    color: var(--background);
   }
 
   html {
     color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -63,11 +76,20 @@
     accent-color: var(--primary);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   button {
     @apply cursor-pointer;
   }
 
-  /* Component hover and focus utilities take precedence over this default. */
   a:hover,
   a:focus-visible {
     color: var(--star);
@@ -82,11 +104,137 @@
   .skip-link:focus {
     @apply bg-background text-foreground not-sr-only fixed top-4 left-4 z-50 rounded-sm px-4 py-2;
   }
+
+  .page {
+    @apply max-w-showcase mx-auto w-full;
+    padding-inline: var(--gutter);
+  }
+
+  /* Twelve columns from md up; one column below. */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  @media (width >= 48rem) {
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+
+  .label {
+    @apply text-faint font-mono text-[0.6875rem] leading-5 font-normal tracking-[0.14em] uppercase;
+  }
+
+  /* Underlined at rest; the line withdraws to the right on hover. */
+  .quiet-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    padding-bottom: 0.12em;
+    transition:
+      background-size 0.6s var(--ease-quiet),
+      color 0.3s ease;
+  }
+
+  .quiet-link:hover {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+
+  /* No line at rest; it draws in from the left on hover or focus. */
+  .quiet-link-in {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 100% 100%;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    padding-bottom: 0.12em;
+    transition:
+      background-size 0.6s var(--ease-quiet),
+      color 0.3s ease;
+  }
+
+  .quiet-link-in:hover,
+  .quiet-link-in:focus-visible,
+  .group:hover .quiet-link-in,
+  .group:focus-visible .quiet-link-in {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+
+  /* Hovering one row of the work index quiets the others. */
+  .work-list a {
+    transition: opacity 0.5s var(--ease-quiet);
+  }
+
+  @media (hover: hover) {
+    .work-list:has(a:hover) a:not(:hover) {
+      opacity: 0.32;
+    }
+  }
+
+  /* Opening sequence. Lines slide up out of a mask; smaller pieces fade up. Order comes from --i. */
+  .rise {
+    animation: rise 1.2s var(--ease-quiet) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 250ms);
+  }
+
+  .rise-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+
+  .rise-line {
+    display: block;
+    animation: rise-line 1.4s var(--ease-quiet) both;
+    animation-delay: calc(var(--i, 0) * 120ms + 60ms);
+  }
+
+  /* Sections settle in as they enter the viewport, only where scroll timelines exist. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .rise-line,
+    .reveal {
+      animation: none !important;
+    }
+  }
 }
 
-/* Keep shared interaction states consistent with component utility classes. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes rise-line {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
 :focus-visible {
-  outline: 2px solid var(--star);
+  outline: 1px solid var(--star);
   outline-offset: 4px;
   --tw-ring-shadow: 0 0 #0000;
   --tw-ring-offset-shadow: 0 0 #0000;

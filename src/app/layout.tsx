@@ -2,13 +2,19 @@ import './globals.css'
 import { Analytics } from '@vercel/analytics/react'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
-import { Newsreader } from 'next/font/google'
+import { Instrument_Serif } from 'next/font/google'
 import { ReactNode } from 'react'
 import { siteMetadata } from '@/lib/metadata'
 import StructuredData from '@/components/StructuredData'
 import type { Metadata } from 'next'
 
-const newsreader = Newsreader({ variable: '--font-newsreader', subsets: ['latin'], display: 'swap' })
+const display = Instrument_Serif({
+  display: 'swap',
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  variable: '--font-display',
+  weight: '400'
+})
 
 export const metadata: Metadata = {
   alternates: { canonical: './' },
@@ -45,7 +51,7 @@ export default function RootLayout({
         <StructuredData />
       </head>
 
-      <body className={`${GeistSans.variable} ${GeistMono.variable} ${newsreader.variable} antialiased`}>
+      <body className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable} antialiased`}>
         <a className="skip-link" href="#main">
           Skip to content
         </a>

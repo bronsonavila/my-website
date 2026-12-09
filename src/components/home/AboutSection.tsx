@@ -1,16 +1,16 @@
-import { SectionHeading } from './SectionHeading'
+import { Section } from './Section'
 import { site } from '@/content/site'
 
 export function AboutSection() {
   return (
-    <section aria-labelledby="about-heading" className="scroll-mt-12" id="about">
-      <SectionHeading id="about-heading">About</SectionHeading>
-
-      <div className="text-muted-foreground max-w-prose space-y-5 text-lg leading-relaxed">
-        {site.about.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
+    <Section id="about" label="About">
+      <div className="grid-12 pt-6 md:pt-10">
+        <div className="reveal text-muted-foreground space-y-6 text-[1.0625rem] leading-[1.75] md:col-span-6 md:col-start-5">
+          {site.about.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
       </div>
-    </section>
+    </Section>
   )
 }
