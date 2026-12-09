@@ -18,7 +18,7 @@
   --color-star: var(--star);
   --font-mono: var(--font-geist-mono);
   --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-display);
+  --font-serif: var(--font-geist-sans);
   --container-showcase: 84rem;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -163,6 +163,16 @@
   .group:focus-visible .quiet-link-in {
     background-position: 0 100%;
     background-size: 100% 1px;
+  }
+
+  /* The hero's WebGL swell fades in once its first frame is drawn. */
+  .swell {
+    opacity: 0;
+    transition: opacity 2.4s var(--ease-quiet);
+  }
+
+  .swell[data-ready] {
+    opacity: 1;
   }
 
   /* Hovering one row of the work index quiets the others. */

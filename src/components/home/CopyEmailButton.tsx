@@ -55,7 +55,7 @@ export function CopyEmailButton({ email, targetId }: CopyEmailButtonProps) {
   return (
     <>
       <button
-        className="label hover:text-foreground min-w-[7rem] py-1 text-left transition-colors duration-300"
+        className="text-faint hover:text-foreground min-w-[6.5rem] py-1 text-left text-[0.8125rem] transition-colors duration-300"
         onClick={handleClick}
         type="button"
       >

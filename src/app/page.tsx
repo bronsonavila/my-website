@@ -10,9 +10,9 @@ export default function Home() {
     <main id="main">
       <Hero />
 
-      <AboutSection />
-
       <ProjectsSection />
+
+      <AboutSection />
 
       <ExperienceSection />
 

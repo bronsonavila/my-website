@@ -1,30 +1,41 @@
-import { projectImages } from '@/content/galleries.generated'
 import { projects } from '@/content/projects'
 import { Section } from './Section'
-import { WorkItem, WorkList } from './WorkList'
+import Link from 'next/link'
 
-// Each row is one link: the case study when there is one, then the live site, then the source.
-function toItem(project: (typeof projects)[number]): WorkItem {
-  const { caseStudy, live, source } = project.links
-  const image = projectImages[project.slug]
-  const base = {
-    hook: project.hook,
-    image: image && { src: image.src, width: image.width, height: image.height },
-    name: project.name,
-    slug: project.slug,
-    tech: project.tech
-  }
-
-  if (caseStudy) return { ...base, external: false, href: caseStudy, linkLabel: 'Case study' }
-  if (live) return { ...base, external: true, href: live, linkLabel: 'Live site' }
-
-  return { ...base, external: true, href: source ?? '#', linkLabel: 'Source' }
-}
+const ROW =
+  'group grid gap-x-8 gap-y-1 border-t py-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:items-baseline'
 
 export function ProjectsSection() {
   return (
-    <Section aside={`${projects.length} projects`} id="work" label="Selected work">
-      <WorkList items={projects.map(toItem)} />
+    <Section id="work" label="Work">
+      <ul className="work-list border-b text-[0.9375rem] [&>li:first-child>*]:border-t-0 [&>li:first-child>*]:pt-0">
+        {projects.map((project) => {
+          const { caseStudy, live, source } = project.links
+          const inner = (
+            <>
+              <span className="text-foreground">{project.name}</span>
+              <span className="text-muted-foreground">{project.hook}</span>
+              <span aria-hidden="true" className="text-faint hidden sm:block">
+                {caseStudy ? '→' : '↗'}
+              </span>
+            </>
+          )
+
+          return (
+            <li className="reveal" key={project.slug}>
+              {caseStudy ? (
+                <Link className={ROW} href={caseStudy}>
+                  {inner}
+                </Link>
+              ) : (
+                <a className={ROW} href={live ?? source ?? '#'}>
+                  {inner}
+                </a>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </Section>
   )
 }

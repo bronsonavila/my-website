@@ -11,8 +11,8 @@ export function GalleriesSection() {
   const { active, openGallery, closeGallery, setPhotoIndex } = useGalleryUrlSync(galleries)
 
   return (
-    <Section aside="2014 – 2016" id="photographs" label="Photographs">
-      <ul className="grid gap-x-8 gap-y-14 pt-6 sm:grid-cols-3 md:pt-10">
+    <Section id="photographs" label="Photographs">
+      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-3">
         {galleries.map((gallery) => {
           const isOpen = active?.slug === gallery.slug
 
@@ -48,12 +48,10 @@ export function GalleriesSection() {
                       />
                     </span>
 
-                    <span className="mt-5 flex items-baseline justify-between gap-4">
-                      <span className="quiet-link-in font-serif text-[1.75rem] leading-none">{gallery.title}</span>
+                    <span className="mt-3 flex items-baseline justify-between gap-4 text-[0.875rem]">
+                      <span className="quiet-link-in">{gallery.title}</span>
 
-                      <span className="text-faint font-mono text-[0.75rem] tabular-nums">
-                        {gallery.year} · {gallery.photos.length} photos
-                      </span>
+                      <span className="text-faint tabular-nums">{gallery.year}</span>
                     </span>
                   </button>
                 </DialogTrigger>
