@@ -1,28 +1,71 @@
-import { Dispatch, SetStateAction, useCallback, useRef } from 'react'
-import type { GalleryImage } from '@/lib/gallery-cache'
+import { useCallback, useEffect, useState } from 'react'
+import type { GalleryPhoto } from '@/content/types'
 
-// Provides previous/next navigation actions and tracks last navigation direction.
-export function useGalleryNavigation(images: GalleryImage[] | null, setIndex: Dispatch<SetStateAction<number>>) {
-  const lastDirectionRef = useRef<'next' | 'prev' | null>(null)
-  const preloadRunIdRef = useRef<number>(0)
+export const galleryImageSizes =
+  '(min-width: 1536px) 984px, (min-width: 1280px) 856px, (min-width: 1024px) 728px, (min-width: 640px) calc(100vw - 136px), calc(100vw - 120px)'
+
+export function getGalleryImageSources(photo: GalleryPhoto) {
+  const largest = photo.variants[photo.variants.length - 1]
+
+  return {
+    src: largest.src,
+    srcSet: photo.variants.map((variant) => `${variant.src} ${variant.width}w`).join(', '),
+    width: largest.width,
+    height: largest.height
+  }
+}
+
+let legacyCachesCleaned = false
+
+async function cleanLegacyCaches() {
+  if (legacyCachesCleaned || !('caches' in window)) return
+
+  legacyCachesCleaned = true
+
+  try {
+    await Promise.allSettled([window.caches.delete('gallery-images-v1'), window.caches.delete('gallery-api-v1')])
+  } catch {
+    // CacheStorage can be unavailable even when the browser exposes it.
+  }
+}
+
+export function useGalleryNavigation(photos: GalleryPhoto[], open: boolean) {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    void cleanLegacyCaches()
+  }, [])
+
+  const resetNavigation = useCallback(() => setIndex(0), [])
 
   const goToPreviousImage = useCallback(() => {
-    if (!images) return
+    if (photos.length <= 1) return
 
-    lastDirectionRef.current = 'prev'
-    preloadRunIdRef.current++
-
-    setIndex((i) => (i === 0 ? images.length - 1 : i - 1))
-  }, [images, setIndex])
+    setIndex((i) => (i - 1 + photos.length) % photos.length)
+  }, [photos.length])
 
   const goToNextImage = useCallback(() => {
-    if (!images) return
+    if (photos.length <= 1) return
 
-    lastDirectionRef.current = 'next'
-    preloadRunIdRef.current++
+    setIndex((i) => (i + 1) % photos.length)
+  }, [photos.length])
 
-    setIndex((i) => (i === images.length - 1 ? 0 : i + 1))
-  }, [images, setIndex])
+  useEffect(() => {
+    if (!open || photos.length <= 1) return
 
-  return { goToPreviousImage, goToNextImage, lastDirectionRef, preloadRunIdRef }
+    const neighbours = new Set([(index + 1) % photos.length, (index - 1 + photos.length) % photos.length])
+
+    for (const neighbour of neighbours) {
+      const source = getGalleryImageSources(photos[neighbour])
+      const image = new window.Image()
+
+      image.decoding = 'async'
+      image.fetchPriority = 'low'
+      image.sizes = galleryImageSizes
+      image.srcset = source.srcSet
+      image.src = source.src
+    }
+  }, [photos, index, open])
+
+  return { index, current: photos[index], goToPreviousImage, goToNextImage, resetNavigation }
 }
