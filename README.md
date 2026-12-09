@@ -45,7 +45,7 @@ The gallery photos are WebP files in `public/galleries/<gallery>/`, at widths of
 exported once from Contentful. `src/content/galleries.generated.ts` lists every file with its caption, alt text, dimensions and blur
 placeholder.
 
-Do not edit the generated file by hand. The one-time export script was removed after the move; it is in the git history.
+The one-time export script was removed after the move; it is in the git history.
 To add photos, add the WebP files and their entries to the generated file together.
 
 ## Deployment
