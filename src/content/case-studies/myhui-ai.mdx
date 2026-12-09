@@ -1,0 +1,95 @@
+<Placeholder
+  kind="screenshot"
+  id="myhui-ai-hero"
+  brief="Hero screenshot: a question and its answer in MyHui AI with the page citation visible, next to the source document open at the cited page with the quote highlighted. Use a demo document with no customer data."
+  aspect="16/9"
+/>
+
+## What it does
+
+MyHui AI is a multi-tenant RAG service for organizations in Hawaii. People ask questions in plain language, and the service answers from the organization's own documents.
+
+Each answer cites the exact page it came from and opens the document with the quoted passage highlighted, so the reader can check the answer against the source.
+
+<CitationFlow />
+
+<Placeholder
+  kind="clip"
+  id="myhui-ai-citation-clip"
+  brief="Screen recording, 20 to 30 seconds, no audio: type a question, the answer appears with a page citation, select the citation, and the document opens at that page with the quote highlighted. Supply a poster image taken from the final frame. Use a demo document with no customer data."
+  aspect="16/9"
+/>
+
+## How a document becomes an answer
+
+I designed the document pipeline and the AWS infrastructure behind it. The infrastructure is defined in code with the AWS CDK, and the back end is written in Python with FastAPI.
+
+<Pipeline />
+
+The pipeline starts when an organization adds a document. Layout-aware extraction reads each page so that tables and multi-column text come out accurately. When someone asks a question, the service retrieves the relevant passages from that organization's documents, and a zero-data-retention AI model writes an answer from them. The answer goes back to the reader with its page citations.
+
+## Decisions
+
+<Decision title="Layout-aware extraction">
+
+#### Constraint
+
+An answer can only be as accurate as the text it was written from. The documents include tables and multi-column pages, and a citation that quotes scrambled text cannot be trusted.
+
+#### Choice
+
+The pipeline uses layout-aware extraction, which reads a page according to how it is laid out. Columns stay in reading order and tables stay intact.
+
+#### Rejected
+
+Plain text extraction. It is simpler to run, but it can read across two columns as if they were one line and flatten a table into a run of numbers.
+
+#### Verified
+
+Tables and multi-column pages read accurately in the extracted text. Readers can also check any answer themselves, because the citation opens the document at the cited page with the quote highlighted.
+
+</Decision>
+
+<Decision title="Tenant isolation and zero-data-retention models">
+
+#### Constraint
+
+The service is multi-tenant, so many organizations share it and each one has its own documents. One organization's documents must never appear in another organization's answers. Answering also means sending document text to an AI model, so it matters what the model provider keeps.
+
+#### Choice
+
+Tenant isolation and access control are covered by automated tests. All customer data is routed through zero-data-retention AI models.
+
+#### Rejected
+
+Checking isolation by hand before a release, and any model that retains customer data.
+
+#### Verified
+
+The automated tests check tenant isolation and access control. No customer data is sent to a model that retains it.
+
+</Decision>
+
+<Decision title="Regression evaluations">
+
+#### Constraint
+
+Answer quality depends on several parts working together: extraction, retrieval, and the model. A change to any one of them can make answers worse without causing an error.
+
+#### Choice
+
+Regression evaluations protect answer quality. They show when a change makes answers worse.
+
+#### Rejected
+
+Spot-checking a few answers by hand after each change. It misses the questions nobody thought to try again.
+
+#### Verified
+
+Answer quality is checked by the regression evaluations. Data separation is checked by the automated tests for tenant isolation and access control.
+
+</Decision>
+
+## My role
+
+I am the principal engineer on MyHui AI and have been building it since November 2026. I built the service, designed the document pipeline and the AWS infrastructure, and set up the regression evaluations and the automated tests.
