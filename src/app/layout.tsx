@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
   openGraph: {
     description: siteMetadata.description,
-    images: [{ url: siteMetadata.siteImage, width: 512, height: 512 }],
     locale: 'en_US',
     siteName: siteMetadata.title,
     title: siteMetadata.title,
@@ -25,12 +24,11 @@ export const metadata: Metadata = {
     url: './'
   },
   robots: { follow: true, index: true },
-  title: { default: siteMetadata.title, template: `%s | ${siteMetadata.title}` },
+  title: { default: siteMetadata.fullTitle, template: `%s | ${siteMetadata.title}` },
   twitter: {
     card: 'summary_large_image',
     creator: siteMetadata.authorUsername,
     description: siteMetadata.description,
-    images: [siteMetadata.siteImage],
     title: siteMetadata.title
   }
 }
@@ -44,8 +42,6 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         <meta name="color-scheme" content="dark" />
-
-        <link rel="preconnect" href="https://images.ctfassets.net" crossOrigin="anonymous" />
 
         <StructuredData />
       </head>
