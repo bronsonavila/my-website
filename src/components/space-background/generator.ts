@@ -1,90 +1,157 @@
 import { CONFIG } from './config'
 import type { Nebula, Star } from './types'
 
-const STAR_COLORS = [
-  '170, 210, 255', // Pale blue
-  '255, 255, 200', // Pale yellow
-  '255, 220, 180', // Pale orange
-  '255, 200, 200' // Pale red
-]
+const TWO_PI = Math.PI * 2
 
-const WHITE = '255, 255, 255'
+export const createPrng = (seed: number): (() => number) => {
+  let state = seed >>> 0
 
-export const generateNebulae = (width: number, height: number): Nebula[] => {
-  const holeX = width / 2
-  const holeY = height / 2
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const createNebulaBitmap = (baseHue: number): HTMLCanvasElement => {
+  const bitmapSize = CONFIG.nebulae.bitmapSize
+  const half = bitmapSize / 2
+  const canvas = document.createElement('canvas')
+
+  canvas.width = bitmapSize
+  canvas.height = bitmapSize
+
+  const ctx = canvas.getContext('2d')
+
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half)
+
+    for (const { stop, hsla } of CONFIG.nebulae.gradientStops) {
+      gradient.addColorStop(stop, hsla(baseHue))
+    }
+
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, bitmapSize, bitmapSize)
+  }
+
+  return canvas
+}
+
+export const generateNebulae = (width: number, height: number, existingCanvases?: HTMLCanvasElement[]): Nebula[] => {
+  const rand = createPrng(CONFIG.seeds.nebulae)
+  const span = Math.max(width, height)
   const nebulae: Nebula[] = []
 
   for (let i = 0; i < CONFIG.nebulae.count; i++) {
-    const angle = Math.random() * Math.PI * 2
-    const distance = width * 0.2 + Math.random() * (width * 0.4)
-    const distanceFactor = 0.5 + 0.5 * (distance / (width * 0.6))
-    const size = width * (0.15 + Math.random() * 0.25)
-    const x = holeX + Math.cos(angle) * distance
-    const y = holeY + Math.sin(angle) * distance
+    const baseAngle = rand() * TWO_PI
+    const orbitRadius = span * (0.18 + rand() * 0.36)
+    const distanceFactor = 0.5 + 0.5 * (orbitRadius / (span * 0.54))
+    const size = span * (0.16 + rand() * 0.24)
+    const initialOffsetX = Math.cos(baseAngle) * orbitRadius
+    const initialOffsetY = Math.sin(baseAngle) * orbitRadius
 
     const { primary, secondary, secondaryChance } = CONFIG.nebulae.baseHue
+    const usePrimary = rand() > secondaryChance
+    const baseHue = usePrimary ? primary.min + rand() * primary.range : secondary.min + rand() * secondary.range
 
-    const baseHue =
-      Math.random() > secondaryChance
-        ? primary.min + Math.random() * primary.range
-        : secondary.min + Math.random() * secondary.range
+    const canvas = existingCanvases?.[i] ?? createNebulaBitmap(baseHue)
 
-    // Pre-render nebula to an offscreen canvas (for performance).
-    const nebulaCanvas = document.createElement('canvas')
-    const nebulaCtx = nebulaCanvas.getContext('2d')!
-    const diameter = size * 2
-
-    nebulaCanvas.width = diameter
-    nebulaCanvas.height = diameter
-
-    const nebulaGradient = nebulaCtx.createRadialGradient(size, size, 0, size, size, size)
-
-    CONFIG.nebulae.gradientStops.forEach(({ stop, hsla }) => {
-      nebulaGradient.addColorStop(stop, hsla(baseHue))
+    nebulae.push({
+      baseAngle,
+      baseHue,
+      canvas,
+      distanceFactor,
+      initialOffsetX,
+      initialOffsetY,
+      orbitRadius,
+      size
     })
-
-    nebulaCtx.fillStyle = nebulaGradient
-
-    nebulaCtx.fillRect(0, 0, diameter, diameter)
-
-    nebulae.push({ canvas: nebulaCanvas, x, y, size, baseHue, distanceFactor })
   }
 
   return nebulae
 }
 
-export const generateStars = (width: number, height: number): Star[] => {
-  if (width < 640) return []
+const pickStarColor = (value: number): string => {
+  if (value < 0.65) return CONFIG.stars.colors.white
+  if (value < 0.85) return CONFIG.stars.colors.warmWhite
+  return CONFIG.stars.colors.warm
+}
 
-  const holeX = width / 2
-  const holeY = height / 2
-  const starDensity = width >= 1280 ? 7000 : width >= 768 ? 9000 : 13000
-  const starCount = Math.floor((width * height) / starDensity)
+export const generateStars = (width: number, height: number, isMobile = width < CONFIG.mobileBreakpoint): Star[] => {
+  if (width <= 0 || height <= 0) return []
+
+  const rand = createPrng(CONFIG.seeds.stars)
+  const area = width * height
+  const halfWidth = width / 2
+  const halfHeight = height / 2
   const stars: Star[] = []
 
+  let starCount: number
+  let maxRadius = 0
+
+  if (isMobile) {
+    const target = Math.round(area / CONFIG.stars.mobileDensity)
+    starCount = Math.max(CONFIG.stars.mobileMinCount, Math.min(CONFIG.stars.mobileMaxCount, target))
+  } else {
+    const starDensity = width >= 1280 ? 7500 : width >= 768 ? 9000 : 11000
+    maxRadius = Math.hypot(width, height) * 0.55
+    const diskArea = Math.PI * maxRadius * maxRadius
+    const visibleTarget = Math.floor(area / starDensity)
+    starCount = Math.min(CONFIG.stars.maxDesktopCount, Math.max(120, Math.round(visibleTarget * (diskArea / area))))
+  }
+
+  const brightnessRange = CONFIG.stars.maxBrightness - CONFIG.stars.minBrightness
+  const radiusRange = CONFIG.stars.maxRadius - CONFIG.stars.minRadius
+
   for (let i = 0; i < starCount; i++) {
-    const angle = Math.random() * Math.PI * 2
-    const baseBrightness = 0.15 + Math.random() * 0.35
-    const color = Math.random() < 0.5 ? STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)] : WHITE
-    const distance = width * 0.1 + Math.random() * width * 0.6
-    const distanceFactor = 0.6 + 0.6 * (distance / (width * 0.7))
-    const normalizedDistance = (distance - width * 0.1) / (width * 0.6)
-    const size = Math.random() < 0.25 ? 1.5 : 1
-    const x = holeX + Math.cos(angle) * distance
-    const y = holeY + Math.sin(angle) * distance
+    let initialOffsetX: number
+    let initialOffsetY: number
+    let orbitRadius: number
+    let baseAngle: number
+
+    if (isMobile) {
+      const padding = 4
+      const x = padding + rand() * Math.max(1, width - padding * 2)
+      const y = padding + rand() * Math.max(1, height - padding * 2)
+      initialOffsetX = x - halfWidth
+      initialOffsetY = y - halfHeight
+      orbitRadius = Math.hypot(initialOffsetX, initialOffsetY)
+      baseAngle = Math.atan2(initialOffsetY, initialOffsetX)
+    } else {
+      baseAngle = rand() * TWO_PI
+      orbitRadius = Math.sqrt(rand()) * maxRadius
+      initialOffsetX = Math.cos(baseAngle) * orbitRadius
+      initialOffsetY = Math.sin(baseAngle) * orbitRadius
+    }
+
+    // Power-law brightness distribution: many faint pinpoint stars, few bright anchors.
+    const powerSample = Math.pow(rand(), CONFIG.stars.brightnessExponent)
+    const brightness = CONFIG.stars.minBrightness + powerSample * brightnessRange
+    const radius = CONFIG.stars.minRadius + Math.pow(powerSample, 0.65) * radiusRange
+    const color = pickStarColor(rand())
+
+    const normalizedRadius = maxRadius > 0 ? orbitRadius / maxRadius : 0.5
+    const distanceFactor = 0.65 + 0.55 * normalizedRadius
+    const isFast = rand() < 0.1
+    const rotationFactor = (isFast ? 1.1 : 1) / distanceFactor
 
     stars.push({
-      brightness: baseBrightness + normalizedDistance * 0.6,
+      baseAngle,
+      brightness,
       color,
-      distanceFactor,
-      isFast: Math.random() < 0.1,
-      phase: Math.random() * Math.PI * 2,
-      size,
-      x,
-      y
+      initialOffsetX,
+      initialOffsetY,
+      orbitRadius,
+      phase: rand() * TWO_PI,
+      radius,
+      rotationFactor,
+      twinkleRate: 0.00045 + rand() * 0.00045
     })
   }
+
+  // Group by color so the renderer switches fillStyle at most once per tone.
+  stars.sort((a, b) => (a.color < b.color ? -1 : a.color > b.color ? 1 : 0))
 
   return stars
 }
