@@ -5,31 +5,39 @@ import { honoluluSky } from '@/lib/ephemeris'
 import { isSkyPaused, SKY_PAUSED_ATTRIBUTE } from '@/lib/sky'
 import type { HonoluluSky } from '@/lib/ephemeris'
 
-// A folio of 28 loose leaves standing open, its pages turning slowly from right to left. It is lit
-// by the sun (after dark, the moon) from where that body really stands over Honolulu right now, so
-// the shadows across the pages keep the time the way a sundial does: light runs cleanly between
-// the leaves that point at the sun and every other page shades its neighbour.
+// A folio of 28 loose leaves bound along a narrow spine, its pages turning slowly from right to
+// left. Lit by the sun (after dark, the moon) from where that body really stands over Honolulu
+// right now, so the shadows across the curving sheets keep the time the way a sundial does.
 //
-// Raw WebGL1. The leaves are flat quads; each pixel works out its own soft shadow, and the light
-// that passes through the paper, against all 28 planes. The floor only ever adds light to the page
-// behind the canvas, so it has no edge.
+// Raw WebGL1. Each leaf arches gently as it crosses the open middle and squares up into the
+// blocks at either end; each pixel refines its soft shadow against all 28 curved sheets.
 //
 // World axes: +x west, +y up, +z north. A compass bearing b points along (-sin b, 0, cos b).
 
 const LEAVES = 28
 const RAD = Math.PI / 180
-const INNER = 0.1 // gutter radius; matches INNER in the fragment shader
+const INNER = 0.055 // gutter radius; matches INNER in the fragment shader
+const SPINE_RADIUS = 0.052 // slim cloth binding tucked just inside the gutter
 const OUTER = 1.14
 const HEIGHT = 1.42
-const EDGE = 0.007 // paper thickness, drawn only on the top and fore-edge
+const EDGE = 0.0065 // paper thickness, drawn on the top and fore-edge
 const HALF_SPAN = 72 * RAD // the folio opens 144°, centred on due south
+const SIN_SPAN_SQ = Math.sin(HALF_SPAN) ** 2 // matches SIN_SPAN_SQ in the fragment shader
+const MAX_BEND = 0.13 // gentle arch on the turning centre leaves; matches MAX_BEND in the shader
+const BEND_BASE = 0.7 // curve at the bottom edge resting on the table
+const BEND_TOP_DELTA = 0.45 // additional give at the free upper edge
 const SECONDS_PER_LEAF = 26
 const FOCAL = 1 / Math.tan(12 * RAD)
 const TARGET_HEIGHT = 0.6
 const FLOOR_REACH = 6.2
 const FLOATS = 14 // position 3, normal 3, local 4, id 4
+const RADIAL_SEGS = 10
+const VERT_SEGS = 2
+const SPINE_SEGS = 12
 const FLOOR_VERTICES = 6
-const LEAF_VERTICES = 18
+const SPINE_VERTICES = SPINE_SEGS * 6 + SPINE_SEGS * 3
+const LEAF_VERTICES = (RADIAL_SEGS * VERT_SEGS + RADIAL_SEGS + VERT_SEGS) * 6
+const STATIC_VERTICES = FLOOR_VERTICES + SPINE_VERTICES
 const CORNERS = [0, 1, 2, 0, 2, 3]
 
 const VERTEX = `
@@ -83,17 +91,20 @@ varying vec3 v_nrm;
 varying vec4 v_local;
 varying vec4 v_id;
 
-const float INNER = 0.1;
-const vec3 PAPER = vec3(0.86, 0.835, 0.775);
-const vec3 THROUGH = vec3(0.47, 0.4, 0.3);
-const vec3 GROUND = vec3(0.19, 0.18, 0.165);
+const float INNER = 0.055;
+const float SIN_SPAN_SQ = 0.9045085;
+const float MAX_BEND = 0.13;
+const vec3 PAPER = vec3(0.87, 0.842, 0.785);
+const vec3 THROUGH = vec3(0.55, 0.445, 0.315);
+const vec3 GROUND = vec3(0.145, 0.138, 0.128);
+const vec3 SPINE = vec3(0.135, 0.128, 0.12);
 
 float grain(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-// How much of the key light reaches p. Each leaf in the way lets a warm fraction through, and its
-// shadow softens with distance. u_leaf[k] = radial direction (x, z), height, outer radius.
+// How much of the key light reaches p. Each curved leaf in the way lets a warm fraction through,
+// and its shadow softens with distance. u_leaf[k] = radial direction (x, z), height, outer radius.
 vec3 keyLight(vec3 p, float own) {
   vec3 lit = vec3(1.0);
 
@@ -103,16 +114,43 @@ vec3 keyLight(vec3 p, float own) {
     if (abs(float(k) - own) < 0.5 || abs(nl) < 0.0002) continue;
 
     float t = (leaf.x * p.z - leaf.y * p.x) / nl;
-    if (t < 0.002) continue;
+    if (t < -0.18) continue;
 
+    float c = max(0.0, 1.0 - (leaf.x * leaf.x) / SIN_SPAN_SQ);
+    float bend = MAX_BEND * c * c;
     vec3 q = p + u_key * t;
+    float span = leaf.w - INNER;
     float r = q.x * leaf.x + q.z * leaf.y;
     float along = u_key.x * leaf.x + u_key.z * leaf.y;
     float climb = u_key.y;
-    float blur = 0.03 * t + 0.004;
-    float scale = 1.0 / max(1.0 - nl * nl, 0.001);
-    float wr = min(blur * sqrt((along * along / (nl * nl) + climb * climb) * scale), 0.5);
-    float wy = min(blur * sqrt((climb * climb / (nl * nl) + along * along) * scale), 0.5);
+    float denom = nl;
+    float slopeSq = 0.0;
+
+    // One Newton step locks the shadow cleanly onto the curved paper surface.
+    if (bend > 0.0004) {
+      float u = clamp((r - INNER) / span, 0.0, 1.0);
+      float v = clamp(q.y / leaf.z, 0.0, 1.0);
+      float flex = 0.7 + 0.45 * v;
+      float s = bend * u * u * flex;
+      float sr = (2.0 * bend * u / span) * flex;
+      float sy = bend * u * u * (0.45 / leaf.z);
+      float nextDenom = nl - sr * along - sy * climb;
+      if (abs(nextDenom) > 0.015) {
+        denom = nextDenom;
+        slopeSq = sr * sr + sy * sy;
+        t += s / denom;
+        q = p + u_key * t;
+        r = q.x * leaf.x + q.z * leaf.y;
+      }
+    }
+
+    if (t < 0.002) continue;
+
+    float blur = 0.028 * t + 0.004;
+    float nCos = max(abs(denom) / sqrt(1.0 + slopeSq), 0.06);
+    float invCosSq = 1.0 / (nCos * nCos);
+    float wr = min(blur * sqrt(1.0 + along * along * invCosSq), 0.45);
+    float wy = min(blur * sqrt(1.0 + climb * climb * invCosSq), 0.45);
     float cover =
       smoothstep(-wr, wr, r - INNER) * smoothstep(-wr, wr, leaf.w - r) * smoothstep(-wy, wy, leaf.z - q.y);
 
@@ -125,60 +163,114 @@ vec3 keyLight(vec3 p, float own) {
 void main() {
   float kind = v_id.y;
 
-  // Floor: light only, pooled around the folio and faded out before the text and the hero's edge.
+  // Floor: honed graphite surface catching sunlight and resting shadows, melting into the page.
   if (kind < 0.5) {
     vec2 uv = gl_FragCoord.xy * u_frame.xy;
     float reach = dot(v_pos.xz, v_pos.xz);
-    float pool = exp(-reach / 6.2) * smoothstep(0.04, 0.3, uv.y) * mix(1.0, smoothstep(0.0, 0.4, uv.x), u_frame.z);
+    float pool = exp(-reach / 4.6) * smoothstep(0.05, 0.3, uv.y) * mix(1.0, smoothstep(0.02, 0.4, uv.x), u_frame.z);
     if (pool < 0.003) discard;
 
-    vec3 glow = GROUND * u_keyColor * u_frame.w * keyLight(v_pos, -1.0) * pool;
-    glow = 1.0 - exp(-glow * 1.3);
-    glow += (grain(gl_FragCoord.xy) - 0.5) * 0.008 * pool;
-    gl_FragColor = vec4(max(glow, 0.0), 0.5 * exp(-reach / 1.4) * pool);
+    float contact = 1.0;
+    float inFan = 0.0;
+
+    // Ground the folio with footprint occlusion and per-leaf contact shadows along y = 0.
+    if (reach < 2.2) {
+      float ang = atan(max(abs(v_pos.x), 0.0001), -v_pos.z);
+      float rad = sqrt(reach);
+      inFan = (1.0 - smoothstep(1.16, 1.46, ang)) * (1.0 - smoothstep(0.92, 1.34, rad));
+      float spineAO = exp(-reach / 0.13);
+      contact = clamp(1.0 - 0.58 * inFan - 0.32 * spineAO, 0.12, 1.0);
+
+      if (reach < 1.75) {
+        for (int k = 0; k < 28; k++) {
+          vec4 leaf = u_leaf[k];
+          float r = v_pos.x * leaf.x + v_pos.z * leaf.y;
+          if (r < INNER - 0.05 || r > leaf.w + 0.06) continue;
+          float u = clamp((r - INNER) / (leaf.w - INNER), 0.0, 1.0);
+          float c = max(0.0, 1.0 - (leaf.x * leaf.x) / SIN_SPAN_SQ);
+          float s = MAX_BEND * c * c * u * u * 0.7;
+          float perp = abs((v_pos.x * leaf.y - v_pos.z * leaf.x) - s);
+          float alongMask = smoothstep(INNER - 0.04, INNER + 0.03, r) * (1.0 - smoothstep(leaf.w - 0.02, leaf.w + 0.05, r));
+          contact *= 1.0 - 0.34 * exp(-perp * 28.0) * alongMask;
+        }
+      }
+    }
+
+    vec3 keyReach = keyLight(v_pos, -1.0);
+    vec3 viewDir = normalize(u_eye - v_pos);
+    vec3 halfVec = normalize(viewDir + u_key);
+    float sheen = pow(max(halfVec.y, 0.0001), 20.0) * 0.055;
+    vec3 glow = (GROUND + vec3(sheen)) * u_keyColor * u_frame.w * keyReach * contact * pool;
+    glow = 1.0 - exp(-glow * 1.28);
+    glow += (grain(gl_FragCoord.xy) - 0.5) * 0.006 * pool;
+    float alpha = (0.48 * exp(-reach / 1.7) + 0.38 * inFan) * pool;
+    gl_FragColor = vec4(max(glow, 0.0), min(alpha, 0.85));
     return;
   }
 
   vec3 lit = keyLight(v_pos, v_id.x);
   vec3 nrm = normalize(v_nrm);
+  vec3 viewDir = normalize(u_eye - v_pos);
   vec3 paper = PAPER;
   vec3 light;
 
   if (kind < 1.5) {
-    // A page, seen from either side. The side away from the light glows with what comes through.
+    // A curved cotton-rag leaf, seen from either side. Backlit sheets glow warmly through.
     float r = v_local.x;
     float y = v_local.y;
-    float side = dot(nrm, u_eye - v_pos) < 0.0 ? -1.0 : 1.0;
-    float toward = dot(nrm, u_key) * side;
+    float side = dot(nrm, viewDir) < 0.0 ? -1.0 : 1.0;
+    vec3 faceNrm = nrm * side;
+    float toward = dot(faceNrm, u_key);
     vec3 direct = toward > 0.0 ? vec3(toward) : THROUGH * (-toward);
+
+    // Subtle velvet scatter along grazing curves of archival paper.
+    float ndotv = max(dot(faceNrm, viewDir), 0.0);
+    float rim = 0.055 * pow(max(1.0 - ndotv, 0.0001), 2.4) * max(toward + 0.35, 0.0);
 
     // Sky reaches a point through the gap to the neighbouring leaf; less of it deep in the gutter.
     float gap = r * (side > 0.0 ? v_id.z : v_id.w);
     float buried = max(min(v_local.z - y, v_local.w - r), 0.0);
-    float sky = 0.08 + 0.92 * gap / (gap + 0.5 * buried + 0.0001);
-    float bounce = 0.14 * u_frame.w * exp(-1.8 * y) * (0.3 + 0.7 * sky);
-    light = u_keyColor * (lit * direct + bounce) + u_ambient * sky;
+    float gutter = smoothstep(INNER, INNER + 0.14, r);
+    float sky = (0.06 + 0.94 * gap / (gap + 0.52 * buried + 0.0001)) * (0.45 + 0.55 * gutter);
+    float bounce = 0.15 * u_frame.w * exp(-1.85 * y) * (0.28 + 0.72 * sky);
+    light = u_keyColor * (lit * (direct + vec3(rim)) + bounce) + u_ambient * sky;
 
-    // Faint lines of type, indented the way code is and ragged the way a brief is.
+    // Tactile laid-paper grain fixed in sheet coordinates, plus slight sheet-to-sheet warmth.
     float sheet = floor((kind - 1.0) * 64.0 + 0.5);
+    float sheetTone = fract(sin(sheet * 41.3 + 2.1) * 43758.5453) - 0.5;
+    float laid = sin(y * 165.0 + sheet * 1.7) * 0.0055;
+    float fiber = (grain(floor(vec2(r * 90.0, y * 120.0) + sheet * 13.7)) - 0.5) * 0.015;
+    paper *= vec3(1.0 + sheetTone * 0.018, 1.0 + sheetTone * 0.014, 1.0 + sheetTone * 0.008);
+    paper *= 1.0 + laid + fiber;
+
+    // Faint lines of type, indented like code and ragged like a brief, beside a subtle margin rule.
     float line = y * 22.0;
     float row = floor(line);
     float band = fract(line);
     float seed = fract(sin(row * 12.9898 + sheet * 78.233) * 43758.5453);
-    float start = 0.12 + 0.07 * floor(seed * 3.0);
-    float stop = min(start + 0.3 + 0.5 * fract(seed * 7.13), 0.9);
+    float start = 0.13 + 0.07 * floor(seed * 3.0);
+    float stop = min(start + 0.28 + 0.5 * fract(seed * 7.13), 0.9);
     float across = (r - INNER) / (v_local.w - INNER);
     float ink = smoothstep(0.3, 0.4, band) * (1.0 - smoothstep(0.6, 0.7, band));
     ink *= smoothstep(start - 0.01, start + 0.01, across) * (1.0 - smoothstep(stop - 0.01, stop + 0.01, across));
     ink *= step(0.13, fract(seed * 3.71)) * step(3.0, row) * step(row, 27.0);
-    paper *= 1.0 - 0.09 * ink;
+    float yNorm = y / v_local.z;
+    float marginRule = exp(-pow((across - 0.105) / 0.004, 2.0)) * step(0.08, yNorm) * step(yNorm, 0.92);
+    paper *= 1.0 - 0.095 * ink - 0.03 * marginRule;
+  } else if (kind < 2.5) {
+    // The cut edge of a sheet catches grazing sunlight cleanly along its curve.
+    float edgeFace = max(dot(nrm, u_key), 0.0);
+    paper *= 1.03;
+    light = u_keyColor * lit * (0.28 + 0.78 * edgeFace) + u_ambient * 0.95;
   } else {
-    // The cut edge of a sheet catches light from any side.
-    light = u_keyColor * lit * (0.3 + 0.7 * max(dot(nrm, u_key), 0.0)) + u_ambient;
+    // Slim dark cloth binding tucked into the spine gutter.
+    paper = SPINE;
+    float facing = max(dot(nrm, u_key), 0.0);
+    light = u_keyColor * lit * (0.18 + 0.82 * facing) + u_ambient * 0.55;
   }
 
-  vec3 colour = 1.0 - exp(-paper * light * 1.25);
-  colour += (grain(gl_FragCoord.xy) - 0.5) * 0.012;
+  vec3 colour = 1.0 - exp(-paper * light * 1.24);
+  colour += (grain(gl_FragCoord.xy) - 0.5) * 0.007;
   gl_FragColor = vec4(colour, 1.0);
 }
 `
@@ -209,7 +301,7 @@ function fan(v: number) {
   return Math.sign(v) * (0.94 * (1 - (1 - a) ** 4.2) + 0.06 * a)
 }
 
-function writeFloor(data: Float32Array) {
+function writeFloorAndSpine(data: Float32Array) {
   const corners = [-1, -1, 1, -1, 1, 1, -1, 1]
 
   CORNERS.forEach((corner, i) => {
@@ -220,16 +312,62 @@ function writeFloor(data: Float32Array) {
     data[offset + 4] = 1
     data[offset + 10] = -1
   })
+
+  // Slim cloth-bound spine cylinder seated inside the gutter so the pages meet a real binding.
+  let cursor = FLOOR_VERTICES * FLOATS
+  const spineTop = HEIGHT * 0.992
+
+  const writeSpineVertex = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
+    data[cursor++] = x
+    data[cursor++] = y
+    data[cursor++] = z
+    data[cursor++] = nx
+    data[cursor++] = ny
+    data[cursor++] = nz
+    data[cursor++] = SPINE_RADIUS
+    data[cursor++] = y
+    data[cursor++] = spineTop
+    data[cursor++] = SPINE_RADIUS
+    data[cursor++] = -1
+    data[cursor++] = 3
+    data[cursor++] = 1
+    data[cursor++] = 1
+  }
+
+  for (let seg = 0; seg < SPINE_SEGS; seg++) {
+    const a0 = (seg / SPINE_SEGS) * Math.PI * 2
+    const a1 = ((seg + 1) / SPINE_SEGS) * Math.PI * 2
+    const x0 = Math.cos(a0)
+    const z0 = Math.sin(a0)
+    const x1 = Math.cos(a1)
+    const z1 = Math.sin(a1)
+
+    // Cylinder side quad (2 triangles).
+    writeSpineVertex(x0 * SPINE_RADIUS, 0, z0 * SPINE_RADIUS, x0, 0, z0)
+    writeSpineVertex(x1 * SPINE_RADIUS, 0, z1 * SPINE_RADIUS, x1, 0, z1)
+    writeSpineVertex(x1 * SPINE_RADIUS, spineTop, z1 * SPINE_RADIUS, x1, 0, z1)
+    writeSpineVertex(x0 * SPINE_RADIUS, 0, z0 * SPINE_RADIUS, x0, 0, z0)
+    writeSpineVertex(x1 * SPINE_RADIUS, spineTop, z1 * SPINE_RADIUS, x1, 0, z1)
+    writeSpineVertex(x0 * SPINE_RADIUS, spineTop, z0 * SPINE_RADIUS, x0, 0, z0)
+
+    // Top cap triangle.
+    writeSpineVertex(0, spineTop, 0, 0, 1, 0)
+    writeSpineVertex(x0 * SPINE_RADIUS, spineTop, z0 * SPINE_RADIUS, 0, 1, 0)
+    writeSpineVertex(x1 * SPINE_RADIUS, spineTop, z1 * SPINE_RADIUS, 0, 1, 0)
+  }
 }
 
 const bearings = new Float32Array(LEAVES)
+// Envelope sample points (6 per leaf: inner/mid/outer at bottom and top) for fast exact framing.
+const envelope = new Float32Array(LEAVES * 6 * 3)
 
-// Stands the leaves at `phase` (one unit turns one leaf) and writes their vertices and planes.
+// Stands the leaves at `phase` (one unit turns one leaf) and writes their curved vertices and planes.
 function writeLeaves(data: Float32Array, planes: Float32Array, phase: number) {
   const turned = Math.floor(phase)
   const part = phase - turned
   const half = EDGE / 2
-  let cursor = FLOOR_VERTICES * FLOATS
+  let cursor = STATIC_VERTICES * FLOATS
+  let envCursor = 0
 
   for (let slot = 0; slot < LEAVES; slot++) {
     bearings[slot] = Math.PI + HALF_SPAN * fan((2 * (slot + part)) / LEAVES - 1)
@@ -240,14 +378,19 @@ function writeLeaves(data: Float32Array, planes: Float32Array, phase: number) {
     // middle: at either end the sheets square up, so one joining or leaving the block is not seen.
     const sheet = (((slot - turned) % LEAVES) + LEAVES) % LEAVES
     const loose = 1 - smooth(0.8, 0.92, Math.abs((2 * (slot + part)) / LEAVES - 1))
-    const height = HEIGHT * (1 + SHEETS[sheet].tall * loose)
+    // Microscopic height step prevents coplanar depth fighting on the top edge in packed blocks.
+    const height = HEIGHT * (1 + SHEETS[sheet].tall * loose) + slot * 0.00018
     const outer = OUTER * (1 + SHEETS[sheet].wide * loose)
+    const span = outer - INNER
     const outX = -Math.sin(bearings[slot])
     const outZ = Math.cos(bearings[slot])
     const faceX = outZ
     const faceZ = -outX
     const gapLow = slot > 0 ? bearings[slot] - bearings[slot - 1] : 1.2
     const gapHigh = slot < LEAVES - 1 ? bearings[slot + 1] - bearings[slot] : 1.2
+    const center = Math.max(0, 1 - (outX * outX) / SIN_SPAN_SQ)
+    const bend = MAX_BEND * center * center
+    const faceKind = 1 + sheet / 64
 
     planes[slot * 4] = outX
     planes[slot * 4 + 1] = outZ
@@ -271,37 +414,94 @@ function writeLeaves(data: Float32Array, planes: Float32Array, phase: number) {
       data[cursor++] = gapHigh
     }
 
-    for (const corner of CORNERS) {
-      const far = corner === 1 || corner === 2
-      const high = corner >= 2
-      const r = far ? outer : INNER
+    const writeSurface = (u: number, v: number) => {
+      const r = INNER + u * span
+      const y = v * height
+      const flex = BEND_BASE + BEND_TOP_DELTA * v
+      const s = bend * u * u * flex
+      const sr = ((2 * bend * u) / span) * flex
+      const sy = (bend * u * u * BEND_TOP_DELTA) / height
+      // Exact analytic normal of P(r, y) = r*d + s*f + y*Y: normalize(f - sr*d - sy*Y).
+      const nx = faceX - sr * outX
+      const ny = -sy
+      const nz = faceZ - sr * outZ
+      const invLen = 1 / Math.hypot(nx, ny, nz)
 
-      // A face's kind also carries which sheet it is, for the lines of type: 1 + sheet / 64.
-      write(outX * r, high ? height : 0, outZ * r, faceX, 0, faceZ, r, 1 + sheet / 64)
+      write(outX * r + faceX * s, y, outZ * r + faceZ * s, nx * invLen, ny * invLen, nz * invLen, r, faceKind)
     }
 
-    // Top edge.
-    for (const corner of CORNERS) {
-      const r = corner === 1 || corner === 2 ? outer : INNER
-      const across = corner >= 2 ? half : -half
-
-      write(outX * r + faceX * across, height, outZ * r + faceZ * across, 0, 1, 0, r, 2)
+    // Record 6 envelope points on the curved leaf for vertical fit.
+    for (const u of [0, 0.5, 1]) {
+      const r = INNER + u * span
+      for (const v of [0, 1]) {
+        const s = bend * u * u * (BEND_BASE + BEND_TOP_DELTA * v)
+        envelope[envCursor++] = outX * r + faceX * s
+        envelope[envCursor++] = v * height
+        envelope[envCursor++] = outZ * r + faceZ * s
+      }
     }
 
-    // Fore-edge.
-    for (const corner of CORNERS) {
-      const across = corner === 1 || corner === 2 ? half : -half
+    // Curved leaf body tessellated radially and vertically for smooth light gradients.
+    for (let iv = 0; iv < VERT_SEGS; iv++) {
+      const v0 = iv / VERT_SEGS
+      const v1 = (iv + 1) / VERT_SEGS
 
-      write(
-        outX * outer + faceX * across,
-        corner >= 2 ? height : 0,
-        outZ * outer + faceZ * across,
-        outX,
-        0,
-        outZ,
-        outer,
-        2
-      )
+      for (let iu = 0; iu < RADIAL_SEGS; iu++) {
+        const u0 = iu / RADIAL_SEGS
+        const u1 = (iu + 1) / RADIAL_SEGS
+
+        writeSurface(u0, v0)
+        writeSurface(u1, v0)
+        writeSurface(u1, v1)
+        writeSurface(u0, v0)
+        writeSurface(u1, v1)
+        writeSurface(u0, v1)
+      }
+    }
+
+    // Curved top edge, tapering gently into the gutter to keep the spine crisp.
+    const topFlex = BEND_BASE + BEND_TOP_DELTA
+    for (let iu = 0; iu < RADIAL_SEGS; iu++) {
+      const u0 = iu / RADIAL_SEGS
+      const u1 = (iu + 1) / RADIAL_SEGS
+      const r0 = INNER + u0 * span
+      const r1 = INNER + u1 * span
+      const s0 = bend * u0 * u0 * topFlex
+      const s1 = bend * u1 * u1 * topFlex
+      const h0 = half * (0.28 + 0.72 * u0)
+      const h1 = half * (0.28 + 0.72 * u1)
+
+      write(outX * r0 + faceX * (s0 - h0), height, outZ * r0 + faceZ * (s0 - h0), 0, 1, 0, r0, 2)
+      write(outX * r1 + faceX * (s1 - h1), height, outZ * r1 + faceZ * (s1 - h1), 0, 1, 0, r1, 2)
+      write(outX * r1 + faceX * (s1 + h1), height, outZ * r1 + faceZ * (s1 + h1), 0, 1, 0, r1, 2)
+      write(outX * r0 + faceX * (s0 - h0), height, outZ * r0 + faceZ * (s0 - h0), 0, 1, 0, r0, 2)
+      write(outX * r1 + faceX * (s1 + h1), height, outZ * r1 + faceZ * (s1 + h1), 0, 1, 0, r1, 2)
+      write(outX * r0 + faceX * (s0 + h0), height, outZ * r0 + faceZ * (s0 + h0), 0, 1, 0, r0, 2)
+    }
+
+    // Fore-edge following the subtle vertical twist at u = 1.
+    for (let iv = 0; iv < VERT_SEGS; iv++) {
+      const v0 = iv / VERT_SEGS
+      const v1 = (iv + 1) / VERT_SEGS
+      const y0 = v0 * height
+      const y1 = v1 * height
+      const s0 = bend * (BEND_BASE + BEND_TOP_DELTA * v0)
+      const s1 = bend * (BEND_BASE + BEND_TOP_DELTA * v1)
+      const sr0 = ((2 * bend) / span) * (BEND_BASE + BEND_TOP_DELTA * v0)
+      const sr1 = ((2 * bend) / span) * (BEND_BASE + BEND_TOP_DELTA * v1)
+      const inv0 = 1 / Math.hypot(1, sr0)
+      const inv1 = 1 / Math.hypot(1, sr1)
+      const nx0 = (outX + sr0 * faceX) * inv0
+      const nz0 = (outZ + sr0 * faceZ) * inv0
+      const nx1 = (outX + sr1 * faceX) * inv1
+      const nz1 = (outZ + sr1 * faceZ) * inv1
+
+      write(outX * outer + faceX * (s0 - half), y0, outZ * outer + faceZ * (s0 - half), nx0, 0, nz0, outer, 2)
+      write(outX * outer + faceX * (s0 + half), y0, outZ * outer + faceZ * (s0 + half), nx0, 0, nz0, outer, 2)
+      write(outX * outer + faceX * (s1 + half), y1, outZ * outer + faceZ * (s1 + half), nx1, 0, nz1, outer, 2)
+      write(outX * outer + faceX * (s0 - half), y0, outZ * outer + faceZ * (s0 - half), nx0, 0, nz0, outer, 2)
+      write(outX * outer + faceX * (s1 + half), y1, outZ * outer + faceZ * (s1 + half), nx1, 0, nz1, outer, 2)
+      write(outX * outer + faceX * (s1 - half), y1, outZ * outer + faceZ * (s1 - half), nx1, 0, nz1, outer, 2)
     }
   }
 }
@@ -382,11 +582,11 @@ export function Folio({ className }: { className?: string }) {
       return
     }
 
-    const data = new Float32Array((FLOOR_VERTICES + LEAVES * LEAF_VERTICES) * FLOATS)
+    const data = new Float32Array((STATIC_VERTICES + LEAVES * LEAF_VERTICES) * FLOATS)
     const planes = new Float32Array(LEAVES * 4)
-    const leafData = data.subarray(FLOOR_VERTICES * FLOATS)
+    const leafData = data.subarray(STATIC_VERTICES * FLOATS)
 
-    writeFloor(data)
+    writeFloorAndSpine(data)
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
     gl.useProgram(program)
@@ -528,17 +728,15 @@ export function Folio({ className }: { className?: string }) {
       const upZ = -rightX * backY
 
       writeLeaves(data, planes, elapsed / SECONDS_PER_LEAF + 0.37 + look.x * 0.3)
-      gl.bufferSubData(gl.ARRAY_BUFFER, FLOOR_VERTICES * FLOATS * 4, leafData)
+      gl.bufferSubData(gl.ARRAY_BUFFER, STATIC_VERTICES * FLOATS * 4, leafData)
 
-      // Fit the actual projected paper bounds, including the current turn and pointer angle.
-      // At the supplied desktop/phone sizes this leaves the original framing intact. Shorter
-      // windows and larger text get a smaller folio instead of paper crossing the headline.
+      // Fit the actual projected paper bounds, including the current curve and pointer angle.
       let low = Infinity
       let high = -Infinity
-      for (let i = 0; i < leafData.length; i += FLOATS) {
-        const x = leafData[i] - eyeX
-        const y = leafData[i + 1] - eyeY
-        const z = leafData[i + 2] - eyeZ
+      for (let i = 0; i < envelope.length; i += 3) {
+        const x = envelope[i] - eyeX
+        const y = envelope[i + 1] - eyeY
+        const z = envelope[i + 2] - eyeZ
         const depth = -(x * backX + y * backY + z * backZ)
         const projected = (FOCAL * (x * upX + y * upY + z * upZ)) / depth
         low = Math.min(low, projected)
@@ -561,7 +759,7 @@ export function Folio({ className }: { className?: string }) {
 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
-      // Floor first, blended and unsorted; then the opaque leaves against the depth buffer.
+      // Floor first, blended and unsorted; then the opaque spine and curved leaves against depth.
       gl.disable(gl.DEPTH_TEST)
       gl.depthMask(false)
       gl.enable(gl.BLEND)
@@ -569,7 +767,7 @@ export function Folio({ className }: { className?: string }) {
       gl.enable(gl.DEPTH_TEST)
       gl.depthMask(true)
       gl.disable(gl.BLEND)
-      gl.drawArrays(gl.TRIANGLES, FLOOR_VERTICES, LEAVES * LEAF_VERTICES)
+      gl.drawArrays(gl.TRIANGLES, FLOOR_VERTICES, SPINE_VERTICES + LEAVES * LEAF_VERTICES)
 
       canvas.dataset.ready = ''
 
