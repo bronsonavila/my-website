@@ -27,6 +27,7 @@ export type Role = {
   orgNote?: string // 'acquired by DoorDash'
   orgUrl?: string
   title: string
+  summary: string // one sentence, the original site's brevity
   start: YearMonth
   end: YearMonth | null // null = Present
   location: string
