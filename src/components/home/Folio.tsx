@@ -109,8 +109,9 @@ float grain(vec2 p) {
 
 // How much of the key light reaches p. Each curved leaf in the way lets a warm fraction through,
 // and its shadow softens with distance. u_leaf[k] = radial direction (x, z), height, outer radius.
-vec3 keyLight(vec3 p, float own) {
+vec3 keyLight(vec3 p, float own, out float near) {
   vec3 lit = vec3(1.0);
+  near = 1e4;
 
   for (int k = 0; k < 28; k++) {
     vec4 leaf = u_leaf[k];
@@ -119,6 +120,8 @@ vec3 keyLight(vec3 p, float own) {
 
     float t = (leaf.x * p.z - leaf.y * p.x) / nl;
     if (t < -0.18) continue;
+    // The floor fade below clears everything past 3.8; the Newton step moves t by at most 0.12.
+    if (own < -0.5 && t > 3.92) continue;
 
     float c = max(0.0, 1.0 - (leaf.x * leaf.x) / SIN_SPAN_SQ);
     float bend = MAX_BEND * c * c;
@@ -141,10 +144,12 @@ vec3 keyLight(vec3 p, float own) {
       float nextDenom = nl - sr * along - sy * climb;
       // Fade the step in as the light leaves grazing incidence and cap its reach, so a moving
       // leaf never makes its shadow jump between frames.
-      float trust = smoothstep(0.02, 0.08, abs(nextDenom)) * step(0.0, nextDenom * nl);
+      // It also fades out before the leaf plane turns edge-on, so trust never flips in one frame.
+      float trust = smoothstep(0.02, 0.08, abs(nextDenom)) * step(0.0, nextDenom * nl) *
+        smoothstep(0.0, 0.04, abs(nl));
       denom = mix(nl, nextDenom, trust);
       slopeSq = (sr * sr + sy * sy) * trust;
-      t += trust * clamp(s / (nextDenom + sign(nextDenom) * 0.0001), -0.12, 0.12);
+      if (trust > 0.0) t += trust * clamp(s / nextDenom, -0.12, 0.12);
       q = p + u_key * t;
       r = q.x * leaf.x + q.z * leaf.y;
     }
@@ -159,6 +164,7 @@ vec3 keyLight(vec3 p, float own) {
     float cover = smoothstep(0.0, 0.03, t) *
       smoothstep(-wr, wr, r - INNER) * smoothstep(-wr, wr, leaf.w - r) * smoothstep(-wy, wy, leaf.z - q.y);
 
+    if (cover > 0.02) near = min(near, t);
     lit *= 1.0 - cover * (1.0 - THROUGH);
   }
 
@@ -201,7 +207,20 @@ void main() {
       }
     }
 
-    vec3 keyReach = keyLight(v_pos, -1.0);
+    // A long low-sun shadow thins out with distance instead of ending in a hard edge, so the dawn
+    // part of the opening sweep reads as soft light, not a dark band racing by. The fade acts on
+    // the combined shadow, so a packed block of leaves dissolves as smoothly as a single leaf.
+    // Floor points whose light path stays clear of the folio skip the leaf loop entirely.
+    vec2 k2 = u_key.xz;
+    float k2Sq = dot(k2, k2);
+    float tMax = min(3.92, 1.9 / max(u_key.y, 0.001));
+    float tClose = k2Sq > 1e-6 ? clamp(-dot(v_pos.xz, k2) / k2Sq, 0.0, tMax) : 0.0;
+    vec2 closest = v_pos.xz + k2 * tClose;
+    vec3 keyReach = vec3(1.0);
+    if (dot(closest, closest) < 3.6) {
+      float near;
+      keyReach = mix(keyLight(v_pos, -1.0, near), vec3(1.0), smoothstep(1.8, 3.8, near));
+    }
     vec3 viewDir = normalize(u_eye - v_pos);
     vec3 halfVec = normalize(viewDir + u_key);
     float sheen = pow(max(halfVec.y, 0.0001), 20.0) * 0.055;
@@ -215,7 +234,8 @@ void main() {
     return;
   }
 
-  vec3 lit = keyLight(v_pos, v_id.x);
+  float near;
+  vec3 lit = keyLight(v_pos, v_id.x, near);
   vec3 nrm = normalize(v_nrm);
   vec3 viewDir = normalize(u_eye - v_pos);
   vec3 paper = PAPER;

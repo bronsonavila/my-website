@@ -35,7 +35,11 @@ export function isSkySettled(): boolean {
 
 // The moment the hero is showing, in milliseconds since the epoch. Client only.
 export function skyNow(): number {
-  return Date.now() + held - SWEEP_SPAN_MS * sweepLeft() ** 3
+  // Ease in and out: the clock leaves its start gently instead of at full speed, then settles.
+  const left = sweepLeft()
+  const eased = left * left * (3 - 2 * left)
+
+  return Date.now() + held - SWEEP_SPAN_MS * eased * eased
 }
 
 export function isSkyPaused(): boolean {
