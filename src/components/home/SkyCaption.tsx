@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { honoluluSky } from '@/lib/ephemeris'
+import { isSkySettled, skyNow } from '@/lib/sky'
 import { cn } from '@/lib/utils'
 
 // The dateline for the hero: the time in Honolulu and where its light is coming from.
@@ -28,12 +29,34 @@ const COMPASS = [
 
 const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' })
 
-const subscribe = (onChange: () => void) => {
-  const timer = window.setInterval(onChange, 10_000)
+// The minute on show. It runs with the hero's opening sweep, frame by frame, then keeps real time.
+let shownMinute: number | null = null
 
-  return () => window.clearInterval(timer)
+const subscribe = (onChange: () => void) => {
+  let frame = 0
+  let timer = 0
+
+  const update = () => {
+    const minute = Math.floor(skyNow() / 60_000)
+    if (minute === shownMinute) return
+    shownMinute = minute
+    onChange()
+  }
+
+  const tick = () => {
+    update()
+    if (isSkySettled()) timer = window.setInterval(update, 10_000)
+    else frame = requestAnimationFrame(tick)
+  }
+
+  frame = requestAnimationFrame(tick)
+
+  return () => {
+    cancelAnimationFrame(frame)
+    window.clearInterval(timer)
+  }
 }
-const currentMinute = () => Math.floor(Date.now() / 60_000)
+const currentMinute = () => shownMinute
 const noMinute = () => null
 
 function reading(date: Date) {

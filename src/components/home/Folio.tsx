@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from 'react'
 import { honoluluSky } from '@/lib/ephemeris'
-import { isSkyPaused, SKY_PAUSED_ATTRIBUTE } from '@/lib/sky'
+import { isSkyPaused, isSkySettled, SKY_PAUSED_ATTRIBUTE, skyNow } from '@/lib/sky'
 import type { HonoluluSky } from '@/lib/ephemeris'
 
 // A folio of 28 loose leaves bound along a narrow spine, its pages turning slowly from right to
 // left. Lit by the sun (after dark, the moon) from where that body really stands over Honolulu
 // right now, so the shadows across the curving sheets keep the time the way a sundial does.
+// On arrival the light runs through the last few hours to reach the present, and scrolling on
+// leafs a page or two over.
 //
 // Raw WebGL1. Each leaf arches gently as it crosses the open middle and squares up into the
 // blocks at either end; each pixel refines its soft shadow against all 28 curved sheets.
@@ -27,6 +29,7 @@ const MAX_BEND = 0.13 // gentle arch on the turning centre leaves; matches MAX_B
 const BEND_BASE = 0.7 // curve at the bottom edge resting on the table
 const BEND_TOP_DELTA = 0.45 // additional give at the free upper edge
 const SECONDS_PER_LEAF = 26
+const LEAVES_PER_SCROLL = 1.5 // pages leafed over as the hero scrolls away
 const FOCAL = 1 / Math.tan(12 * RAD)
 const TARGET_HEIGHT = 0.6
 const FLOOR_REACH = 6.2
@@ -84,6 +87,7 @@ uniform vec3 u_eye;
 uniform vec3 u_key;
 uniform vec3 u_keyColor;
 uniform vec3 u_ambient;
+uniform vec3 u_fill;
 uniform vec4 u_frame;
 
 varying vec3 v_pos;
@@ -200,7 +204,9 @@ void main() {
     vec3 viewDir = normalize(u_eye - v_pos);
     vec3 halfVec = normalize(viewDir + u_key);
     float sheen = pow(max(halfVec.y, 0.0001), 20.0) * 0.055;
-    vec3 glow = (GROUND + vec3(sheen)) * u_keyColor * u_frame.w * keyReach * contact * pool;
+    // u_fill is skylight on the floor after dark, so the folio still rests on something at night.
+    vec3 sunlit = (GROUND + vec3(sheen)) * u_keyColor * u_frame.w * keyReach;
+    vec3 glow = (sunlit + GROUND * u_fill) * contact * pool;
     glow = 1.0 - exp(-glow * 1.28);
     glow += (grain(gl_FragCoord.xy) - 0.5) * 0.006 * pool;
     float alpha = (0.48 * exp(-reach / 1.7) + 0.38 * inFan) * pool;
@@ -514,14 +520,18 @@ function lightFrom({ sun, moon }: HonoluluSky) {
   const bearing = body.azimuth * RAD
   const low = 1 - smooth(4, 30, sun.altitude)
   const day = smooth(-8, 6, sun.altitude)
-  const strength = fromSun
-    ? smooth(-5, 6, sun.altitude) * (1 - 0.18 * low)
-    : 0.42 * (1 - smooth(-12, -5, sun.altitude)) * smooth(-1, 10, moon.altitude) * (0.12 + 0.88 * moon.fraction)
+  const moonlight = fromSun
+    ? 0
+    : (1 - smooth(-12, -5, sun.altitude)) * smooth(-1, 10, moon.altitude) * (0.12 + 0.88 * moon.fraction)
+  const strength = fromSun ? smooth(-5, 6, sun.altitude) * (1 - 0.18 * low) : 0.42 * moonlight
   const tint: Vector = fromSun ? [1, mix(0.965, 0.82, low), mix(0.91, 0.62, low)] : [0.74, 0.82, 0.95]
+  // Exposure opens up after dark, as eyes do: skylight alone carries a moonless night, dimmer and
+  // cooler than day but plain to see, and gives way a little when the moon is bright.
+  const night: Vector = [mix(0.6, 0.45, moonlight), mix(0.7, 0.52, moonlight), mix(0.92, 0.68, moonlight)]
 
   return {
-    // Skylight. Exposure opens up after dark, as eyes do, so the pages still read on a moonless night.
-    ambient: [mix(0.27, 0.25, day), mix(0.31, 0.275, day), mix(0.4, 0.32, day)] as Vector,
+    ambient: [mix(night[0], 0.25, day), mix(night[1], 0.275, day), mix(night[2], 0.32, day)] as Vector,
+    fill: night.map((channel) => channel * 1.1 * (1 - day)) as Vector,
     colour: tint.map((channel) => channel * strength) as Vector,
     direction: [
       -Math.cos(altitude) * Math.sin(bearing),
@@ -614,6 +624,7 @@ export function Folio({ className }: { className?: string }) {
       camRight: uniform('u_camRight'),
       camUp: uniform('u_camUp'),
       eye: uniform('u_eye'),
+      fill: uniform('u_fill'),
       frame: uniform('u_frame'),
       key: uniform('u_key'),
       keyColor: uniform('u_keyColor'),
@@ -634,8 +645,10 @@ export function Folio({ className }: { className?: string }) {
     let sizeDirty = true
     let ceiling = 1
     let floor = -1
-    let light = lightFrom(honoluluSky(new Date()))
+    let light = lightFrom(honoluluSky(new Date(skyNow())))
     let lightAt = 0
+    let leafed = 0
+    let scrollSpan = Infinity
 
     const surface = canvas.parentElement ?? canvas
     const topBoundary = surface.querySelector<HTMLElement>('[data-folio-top]')
@@ -663,10 +676,13 @@ export function Folio({ className }: { className?: string }) {
       if (!canAnimate()) return
 
       const still = reduced.matches
-      const settling = Math.abs(target.x - look.x) + Math.abs(target.y - look.y) > 0.002
+      const sweeping = !isSkySettled()
+      const scrolled = Math.min(1, Math.max(0, window.scrollY / scrollSpan))
+      const settling = Math.abs(target.x - look.x) + Math.abs(target.y - look.y) + Math.abs(scrolled - leafed) > 0.002
 
-      // The pages turn slowly enough for 30 frames a second; a moving pointer gets every frame.
-      if (!still && !sizeDirty && !settling && previous && now - previous < 30) {
+      // The pages turn slowly enough for 30 frames a second; a moving pointer, a scroll and the
+      // opening sweep of light get every frame.
+      if (!still && !sizeDirty && !settling && !sweeping && previous && now - previous < 30) {
         requestDraw()
         return
       }
@@ -684,6 +700,7 @@ export function Folio({ className }: { className?: string }) {
         const bottomEdge = bottomBoundary?.getBoundingClientRect().top ?? top + height
         ceiling = 1 - (2 * (topEdge - top + 16)) / Math.max(1, height)
         floor = 1 - (2 * (bottomEdge - top - 24)) / Math.max(1, height)
+        scrollSpan = Math.max(1, height * 0.8)
         sizeDirty = false
       }
 
@@ -693,16 +710,18 @@ export function Folio({ className }: { className?: string }) {
       if (still) {
         look.x = 0
         look.y = 0
+        leafed = 0
         elapsed = 0
       } else {
         const ease = 1 - Math.exp(-delta / 220)
         look.x += (target.x - look.x) * ease
         look.y += (target.y - look.y) * ease
+        leafed += (scrolled - leafed) * ease
         elapsed += delta / 1000
       }
 
-      if (now - lightAt > 10_000) {
-        light = lightFrom(honoluluSky(new Date()))
+      if (sweeping || now - lightAt > 10_000) {
+        light = lightFrom(honoluluSky(new Date(skyNow())))
         lightAt = now
       }
 
@@ -727,7 +746,7 @@ export function Folio({ className }: { className?: string }) {
       const upY = rightX * backZ - rightZ * backX
       const upZ = -rightX * backY
 
-      writeLeaves(data, planes, elapsed / SECONDS_PER_LEAF + 0.37 + look.x * 0.3)
+      writeLeaves(data, planes, elapsed / SECONDS_PER_LEAF + 0.37 + look.x * 0.3 + leafed * LEAVES_PER_SCROLL)
       gl.bufferSubData(gl.ARRAY_BUFFER, STATIC_VERTICES * FLOATS * 4, leafData)
 
       // Fit the actual projected paper bounds, including the current curve and pointer angle.
@@ -754,6 +773,7 @@ export function Folio({ className }: { className?: string }) {
       gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
       gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
       gl.uniform3f(at.ambient, light.ambient[0], light.ambient[1], light.ambient[2])
+      gl.uniform3f(at.fill, light.fill[0], light.fill[1], light.fill[2])
       gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, light.floor)
       gl.uniform4fv(at.leaf, planes)
 

@@ -1,5 +1,39 @@
 export const SKY_PAUSED_ATTRIBUTE = 'data-sky-paused'
 
+// The hero's clock. It opens a few hours in the past and runs forward to the present, so the
+// shadows and the dateline are seen to move before they settle on the real time in Honolulu.
+// `?at=2026-12-09T05:30-10:00` starts the clock at another moment instead, with no sweep, to
+// check dawn, dusk and night.
+const SWEEP_MS = 3600
+const SWEEP_SPAN_MS = 6 * 3_600_000
+
+let sweepStart: number | null = null
+let held = 0
+
+function startSkyClock(): void {
+  const at = Date.parse(new URLSearchParams(window.location.search).get('at') ?? '')
+  const holding = !Number.isNaN(at)
+
+  if (holding) held = at - Date.now()
+  sweepStart = holding || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now()
+}
+
+// How much of the opening sweep is left: 1 as it starts, 0 once the clock shows the present.
+function sweepLeft(): number {
+  if (sweepStart === null) startSkyClock()
+
+  return Math.max(0, 1 - (performance.now() - (sweepStart ?? 0)) / SWEEP_MS)
+}
+
+export function isSkySettled(): boolean {
+  return sweepLeft() === 0
+}
+
+// The moment the hero is showing, in milliseconds since the epoch. Client only.
+export function skyNow(): number {
+  return Date.now() + held - SWEEP_SPAN_MS * sweepLeft() ** 3
+}
+
 export function isSkyPaused(): boolean {
   if (typeof document === 'undefined') return false
 
