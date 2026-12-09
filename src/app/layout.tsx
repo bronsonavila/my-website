@@ -5,7 +5,6 @@ import { GeistSans } from 'geist/font/sans'
 import { Newsreader } from 'next/font/google'
 import { ReactNode } from 'react'
 import { siteMetadata } from '@/lib/metadata'
-import ClientLayout from './ClientLayout'
 import StructuredData from '@/components/StructuredData'
 import type { Metadata } from 'next'
 
@@ -51,7 +50,7 @@ export default function RootLayout({
           Skip to content
         </a>
 
-        <ClientLayout>{children}</ClientLayout>
+        {children}
 
         <Analytics />
       </body>
