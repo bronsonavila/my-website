@@ -1,7 +1,6 @@
 import { CopyEmailButton } from './CopyEmailButton'
 import { Section } from './Section'
 import { site } from '@/content/site'
-import Link from 'next/link'
 
 const EMAIL_ID = 'contact-email'
 
@@ -45,10 +44,6 @@ export function ContactSection() {
       <footer className="page mt-24 md:mt-36">
         <div className="text-faint flex items-baseline justify-between gap-6 border-t py-6 text-[0.8125rem]">
           <p className="font-mono text-[0.75rem] tracking-[0.04em]">© {new Date().getFullYear()} · Honolulu, HI</p>
-
-          <Link className="quiet-link-in" href="/accessibility">
-            Accessibility
-          </Link>
         </div>
       </footer>
     </>

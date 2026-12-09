@@ -1,243 +1,336 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { honoluluSky } from '@/lib/ephemeris'
 import { isSkyPaused, SKY_PAUSED_ATTRIBUTE } from '@/lib/sky'
+import type { HonoluluSky } from '@/lib/ephemeris'
 
-// An architectural torsion sculpture of 28 bevelled folio plates, lit by a grazing
-// warm horizon key and cool slate fill. Rendered with raw WebGL1: a seamless studio
-// light wash behind one static solid mesh with analytic normals and inter-leaf occlusion.
+// A folio of 28 loose leaves standing open, its pages turning slowly from right to left. It is lit
+// by the sun (after dark, the moon) from where that body really stands over Honolulu right now, so
+// the shadows across the pages keep the time the way a sundial does: light runs cleanly between
+// the leaves that point at the sun and every other page shades its neighbour.
+//
+// Raw WebGL1. The leaves are flat quads; each pixel works out its own soft shadow, and the light
+// that passes through the paper, against all 28 planes. The floor only ever adds light to the page
+// behind the canvas, so it has no edge.
+//
+// World axes: +x west, +y up, +z north. A compass bearing b points along (-sin b, 0, cos b).
+
 const LEAVES = 28
-const SEGMENTS = 64
+const RAD = Math.PI / 180
+const INNER = 0.1 // gutter radius; matches INNER in the fragment shader
+const OUTER = 1.14
+const HEIGHT = 1.42
+const EDGE = 0.007 // paper thickness, drawn only on the top and fore-edge
+const HALF_SPAN = 72 * RAD // the folio opens 144°, centred on due south
+const SECONDS_PER_LEAF = 26
+const FOCAL = 1 / Math.tan(12 * RAD)
+const TARGET_HEIGHT = 0.6
+const FLOOR_REACH = 6.2
+const FLOATS = 14 // position 3, normal 3, local 4, id 4
+const FLOOR_VERTICES = 6
+const LEAF_VERTICES = 18
+const CORNERS = [0, 1, 2, 0, 2, 3]
 
-const BACKDROP_VERT = `
-attribute vec2 a_pos;
-varying vec2 v_uv;
+const VERTEX = `
+attribute vec3 a_pos;
+attribute vec3 a_nrm;
+attribute vec4 a_local;
+attribute vec4 a_id;
+
+uniform vec3 u_camEye;
+uniform vec3 u_camRight;
+uniform vec3 u_camUp;
+uniform vec3 u_camFwd;
+uniform vec4 u_lens;
+
+varying vec3 v_pos;
+varying vec3 v_nrm;
+varying vec4 v_local;
+varying vec4 v_id;
 
 void main() {
-  v_uv = a_pos * 0.5 + 0.5;
-  gl_Position = vec4(a_pos, 0.999, 1.0);
+  vec3 d = a_pos - u_camEye;
+  float depth = dot(d, u_camFwd);
+  vec2 plane = vec2(dot(d, u_camRight), dot(d, u_camUp)) * u_lens.xy;
+
+  // Near 3, far 24. u_lens.zw moves the subject off centre without turning the camera.
+  gl_Position = vec4(plane + u_lens.zw * depth, (27.0 * depth - 144.0) / 21.0, depth);
+  v_pos = a_pos;
+  v_nrm = a_nrm;
+  v_local = a_local;
+  v_id = a_id;
 }
 `
 
-const BACKDROP_FRAG = `
+// No uniform is shared with the vertex shader, so their precisions can never disagree at link time.
+const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
-uniform mediump float u_aspect;
-uniform mediump vec2 u_look;
-uniform mediump float u_phase;
-varying vec2 v_uv;
+#endif
+
+uniform vec4 u_leaf[28];
+uniform vec3 u_eye;
+uniform vec3 u_key;
+uniform vec3 u_keyColor;
+uniform vec3 u_ambient;
+uniform vec4 u_frame;
+
+varying vec3 v_pos;
+varying vec3 v_nrm;
+varying vec4 v_local;
+varying vec4 v_id;
+
+const float INNER = 0.1;
+const vec3 PAPER = vec3(0.86, 0.835, 0.775);
+const vec3 THROUGH = vec3(0.47, 0.4, 0.3);
+const vec3 GROUND = vec3(0.19, 0.18, 0.165);
 
 float grain(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// How much of the key light reaches p. Each leaf in the way lets a warm fraction through, and its
+// shadow softens with distance. u_leaf[k] = radial direction (x, z), height, outer radius.
+vec3 keyLight(vec3 p, float own) {
+  vec3 lit = vec3(1.0);
+
+  for (int k = 0; k < 28; k++) {
+    vec4 leaf = u_leaf[k];
+    float nl = leaf.y * u_key.x - leaf.x * u_key.z;
+    if (abs(float(k) - own) < 0.5 || abs(nl) < 0.0002) continue;
+
+    float t = (leaf.x * p.z - leaf.y * p.x) / nl;
+    if (t < 0.002) continue;
+
+    vec3 q = p + u_key * t;
+    float r = q.x * leaf.x + q.z * leaf.y;
+    float along = u_key.x * leaf.x + u_key.z * leaf.y;
+    float climb = u_key.y;
+    float blur = 0.03 * t + 0.004;
+    float scale = 1.0 / max(1.0 - nl * nl, 0.001);
+    float wr = min(blur * sqrt((along * along / (nl * nl) + climb * climb) * scale), 0.5);
+    float wy = min(blur * sqrt((climb * climb / (nl * nl) + along * along) * scale), 0.5);
+    float cover =
+      smoothstep(-wr, wr, r - INNER) * smoothstep(-wr, wr, leaf.w - r) * smoothstep(-wy, wy, leaf.z - q.y);
+
+    lit *= 1.0 - cover * (1.0 - THROUGH);
+  }
+
+  return lit;
 }
 
 void main() {
-  float wide = smoothstep(0.75, 1.35, u_aspect);
-  vec2 center = mix(vec2(0.52, 0.60), vec2(0.64, 0.56), wide);
-  center += vec2(u_look.x * 0.045, -u_look.y * 0.03) + vec2(cos(u_phase) * 0.015, sin(u_phase) * 0.01);
+  float kind = v_id.y;
 
-  vec2 delta = v_uv - center;
-  delta.x *= mix(0.85, u_aspect * 0.72, wide);
-  float r2 = dot(delta, delta);
+  // Floor: light only, pooled around the folio and faded out before the text and the hero's edge.
+  if (kind < 0.5) {
+    vec2 uv = gl_FragCoord.xy * u_frame.xy;
+    float reach = dot(v_pos.xz, v_pos.xz);
+    float pool = exp(-reach / 6.2) * smoothstep(0.04, 0.3, uv.y) * mix(1.0, smoothstep(0.0, 0.4, uv.x), u_frame.z);
+    if (pool < 0.003) discard;
 
-  // Soft warm grazing penumbra behind the sculpture; fades cleanly to zero before edges.
-  float glow = exp(-r2 * 4.4) * 0.68 + exp(-r2 * 13.0) * 0.32;
-  float edgeFade = smoothstep(0.04, 0.34, v_uv.y) * smoothstep(0.0, 0.25, v_uv.x);
-  float strength = glow * edgeFade;
+    vec3 glow = GROUND * u_keyColor * u_frame.w * keyLight(v_pos, -1.0) * pool;
+    glow = 1.0 - exp(-glow * 1.3);
+    glow += (grain(gl_FragCoord.xy) - 0.5) * 0.008 * pool;
+    gl_FragColor = vec4(max(glow, 0.0), 0.5 * exp(-reach / 1.4) * pool);
+    return;
+  }
 
-  // Fine luminance dither prevents 8-bit banding across dark tones.
-  float dither = (grain(gl_FragCoord.xy) - 0.5) * 0.008;
-  vec3 wash = vec3(0.185, 0.175, 0.158) + dither;
-  gl_FragColor = vec4(wash, strength * 0.26);
+  vec3 lit = keyLight(v_pos, v_id.x);
+  vec3 nrm = normalize(v_nrm);
+  vec3 paper = PAPER;
+  vec3 light;
+
+  if (kind < 1.5) {
+    // A page, seen from either side. The side away from the light glows with what comes through.
+    float r = v_local.x;
+    float y = v_local.y;
+    float side = dot(nrm, u_eye - v_pos) < 0.0 ? -1.0 : 1.0;
+    float toward = dot(nrm, u_key) * side;
+    vec3 direct = toward > 0.0 ? vec3(toward) : THROUGH * (-toward);
+
+    // Sky reaches a point through the gap to the neighbouring leaf; less of it deep in the gutter.
+    float gap = r * (side > 0.0 ? v_id.z : v_id.w);
+    float buried = max(min(v_local.z - y, v_local.w - r), 0.0);
+    float sky = 0.08 + 0.92 * gap / (gap + 0.5 * buried + 0.0001);
+    float bounce = 0.14 * u_frame.w * exp(-1.8 * y) * (0.3 + 0.7 * sky);
+    light = u_keyColor * (lit * direct + bounce) + u_ambient * sky;
+
+    // Faint lines of type, indented the way code is and ragged the way a brief is.
+    float sheet = floor((kind - 1.0) * 64.0 + 0.5);
+    float line = y * 22.0;
+    float row = floor(line);
+    float band = fract(line);
+    float seed = fract(sin(row * 12.9898 + sheet * 78.233) * 43758.5453);
+    float start = 0.12 + 0.07 * floor(seed * 3.0);
+    float stop = min(start + 0.3 + 0.5 * fract(seed * 7.13), 0.9);
+    float across = (r - INNER) / (v_local.w - INNER);
+    float ink = smoothstep(0.3, 0.4, band) * (1.0 - smoothstep(0.6, 0.7, band));
+    ink *= smoothstep(start - 0.01, start + 0.01, across) * (1.0 - smoothstep(stop - 0.01, stop + 0.01, across));
+    ink *= step(0.13, fract(seed * 3.71)) * step(3.0, row) * step(row, 27.0);
+    paper *= 1.0 - 0.09 * ink;
+  } else {
+    // The cut edge of a sheet catches light from any side.
+    light = u_keyColor * lit * (0.3 + 0.7 * max(dot(nrm, u_key), 0.0)) + u_ambient;
+  }
+
+  vec3 colour = 1.0 - exp(-paper * light * 1.25);
+  colour += (grain(gl_FragCoord.xy) - 0.5) * 0.012;
+  gl_FragColor = vec4(colour, 1.0);
 }
 `
 
-const SCULPT_VERT = `
-attribute vec4 a_coord;
-attribute vec3 a_norm;
+type Vector = [number, number, number]
 
-uniform mediump float u_aspect;
-uniform mediump vec2 u_look;
-uniform mediump float u_phase;
+const mix = (from: number, to: number, amount: number) => from + (to - from) * amount
 
-varying vec3 v_normal;
-varying vec3 v_worldPos;
-varying vec3 v_localNorm;
-varying vec2 v_uv;
-varying float v_leaf;
+function smooth(from: number, to: number, value: number) {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
 
-mat3 rotX(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c);
+  return t * t * (3 - 2 * t)
 }
 
-mat3 rotY(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
+// Each sheet differs a little in height and width, as hand-cut sheets do. Fractions of full size.
+const SHEETS = Array.from({ length: LEAVES }, (_, id) => {
+  const a = Math.sin(id * 12.9898 + 1.7) * 43758.5453
+  const b = Math.sin(id * 78.233 + 4.1) * 12543.817
+
+  return { tall: 0.024 * (a - Math.floor(a) - 0.5), wide: 0.024 * (b - Math.floor(b) - 0.5) }
+})
+
+// Where a leaf stands in the opening, from -1 (right-hand block) to 1 (left-hand block): loose in
+// the middle, packed tight at both ends.
+function fan(v: number) {
+  const a = Math.abs(v)
+
+  return Math.sign(v) * (0.94 * (1 - (1 - a) ** 4.2) + 0.06 * a)
 }
 
-mat3 rotZ(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0);
+function writeFloor(data: Float32Array) {
+  const corners = [-1, -1, 1, -1, 1, 1, -1, 1]
+
+  CORNERS.forEach((corner, i) => {
+    const offset = i * FLOATS
+
+    data[offset] = corners[corner * 2] * FLOOR_REACH
+    data[offset + 2] = corners[corner * 2 + 1] * FLOOR_REACH
+    data[offset + 4] = 1
+    data[offset + 10] = -1
+  })
 }
 
-vec3 spinePoint(float u, float s, float breath) {
-  float span = 2.62 * (0.76 + 0.24 * cos(s * 1.24));
-  float px = u * span + 0.26 * sin(s * 1.32);
-  float py = s * 1.30 + 0.34 * sin(u * 1.48 + s * 0.64 + breath * 0.14) - 0.16 * u * u;
-  float pz = 0.46 * cos(u * 1.28 - s * 0.52) - 0.34 * s;
-  return vec3(px, py, pz);
+const bearings = new Float32Array(LEAVES)
+
+// Stands the leaves at `phase` (one unit turns one leaf) and writes their vertices and planes.
+function writeLeaves(data: Float32Array, planes: Float32Array, phase: number) {
+  const turned = Math.floor(phase)
+  const part = phase - turned
+  const half = EDGE / 2
+  let cursor = FLOOR_VERTICES * FLOATS
+
+  for (let slot = 0; slot < LEAVES; slot++) {
+    bearings[slot] = Math.PI + HALF_SPAN * fan((2 * (slot + part)) / LEAVES - 1)
+  }
+
+  for (let slot = 0; slot < LEAVES; slot++) {
+    // A sheet keeps its identity as it moves from slot to slot. Its trim shows only in the open
+    // middle: at either end the sheets square up, so one joining or leaving the block is not seen.
+    const sheet = (((slot - turned) % LEAVES) + LEAVES) % LEAVES
+    const loose = 1 - smooth(0.8, 0.92, Math.abs((2 * (slot + part)) / LEAVES - 1))
+    const height = HEIGHT * (1 + SHEETS[sheet].tall * loose)
+    const outer = OUTER * (1 + SHEETS[sheet].wide * loose)
+    const outX = -Math.sin(bearings[slot])
+    const outZ = Math.cos(bearings[slot])
+    const faceX = outZ
+    const faceZ = -outX
+    const gapLow = slot > 0 ? bearings[slot] - bearings[slot - 1] : 1.2
+    const gapHigh = slot < LEAVES - 1 ? bearings[slot + 1] - bearings[slot] : 1.2
+
+    planes[slot * 4] = outX
+    planes[slot * 4 + 1] = outZ
+    planes[slot * 4 + 2] = height
+    planes[slot * 4 + 3] = outer
+
+    const write = (x: number, y: number, z: number, nx: number, ny: number, nz: number, r: number, kind: number) => {
+      data[cursor++] = x
+      data[cursor++] = y
+      data[cursor++] = z
+      data[cursor++] = nx
+      data[cursor++] = ny
+      data[cursor++] = nz
+      data[cursor++] = r
+      data[cursor++] = y
+      data[cursor++] = height
+      data[cursor++] = outer
+      data[cursor++] = slot
+      data[cursor++] = kind
+      data[cursor++] = gapLow
+      data[cursor++] = gapHigh
+    }
+
+    for (const corner of CORNERS) {
+      const far = corner === 1 || corner === 2
+      const high = corner >= 2
+      const r = far ? outer : INNER
+
+      // A face's kind also carries which sheet it is, for the lines of type: 1 + sheet / 64.
+      write(outX * r, high ? height : 0, outZ * r, faceX, 0, faceZ, r, 1 + sheet / 64)
+    }
+
+    // Top edge.
+    for (const corner of CORNERS) {
+      const r = corner === 1 || corner === 2 ? outer : INNER
+      const across = corner >= 2 ? half : -half
+
+      write(outX * r + faceX * across, height, outZ * r + faceZ * across, 0, 1, 0, r, 2)
+    }
+
+    // Fore-edge.
+    for (const corner of CORNERS) {
+      const across = corner === 1 || corner === 2 ? half : -half
+
+      write(
+        outX * outer + faceX * across,
+        corner >= 2 ? height : 0,
+        outZ * outer + faceZ * across,
+        outX,
+        0,
+        outZ,
+        outer,
+        2
+      )
+    }
+  }
 }
 
-void main() {
-  float u = a_coord.x;
-  float v = a_coord.y;
-  float w = a_coord.z;
-  float s = a_coord.w;
-  float breath = sin(u_phase);
+// The key light: the sun while it is up, the moon once the sun is well down, nothing in between.
+function lightFrom({ sun, moon }: HonoluluSky) {
+  const fromSun = sun.altitude > -5
+  const body = fromSun ? sun : moon
+  const altitude = Math.max(body.altitude, 3) * RAD
+  const bearing = body.azimuth * RAD
+  const low = 1 - smooth(4, 30, sun.altitude)
+  const day = smooth(-8, 6, sun.altitude)
+  const strength = fromSun
+    ? smooth(-5, 6, sun.altitude) * (1 - 0.18 * low)
+    : 0.42 * (1 - smooth(-12, -5, sun.altitude)) * smooth(-1, 10, moon.altitude) * (0.12 + 0.88 * moon.fraction)
+  const tint: Vector = fromSun ? [1, mix(0.965, 0.82, low), mix(0.91, 0.62, low)] : [0.74, 0.82, 0.95]
 
-  // Evaluate smooth spine and exact local orthonormal frame.
-  vec3 center = spinePoint(u, s, breath);
-  vec3 pAhead = spinePoint(u + 0.015, s, breath);
-  vec3 pBehind = spinePoint(u - 0.015, s, breath);
-  vec3 tangent = normalize(pAhead - pBehind);
-  vec3 refUp = vec3(0.0, 1.0, 0.0);
-  vec3 binormal0 = normalize(cross(tangent, refUp));
-  vec3 normal0 = normalize(cross(binormal0, tangent));
-
-  // Continuous helical torsion across both length and leaf index.
-  float twist = 0.36 * sin(u * 1.26 + s * 0.82) + 0.22 * s + 0.14 * u + breath * 0.045 * cos(s * 1.4);
-  float ct = cos(twist);
-  float st = sin(twist);
-  vec3 binormal = binormal0 * ct + normal0 * st;
-  vec3 normal = -binormal0 * st + normal0 * ct;
-
-  // Superellipse chord taper creates poised sculptural tips instead of sawtooth corners.
-  float uAbs = abs(u);
-  float u4 = uAbs * uAbs * uAbs * uAbs;
-  float tipTaper = pow(max(0.018, 1.0 - u4), 0.42);
-  float halfChord = 0.56 * (0.82 + 0.18 * cos(s * 1.1)) * tipTaper;
-  float halfThick = 0.0105 * (0.72 + 0.28 * tipTaper);
-
-  vec3 pos = center + binormal * (v * halfChord) + normal * (w * halfThick);
-  vec3 surfNormal = normalize(tangent * a_norm.x + binormal * a_norm.y + normal * a_norm.z);
-
-  // Poised three-quarter architectural framing with subtle pointer response.
-  mat3 pose = rotZ(0.11) * rotX(0.27 + u_look.y * 0.085) * rotY(-0.34 + u_look.x * 0.15 + cos(u_phase) * 0.025);
-  pos = pose * pos;
-  surfNormal = normalize(pose * surfNormal);
-
-  float camZ = 10.6;
-  float depth = camZ - pos.z;
-  float wide = smoothstep(0.75, 1.35, u_aspect);
-  float focal = mix(min(u_aspect * 3.7, 2.5), 3.75, wide);
-
-  vec2 projected = pos.xy * focal / depth;
-  projected.x /= u_aspect;
-  projected += mix(vec2(0.02, 0.17), vec2(0.24, 0.11), wide);
-
-  // Full [-1, 1] depth mapping between near=4 and far=20 prevents Z-fighting on thin leaves.
-  float nearZ = 4.0;
-  float farZ = 20.0;
-  float clipZ = ((farZ + nearZ) * depth - 2.0 * farZ * nearZ) / (farZ - nearZ);
-
-  gl_Position = vec4(projected * depth, clipZ, depth);
-  v_normal = surfNormal;
-  v_worldPos = pos;
-  v_localNorm = a_norm;
-  v_uv = vec2(u, v);
-  v_leaf = s;
+  return {
+    // Skylight. Exposure opens up after dark, as eyes do, so the pages still read on a moonless night.
+    ambient: [mix(0.27, 0.25, day), mix(0.31, 0.275, day), mix(0.4, 0.32, day)] as Vector,
+    colour: tint.map((channel) => channel * strength) as Vector,
+    direction: [
+      -Math.cos(altitude) * Math.sin(bearing),
+      Math.sin(altitude),
+      Math.cos(altitude) * Math.cos(bearing)
+    ] as Vector,
+    floor: 0.3 + 0.7 * Math.sin(altitude)
+  }
 }
-`
-
-const SCULPT_FRAG = `
-precision mediump float;
-
-uniform mediump vec2 u_look;
-uniform mediump float u_phase;
-
-varying vec3 v_normal;
-varying vec3 v_worldPos;
-varying vec3 v_localNorm;
-varying vec2 v_uv;
-varying float v_leaf;
-
-float grain(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-void main() {
-  vec3 n = normalize(v_normal);
-  vec3 eye = normalize(vec3(0.0, 0.0, 10.6) - v_worldPos);
-
-  // Warm Honolulu grazing key light (upper right) + cool Pacific slate fill (lower left).
-  vec3 keyDir = normalize(vec3(2.6 + u_look.x * 2.2 + cos(u_phase) * 0.35, 3.6 - u_look.y * 1.4, 4.1));
-  vec3 fillDir = normalize(vec3(-3.8, -1.2, 2.0));
-
-  float keyDiff = max(dot(n, keyDir), 0.0);
-  float keyWrap = max((dot(n, keyDir) + 0.25) / 1.25, 0.0);
-  float fillDiff = max(dot(n, fillDir), 0.0);
-
-  vec3 halfKey = normalize(keyDir + eye);
-  float specTight = pow(max(dot(n, halfKey), 0.0), 42.0);
-  float specBroad = pow(max(dot(n, halfKey), 0.0), 9.0);
-  float fresnel = pow(1.0 - max(dot(n, eye), 0.0), 3.2);
-
-  // Analytical inter-leaf ambient occlusion: exposed front edges (v -> +1) and upper leaves breathe openly,
-  // while deep recessed inner folds (v -> -1) fall into quiet velvet shadow.
-  float openFront = smoothstep(-0.95, 0.95, v_uv.y);
-  float stackReveal = 0.42 + 0.58 * smoothstep(-1.05, 1.0, v_leaf);
-  float leafShadow = mix(0.24, 1.0, openFront) * stackReveal;
-
-  // Identify bevelled leading edge vs folio plane.
-  float isFrontEdge = smoothstep(0.5, 0.9, v_localNorm.y);
-  float isTopFace = smoothstep(0.5, 0.9, v_localNorm.z);
-  float chamfer = smoothstep(0.88, 1.0, v_uv.y) * abs(v_localNorm.z);
-
-  // Second-look detail: blind-debossed folio rules and a single margin line on top planes,
-  // visible only where grazing light catches the surface.
-  float ruleWave = abs(fract((v_uv.y + 1.0) * 6.5) - 0.5);
-  float ruleLine = 1.0 - smoothstep(0.03, 0.09, ruleWave);
-  float marginLine = 1.0 - smoothstep(0.008, 0.022, abs(v_uv.x + 0.54));
-  float inBounds = (1.0 - smoothstep(0.76, 0.84, abs(v_uv.x))) * (1.0 - smoothstep(0.76, 0.86, abs(v_uv.y)));
-  float ruling = max(ruleLine * 0.45, marginLine * 0.85) * inBounds * isTopFace;
-
-  // Satin dark obsidian-basalt planes with warm key + cool slate architectural chiaroscuro.
-  vec3 planeBase = vec3(0.175, 0.169, 0.159);
-  vec3 keyTint = vec3(1.0, 0.96, 0.89);
-  vec3 fillTint = vec3(0.60, 0.67, 0.76);
-
-  vec3 planeColor = planeBase * (0.26 + 0.88 * keyWrap * keyTint) * leafShadow;
-  planeColor += planeBase * fillDiff * fillTint * 0.42 * (0.45 + 0.55 * openFront);
-  planeColor += keyTint * (0.20 * specBroad + 0.24 * specTight) * leafShadow;
-  planeColor += mix(fillTint, keyTint, keyDiff) * fresnel * 0.14 * leafShadow;
-
-  // Blind-debossed rules subtly modulate the grazing highlight without cluttering shadow tones.
-  planeColor += keyTint * ruling * (0.045 + 0.09 * specBroad) * leafShadow;
-
-  // Warm parchment-ivory leading edge catches the light as a sweeping calligraphic ribbon.
-  float tipSoft = 1.0 - 0.36 * smoothstep(0.55, 1.0, abs(v_uv.x));
-  vec3 edgeBase = vec3(0.78, 0.75, 0.68);
-  vec3 edgeColor = edgeBase * (0.30 + 0.78 * keyWrap) * keyTint * (0.58 + 0.42 * stackReveal) * tipSoft;
-  edgeColor += keyTint * (0.28 * specTight + 0.16 * fresnel) * tipSoft;
-  edgeColor += fillTint * fillDiff * 0.10;
-
-  // Blend plane, subtle chamfer glint, and solid leading edge.
-  vec3 color = mix(planeColor, edgeColor * 0.82, chamfer * 0.55);
-  color = mix(color, edgeColor, isFrontEdge);
-
-  // Subtle atmospheric depth integration toward the obsidian backdrop.
-  float depthFade = smoothstep(-0.9, 1.35, -v_worldPos.z);
-  vec3 bgTone = vec3(0.060, 0.055, 0.049);
-  color = mix(color, bgTone, depthFade * 0.42);
-
-  // Micro film grain removes tonal banding.
-  color += (grain(gl_FragCoord.xy) - 0.5) * 0.009;
-  gl_FragColor = vec4(color, 1.0);
-}
-`
 
 function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
@@ -249,9 +342,9 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string) 
   return null
 }
 
-function linkProgram(gl: WebGLRenderingContext, vertSource: string, fragSource: string) {
-  const vertex = compileShader(gl, gl.VERTEX_SHADER, vertSource)
-  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragSource)
+function linkProgram(gl: WebGLRenderingContext, vertexSource: string, fragmentSource: string) {
+  const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource)
+  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource)
   const program = gl.createProgram()
   if (!vertex || !fragment || !program) {
     if (vertex) gl.deleteShader(vertex)
@@ -271,73 +364,6 @@ function linkProgram(gl: WebGLRenderingContext, vertSource: string, fragSource: 
   return program
 }
 
-function buildSculptureGeometry(): Float32Array {
-  // 7 floats per vertex: (u, v, w, s, nx, ny, nz)
-  const data: number[] = []
-  const push = (u: number, v: number, w: number, s: number, nx: number, ny: number, nz: number) => {
-    data.push(u, v, w, s, nx, ny, nz)
-  }
-
-  for (let leaf = 0; leaf < LEAVES; leaf++) {
-    const s = (leaf / (LEAVES - 1)) * 2 - 1
-
-    for (let seg = 0; seg < SEGMENTS; seg++) {
-      const u0 = (seg / SEGMENTS) * 2 - 1
-      const u1 = ((seg + 1) / SEGMENTS) * 2 - 1
-
-      // Top face (w = +1, outward normal +N)
-      push(u0, -1, 1, s, 0, 0, 1)
-      push(u0, 1, 1, s, 0, 0, 1)
-      push(u1, 1, 1, s, 0, 0, 1)
-      push(u0, -1, 1, s, 0, 0, 1)
-      push(u1, 1, 1, s, 0, 0, 1)
-      push(u1, -1, 1, s, 0, 0, 1)
-
-      // Bottom face (w = -1, outward normal -N)
-      push(u0, -1, -1, s, 0, 0, -1)
-      push(u1, 1, -1, s, 0, 0, -1)
-      push(u0, 1, -1, s, 0, 0, -1)
-      push(u0, -1, -1, s, 0, 0, -1)
-      push(u1, -1, -1, s, 0, 0, -1)
-      push(u1, 1, -1, s, 0, 0, -1)
-
-      // Front leading edge (v = +1, outward normal +B)
-      push(u0, 1, -1, s, 0, 1, 0)
-      push(u1, 1, -1, s, 0, 1, 0)
-      push(u1, 1, 1, s, 0, 1, 0)
-      push(u0, 1, -1, s, 0, 1, 0)
-      push(u1, 1, 1, s, 0, 1, 0)
-      push(u0, 1, 1, s, 0, 1, 0)
-
-      // Back trailing edge (v = -1, outward normal -B)
-      push(u0, -1, -1, s, 0, -1, 0)
-      push(u1, -1, 1, s, 0, -1, 0)
-      push(u1, -1, -1, s, 0, -1, 0)
-      push(u0, -1, -1, s, 0, -1, 0)
-      push(u0, -1, 1, s, 0, -1, 0)
-      push(u1, -1, 1, s, 0, -1, 0)
-    }
-
-    // Right end cap (u = +1, outward normal +T)
-    push(1, -1, -1, s, 1, 0, 0)
-    push(1, -1, 1, s, 1, 0, 0)
-    push(1, 1, 1, s, 1, 0, 0)
-    push(1, -1, -1, s, 1, 0, 0)
-    push(1, 1, 1, s, 1, 0, 0)
-    push(1, 1, -1, s, 1, 0, 0)
-
-    // Left end cap (u = -1, outward normal -T)
-    push(-1, -1, -1, s, -1, 0, 0)
-    push(-1, 1, 1, s, -1, 0, 0)
-    push(-1, -1, 1, s, -1, 0, 0)
-    push(-1, -1, -1, s, -1, 0, 0)
-    push(-1, 1, -1, s, -1, 0, 0)
-    push(-1, 1, 1, s, -1, 0, 0)
-  }
-
-  return new Float32Array(data)
-}
-
 export function Folio({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -347,67 +373,74 @@ export function Folio({ className }: { className?: string }) {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' })
     if (!gl) return
 
-    const bgProgram = linkProgram(gl, BACKDROP_VERT, BACKDROP_FRAG)
-    const sculptProgram = linkProgram(gl, SCULPT_VERT, SCULPT_FRAG)
-    if (!bgProgram || !sculptProgram) {
-      if (bgProgram) gl.deleteProgram(bgProgram)
-      if (sculptProgram) gl.deleteProgram(sculptProgram)
+    // If anything here fails the canvas stays transparent over the hero's static backdrop.
+    const program = linkProgram(gl, VERTEX, FRAGMENT)
+    const buffer = gl.createBuffer()
+    if (!program || !buffer) {
+      if (program) gl.deleteProgram(program)
+      if (buffer) gl.deleteBuffer(buffer)
       return
     }
 
-    const bgBuffer = gl.createBuffer()
-    const sculptBuffer = gl.createBuffer()
-    if (!bgBuffer || !sculptBuffer) {
-      if (bgBuffer) gl.deleteBuffer(bgBuffer)
-      if (sculptBuffer) gl.deleteBuffer(sculptBuffer)
-      gl.deleteProgram(bgProgram)
-      gl.deleteProgram(sculptProgram)
-      return
+    const data = new Float32Array((FLOOR_VERTICES + LEAVES * LEAF_VERTICES) * FLOATS)
+    const planes = new Float32Array(LEAVES * 4)
+    const leafData = data.subarray(FLOOR_VERTICES * FLOATS)
+
+    writeFloor(data)
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
+    gl.useProgram(program)
+
+    let offset = 0
+    for (const [name, size] of [
+      ['a_pos', 3],
+      ['a_nrm', 3],
+      ['a_local', 4],
+      ['a_id', 4]
+    ] as const) {
+      const location = gl.getAttribLocation(program, name)
+      if (location >= 0) {
+        gl.enableVertexAttribArray(location)
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, FLOATS * 4, offset * 4)
+      }
+      offset += size
     }
 
-    // Full-screen triangle for studio backdrop wash.
-    gl.bindBuffer(gl.ARRAY_BUFFER, bgBuffer)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-
-    const geometry = buildSculptureGeometry()
-    const vertexCount = geometry.length / 7
-    gl.bindBuffer(gl.ARRAY_BUFFER, sculptBuffer)
-    gl.bufferData(gl.ARRAY_BUFFER, geometry, gl.STATIC_DRAW)
-
-    const bgPosAttr = gl.getAttribLocation(bgProgram, 'a_pos')
-    const bgAspectLoc = gl.getUniformLocation(bgProgram, 'u_aspect')
-    const bgLookLoc = gl.getUniformLocation(bgProgram, 'u_look')
-    const bgPhaseLoc = gl.getUniformLocation(bgProgram, 'u_phase')
-
-    const sculptCoordAttr = gl.getAttribLocation(sculptProgram, 'a_coord')
-    const sculptNormAttr = gl.getAttribLocation(sculptProgram, 'a_norm')
-    const sculptAspectLoc = gl.getUniformLocation(sculptProgram, 'u_aspect')
-    const sculptLookLoc = gl.getUniformLocation(sculptProgram, 'u_look')
-    const sculptPhaseLoc = gl.getUniformLocation(sculptProgram, 'u_phase')
+    const uniform = (name: string) => gl.getUniformLocation(program, name)
+    const at = {
+      ambient: uniform('u_ambient'),
+      camEye: uniform('u_camEye'),
+      camFwd: uniform('u_camFwd'),
+      camRight: uniform('u_camRight'),
+      camUp: uniform('u_camUp'),
+      eye: uniform('u_eye'),
+      frame: uniform('u_frame'),
+      key: uniform('u_key'),
+      keyColor: uniform('u_keyColor'),
+      leaf: uniform('u_leaf'),
+      lens: uniform('u_lens')
+    }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     const target = { x: 0, y: 0 }
     const look = { x: 0, y: 0 }
-    let aspectRatio = 1.6
-    let phase = 0
+    let aspect = 1.6
+    let elapsed = 0
     let visible = false
     let lost = false
     let frame = 0
     let previous = 0
     let sizeDirty = true
+    let light = lightFrom(honoluluSky(new Date()))
+    let lightAt = 0
 
     gl.clearColor(0, 0, 0, 0)
-    gl.enable(gl.CULL_FACE)
-    gl.cullFace(gl.BACK)
-    gl.enable(gl.BLEND)
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
-    function canAnimate() {
-      return visible && !document.hidden && !lost && !isSkyPaused()
-    }
+    const canAnimate = () => visible && !document.hidden && !lost && !isSkyPaused()
 
-    function stop() {
+    const stop = () => {
       if (frame) {
         cancelAnimationFrame(frame)
         frame = 0
@@ -415,107 +448,127 @@ export function Folio({ className }: { className?: string }) {
       previous = 0
     }
 
-    function requestDraw() {
-      if (!frame && canAnimate()) {
-        frame = requestAnimationFrame(draw)
-      }
+    const requestDraw = () => {
+      if (!frame && canAnimate()) frame = requestAnimationFrame(draw)
     }
 
-    function draw(now: number) {
+    const draw = (now: number) => {
       frame = 0
       if (!canAnimate()) return
 
+      const still = reduced.matches
+      const settling = Math.abs(target.x - look.x) + Math.abs(target.y - look.y) > 0.002
+
+      // The pages turn slowly enough for 30 frames a second; a moving pointer gets every frame.
+      if (!still && !sizeDirty && !settling && previous && now - previous < 30) {
+        requestDraw()
+        return
+      }
+
       if (sizeDirty) {
-        const { width, height } = canvas!.getBoundingClientRect()
-        const dpr = Math.min(window.devicePixelRatio || 1, 2)
-        canvas!.width = Math.max(1, Math.round(width * dpr))
-        canvas!.height = Math.max(1, Math.round(height * dpr))
-        gl!.viewport(0, 0, canvas!.width, canvas!.height)
-        aspectRatio = width / Math.max(1, height)
+        const { width, height } = canvas.getBoundingClientRect()
+        const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3_400_000 / Math.max(1, width * height)))
+        canvas.width = Math.max(1, Math.round(width * density))
+        canvas.height = Math.max(1, Math.round(height * density))
+        gl.viewport(0, 0, canvas.width, canvas.height)
+        aspect = width / Math.max(1, height)
         sizeDirty = false
       }
 
-      const dtMs = previous ? Math.min(now - previous, 64) : 16
+      const delta = previous ? Math.min(now - previous, 100) : 16
       previous = now
 
-      if (reduced.matches) {
+      if (still) {
         look.x = 0
         look.y = 0
-        phase = 0
+        elapsed = 0
       } else {
-        const ease = 1 - Math.exp(-dtMs / 180)
+        const ease = 1 - Math.exp(-delta / 220)
         look.x += (target.x - look.x) * ease
         look.y += (target.y - look.y) * ease
-        // Slow 24-second architectural light & torsion breath, wrapped to keep mediump exact.
-        phase = (phase + (dtMs * 0.001 * Math.PI * 2) / 24) % (Math.PI * 2)
+        elapsed += delta / 1000
       }
 
-      gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT)
-
-      // Pass 1: seamless studio light wash (no depth test/write).
-      gl!.disable(gl!.DEPTH_TEST)
-      gl!.depthMask(false)
-      gl!.useProgram(bgProgram)
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, bgBuffer)
-      if (sculptCoordAttr >= 0 && sculptCoordAttr !== bgPosAttr) gl!.disableVertexAttribArray(sculptCoordAttr)
-      if (sculptNormAttr >= 0 && sculptNormAttr !== bgPosAttr) gl!.disableVertexAttribArray(sculptNormAttr)
-      gl!.enableVertexAttribArray(bgPosAttr)
-      gl!.vertexAttribPointer(bgPosAttr, 2, gl!.FLOAT, false, 0, 0)
-      gl!.uniform1f(bgAspectLoc, aspectRatio)
-      gl!.uniform2f(bgLookLoc, look.x, look.y)
-      gl!.uniform1f(bgPhaseLoc, phase)
-      gl!.drawArrays(gl!.TRIANGLES, 0, 3)
-
-      // Pass 2: solid 3D bevelled torsion sculpture.
-      gl!.enable(gl!.DEPTH_TEST)
-      gl!.depthMask(true)
-      gl!.useProgram(sculptProgram)
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, sculptBuffer)
-      if (bgPosAttr >= 0 && bgPosAttr !== sculptCoordAttr && bgPosAttr !== sculptNormAttr) {
-        gl!.disableVertexAttribArray(bgPosAttr)
+      if (now - lightAt > 10_000) {
+        light = lightFrom(honoluluSky(new Date()))
+        lightAt = now
       }
-      gl!.enableVertexAttribArray(sculptCoordAttr)
-      gl!.vertexAttribPointer(sculptCoordAttr, 4, gl!.FLOAT, false, 28, 0)
-      gl!.enableVertexAttribArray(sculptNormAttr)
-      gl!.vertexAttribPointer(sculptNormAttr, 3, gl!.FLOAT, false, 28, 16)
-      gl!.uniform1f(sculptAspectLoc, aspectRatio)
-      gl!.uniform2f(sculptLookLoc, look.x, look.y)
-      gl!.uniform1f(sculptPhaseLoc, phase)
-      gl!.drawArrays(gl!.TRIANGLES, 0, vertexCount)
 
-      canvas!.dataset.ready = ''
+      // Frame the folio by its own size: right of centre on a wide hero, centred above the text on a phone.
+      const reach = Math.min(0.62, 0.773 * aspect)
+      const size = reach / 0.62
+      const wide = smooth(0.85, 1.3, aspect)
+      const centre = Math.max(0, Math.min((0.71 / aspect) * wide, 0.95 - (0.69 * size) / aspect))
+      const bearing = (200 + look.x * 2.5) * RAD
+      const tilt = (24 - look.y * 1.5) * RAD
+      const distance = FOCAL / reach
+      const backX = -Math.cos(tilt) * Math.sin(bearing)
+      const backY = Math.sin(tilt)
+      const backZ = Math.cos(tilt) * Math.cos(bearing)
+      const eyeX = backX * distance
+      const eyeY = TARGET_HEIGHT + backY * distance
+      const eyeZ = backZ * distance
+      const flat = Math.hypot(backX, backZ)
+      const rightX = backZ / flat
+      const rightZ = -backX / flat
 
-      if (!reduced.matches) {
-        requestDraw()
-      } else {
-        previous = 0
-      }
+      writeLeaves(data, planes, elapsed / SECONDS_PER_LEAF + 0.37 + look.x * 0.3)
+      gl.bufferSubData(gl.ARRAY_BUFFER, FLOOR_VERTICES * FLOATS * 4, leafData)
+
+      gl.uniform3f(at.camEye, eyeX, eyeY, eyeZ)
+      gl.uniform3f(at.camFwd, -backX, -backY, -backZ)
+      gl.uniform3f(at.camRight, rightX, 0, rightZ)
+      gl.uniform3f(at.camUp, rightZ * backY, rightX * backZ - rightZ * backX, -rightX * backY)
+      gl.uniform4f(at.lens, FOCAL / aspect, FOCAL, centre - (0.048 * size) / aspect, 0.2 + 0.04 * wide)
+      gl.uniform3f(at.eye, eyeX, eyeY, eyeZ)
+      gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
+      gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
+      gl.uniform3f(at.ambient, light.ambient[0], light.ambient[1], light.ambient[2])
+      gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, light.floor)
+      gl.uniform4fv(at.leaf, planes)
+
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+
+      // Floor first, blended and unsorted; then the opaque leaves against the depth buffer.
+      gl.disable(gl.DEPTH_TEST)
+      gl.depthMask(false)
+      gl.enable(gl.BLEND)
+      gl.drawArrays(gl.TRIANGLES, 0, FLOOR_VERTICES)
+      gl.enable(gl.DEPTH_TEST)
+      gl.depthMask(true)
+      gl.disable(gl.BLEND)
+      gl.drawArrays(gl.TRIANGLES, FLOOR_VERTICES, LEAVES * LEAF_VERTICES)
+
+      canvas.dataset.ready = ''
+
+      if (still) previous = 0
+      else requestDraw()
     }
 
-    function onPointer(event: PointerEvent) {
+    const onPointer = (event: PointerEvent) => {
       if (reduced.matches || !fine.matches) return
-      const rect = canvas!.getBoundingClientRect()
+      const rect = canvas.getBoundingClientRect()
       target.x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1))
       target.y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1))
       requestDraw()
     }
 
-    function resetPointer() {
+    const resetPointer = () => {
       target.x = 0
       target.y = 0
       requestDraw()
     }
 
-    function onVisibility() {
+    const onVisibility = () => {
       if (document.hidden || isSkyPaused()) stop()
       else requestDraw()
     }
 
-    function onContextLost(event: Event) {
+    const onContextLost = (event: Event) => {
       event.preventDefault()
       lost = true
       stop()
-      delete canvas!.dataset.ready
+      delete canvas.dataset.ready
     }
 
     const resize = new ResizeObserver(() => {
@@ -527,18 +580,12 @@ export function Folio({ className }: { className?: string }) {
       if (visible) requestDraw()
       else stop()
     })
-    const pauseObserver = new MutationObserver(() => {
-      if (isSkyPaused()) stop()
-      else requestDraw()
-    })
+    const pauseObserver = new MutationObserver(onVisibility)
 
-    const surface = canvas.parentElement!
+    const surface = canvas.parentElement ?? canvas
     resize.observe(canvas)
     intersection.observe(canvas)
-    pauseObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: [SKY_PAUSED_ATTRIBUTE]
-    })
+    pauseObserver.observe(document.documentElement, { attributes: true, attributeFilter: [SKY_PAUSED_ATTRIBUTE] })
     surface.addEventListener('pointermove', onPointer, { passive: true })
     surface.addEventListener('pointerleave', resetPointer)
     document.addEventListener('visibilitychange', onVisibility)
@@ -555,10 +602,8 @@ export function Folio({ className }: { className?: string }) {
       document.removeEventListener('visibilitychange', onVisibility)
       reduced.removeEventListener('change', resetPointer)
       canvas.removeEventListener('webglcontextlost', onContextLost)
-      gl.deleteBuffer(bgBuffer)
-      gl.deleteBuffer(sculptBuffer)
-      gl.deleteProgram(bgProgram)
-      gl.deleteProgram(sculptProgram)
+      gl.deleteBuffer(buffer)
+      gl.deleteProgram(program)
     }
   }, [])
 

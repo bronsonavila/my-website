@@ -168,7 +168,7 @@
   /* Subtle static backdrop if WebGL is unavailable; fades cleanly into --background. */
   .hero-surface {
     background-image: radial-gradient(
-      62% 58% at 64% 44%,
+      62% 58% at 68% 46%,
       oklch(0.24 0.008 78 / 32%) 0%,
       oklch(0.165 0.004 75 / 0%) 72%
     );
@@ -182,17 +182,6 @@
 
   .folio[data-ready] {
     opacity: 1;
-  }
-
-  /* A local highlight preserves the contrast of every neighboring row. */
-  .work-list a {
-    border-radius: var(--radius-md);
-    transition: background-color 0.3s var(--ease-quiet);
-  }
-
-  .work-list a:hover,
-  .work-list a:focus-visible {
-    background-color: var(--accent);
   }
 
   /* Opening sequence. Order comes from --i. */

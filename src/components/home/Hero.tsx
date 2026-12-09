@@ -1,4 +1,5 @@
 import { Folio } from './Folio'
+import { SkyCaption } from './SkyCaption'
 import { site } from '@/content/site'
 import type { CSSProperties } from 'react'
 
@@ -34,23 +35,15 @@ export function Hero() {
         </nav>
       </div>
 
-      <div className="page relative mt-auto flex items-end justify-between gap-8 pb-9 md:pb-12">
+      <div className="page relative mt-auto flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-12">
         <p
           className="rise max-w-[22ch] text-[clamp(2rem,4.1vw,3.625rem)] leading-[1.1] font-normal tracking-[-0.035em]"
           style={order(2)}
         >
           {site.lede}
         </p>
-        <a
-          className="quiet-link-in text-muted-foreground rise hidden shrink-0 py-2 text-[0.875rem] md:inline-flex md:items-center"
-          href="#about"
-          style={order(3)}
-        >
-          Explore
-          <span aria-hidden="true" className="ml-4 font-mono text-xs">
-            ↓
-          </span>
-        </a>
+        {/* The pages above are lit from where the sun really stands over Honolulu; this says where. */}
+        <SkyCaption className="shrink-0 md:pb-2 md:text-right" />
       </div>
     </header>
   )

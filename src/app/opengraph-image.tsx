@@ -7,28 +7,28 @@ export const alt = site.title
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// A fixed seed keeps the sky identical across requests and builds.
-function createStars() {
-  let seed = 0x42524f4e
-  const next = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    return seed / 4294967296
+// The site's graphite, bone and grey, as sRGB.
+const GRAPHITE = '#100f0d'
+const BONE = '#ebe8e1'
+const GREY = '#a39f97'
+
+// The hero's folio seen square on: 28 leaves, loose in the middle and packed at both ends,
+// brighter toward the side the light comes from.
+const LEAVES = 28
+const OPENING = (72 * Math.PI) / 180
+
+const leaves = Array.from({ length: LEAVES }, (_, index) => {
+  const v = (2 * (index + 0.37)) / LEAVES - 1
+  const spread = Math.sign(v) * (0.94 * (1 - (1 - Math.abs(v)) ** 4.2) + 0.06 * Math.abs(v))
+
+  return {
+    left: Math.round(928 + (188 * Math.sin(OPENING * spread)) / Math.sin(OPENING)),
+    opacity: 0.85 - 0.55 * (index / (LEAVES - 1))
   }
-
-  return Array.from({ length: 48 }, () => ({
-    x: Math.round(next() * size.width),
-    y: Math.round(next() * size.height),
-    diameter: 1 + Math.floor(next() * 3),
-    opacity: 0.2 + next() * 0.45
-  }))
-}
-
-const stars = createStars()
-const lede = site.title.replace(`${site.name} · `, '')
+})
 
 export default async function Image() {
-  const [serif, sans, mono] = await Promise.all([
-    readFile(join(process.cwd(), 'src/assets/fonts/Newsreader-Medium.ttf')),
+  const [sans, mono] = await Promise.all([
     readFile(join(process.cwd(), 'src/assets/fonts/Geist-SemiBold.ttf')),
     readFile(join(process.cwd(), 'src/assets/fonts/GeistMono-Regular.ttf'))
   ])
@@ -41,72 +41,51 @@ export default async function Image() {
           width: '100%',
           height: '100%',
           position: 'relative',
-          background: '#0b0d17',
-          color: '#f5f5f7',
+          background: GRAPHITE,
+          color: BONE,
           fontFamily: 'Geist',
           fontWeight: 600
         }}
       >
-        {stars.map((star, index) => (
+        {leaves.map((leaf, index) => (
           <div
             key={index}
             style={{
               display: 'flex',
               position: 'absolute',
-              left: star.x,
-              top: star.y,
-              width: star.diameter,
-              height: star.diameter,
-              borderRadius: '50%',
-              background: '#f5f5f7',
-              opacity: star.opacity
+              left: leaf.left,
+              top: 84,
+              width: 2,
+              height: 280,
+              background: BONE,
+              opacity: leaf.opacity
             }}
           />
         ))}
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column',
             position: 'absolute',
             left: 84,
-            top: 218
+            top: 80,
+            fontFamily: 'Geist Mono',
+            fontWeight: 400,
+            fontSize: 22,
+            letterSpacing: 2,
+            color: GREY
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              fontFamily: 'Newsreader',
-              fontWeight: 500,
-              fontSize: 96,
-              lineHeight: 1.1,
-              letterSpacing: -4
-            }}
-          >
-            {site.name}
-          </div>
-          <div style={{ display: 'flex', marginTop: 26, fontSize: 32, color: '#bcc0d0', lineHeight: 1.3 }}>{lede}</div>
+          bronsonavila.dev
         </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            position: 'absolute',
-            left: 84,
-            bottom: 72,
-            gap: 18
-          }}
-        >
-          <div style={{ width: 32, height: 2, background: 'rgb(255, 220, 180)' }} />
-          <div style={{ display: 'flex', fontFamily: 'Geist Mono', fontWeight: 400, fontSize: 22 }}>
-            bronsonavila.dev
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: 84, bottom: 80 }}>
+          <div style={{ display: 'flex', fontSize: 88, lineHeight: 1.1, letterSpacing: -3.5 }}>{site.name}</div>
+          <div style={{ display: 'flex', marginTop: 20, fontSize: 30, lineHeight: 1.3, color: GREY }}>{site.lede}</div>
         </div>
       </div>
     ),
     {
       ...size,
       fonts: [
-        { name: 'Newsreader', data: serif, weight: 500, style: 'normal' },
         { name: 'Geist', data: sans, weight: 600, style: 'normal' },
         { name: 'Geist Mono', data: mono, weight: 400, style: 'normal' }
       ]
