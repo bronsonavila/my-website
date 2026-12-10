@@ -32,7 +32,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
     summary:
-      "Websites and small tools for Hawaii businesses and nonprofits, such as low-cost translation for a nonprofit's site and a search makeover that brought a law firm far more visitors.",
+      "Websites and small tools for Hawaii businesses and nonprofits, such as low-cost translation for a nonprofit's site and an SEO overhaul that put a law firm in front of far more people on Google.",
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
@@ -56,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Researched whether AI can make spreadsheets and Word documents readable for people who use screen readers.',
+      'Built and tested an AI process that turns spreadsheets and Word documents into web pages that screen readers can read, across more than 1,000 documents.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
