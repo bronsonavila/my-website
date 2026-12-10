@@ -738,18 +738,11 @@ function linkProgram(gl: WebGLRenderingContext, vertexSource: string, fragmentSo
 export function Folio({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const controlRef = useRef<HTMLButtonElement>(null)
-  const cueRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLSpanElement>(null)
-  const sheetLabelRef = useRef<HTMLSpanElement>(null)
-  const progressFillRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
     const control = controlRef.current
-    const cue = cueRef.current
-    const track = trackRef.current
-    if (!canvas || !control || !cue || !track) return
-    const stepButtons = Array.from(cue.querySelectorAll<HTMLButtonElement>('[data-step]'))
+    if (!canvas || !control) return
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' })
     if (!gl) return
 
@@ -814,7 +807,6 @@ export function Folio({ className }: { className?: string }) {
     let aspect = 1.6
     let width = 1
     let height = 1
-    let cueWidth = 0
     let turn = 0
     let turnTarget = 0
     let turnVel = 0
@@ -823,11 +815,8 @@ export function Folio({ className }: { className?: string }) {
     let bend = MAX_BEND
     let prevPhase = 0.37
     let hasDrawn = false
-    let lastSheet = -1
-    let lastProgress = -1
     let drag: { id: number; x: number; y: number; phase: number; width: number; lastX: number; time: number } | null =
       null
-    let trackDrag: { id: number; cycleBase: number; left: number; width: number } | null = null
     let wheelSnapTimer: ReturnType<typeof setTimeout> | null = null
     let suppressClick = false
     let visible = false
@@ -914,11 +903,11 @@ export function Folio({ className }: { className?: string }) {
         look.x += (target.x - look.x) * ease
         look.y += (target.y - look.y) * ease
         const breathEase = 1 - Math.exp(-delta / 160)
-        breath += ((drag || trackDrag ? 0 : breathTarget) - breath) * breathEase
+        breath += ((drag ? 0 : breathTarget) - breath) * breathEase
         breathCenter += (breathCenterTarget - breathCenter) * (1 - Math.exp(-delta / 130))
         leafed += (scrolled - leafed) * ease
 
-        if (drag || trackDrag) {
+        if (drag) {
           const prevTurn = turn
           turn += (turnTarget - turn) * (1 - Math.exp(-delta / 48))
           turnVel = (turn - prevTurn) / Math.max(0.008, delta / 1000)
@@ -996,20 +985,6 @@ export function Folio({ className }: { className?: string }) {
       writeLeaves(data, planes, actualPhase, bend, breathCenter, breath)
       gl.bufferSubData(gl.ARRAY_BUFFER, STATIC_VERTICES * FLOATS * 4, leafData)
 
-      // Update the live folio sheet counter & hairline progress without triggering React renders.
-      // The index belongs to the reader: hovering or the opening sweep must not change it.
-      const wrapped = ((turn % LEAVES) + LEAVES) % LEAVES
-      const sheetNum = (Math.round(wrapped) % LEAVES) + 1
-      if (sheetNum !== lastSheet && sheetLabelRef.current) {
-        lastSheet = sheetNum
-        sheetLabelRef.current.textContent = `${String(sheetNum).padStart(2, '0')} / ${LEAVES}`
-      }
-      const progress = Math.round((sheetNum / LEAVES) * 1000) / 1000
-      if (progress !== lastProgress && progressFillRef.current) {
-        lastProgress = progress
-        progressFillRef.current.style.transform = `scaleX(${progress})`
-      }
-
       // Fit the actual projected paper bounds, including the current curve and pointer angle.
       let low = Infinity
       let high = -Infinity
@@ -1039,10 +1014,6 @@ export function Folio({ className }: { className?: string }) {
       control.style.width = `${controlRight - controlLeft}px`
       control.style.height = `${((high - low) * fit * height) / 2}px`
       control.hidden = still
-      cue.hidden = still
-      cue.style.top = `${((1 - low * fit - lift) * height) / 2 + 6}px`
-      const cueHalf = cueWidth / 2
-      cue.style.left = `${Math.max(cueHalf + 12, Math.min(width - cueHalf - 12, (controlLeft + controlRight) / 2))}px`
 
       gl.uniform3f(at.camEye, eyeX, eyeY, eyeZ)
       gl.uniform3f(at.camFwd, -backX, -backY, -backZ)
@@ -1071,12 +1042,11 @@ export function Folio({ className }: { className?: string }) {
       gl.drawArrays(gl.TRIANGLES, FLOOR_VERTICES, SPINE_VERTICES + LEAVES * LEAF_VERTICES)
 
       canvas.dataset.ready = ''
-      cue.dataset.ready = ''
 
       const settling =
         Math.abs(target.x - look.x) +
           Math.abs(target.y - look.y) +
-          Math.abs((drag || trackDrag ? 0 : breathTarget) - breath) +
+          Math.abs((drag ? 0 : breathTarget) - breath) +
           Math.abs(breathCenterTarget - breathCenter) * (breath > 0.01 ? 1 : 0) +
           Math.abs(scrolled - leafed) +
           Math.abs(turnTarget - turn) >
@@ -1117,7 +1087,7 @@ export function Folio({ className }: { className?: string }) {
     }
 
     const onSurfacePointer = (event: PointerEvent) => {
-      if (reduced.matches || drag || trackDrag) return
+      if (reduced.matches || drag) return
       updateSurfaceLook(event.clientX, event.clientY)
     }
 
@@ -1139,7 +1109,7 @@ export function Folio({ className }: { className?: string }) {
     }
 
     const resetPointer = () => {
-      if (drag || trackDrag) return
+      if (drag) return
       target.x = 0
       target.y = 0
       breathTarget = 0
@@ -1187,11 +1157,6 @@ export function Folio({ className }: { className?: string }) {
       requestDraw()
     }
 
-    const onStep = (event: MouseEvent) => {
-      if (reduced.matches) return
-      step(Number((event.currentTarget as HTMLButtonElement).dataset.step))
-    }
-
     const onClick = (event: MouseEvent) => {
       if (reduced.matches) return
       const dragged = suppressClick
@@ -1214,7 +1179,7 @@ export function Folio({ className }: { className?: string }) {
     }
 
     const onWheel = (event: WheelEvent) => {
-      if (reduced.matches || drag || trackDrag) return
+      if (reduced.matches || drag) return
       // Respond only to clear horizontal trackpad/wheel gestures; never touch vertical page scroll.
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.6 || Math.abs(event.deltaX) < 1.5) return
       event.preventDefault()
@@ -1230,49 +1195,9 @@ export function Folio({ className }: { className?: string }) {
       requestDraw()
     }
 
-    const scrubTo = (clientX: number) => {
-      if (!trackDrag) return
-      const fraction = Math.max(0, Math.min(1, (clientX - trackDrag.left) / Math.max(1, trackDrag.width)))
-      turnTarget = trackDrag.cycleBase + fraction * (LEAVES - 1)
-      requestDraw()
-    }
-
-    const onTrackDown = (event: PointerEvent) => {
-      if (reduced.matches || event.button !== 0 || !event.isPrimary || drag || trackDrag) return
-      const rect = track.getBoundingClientRect()
-      trackDrag = {
-        id: event.pointerId,
-        cycleBase: Math.floor(Math.round(turnTarget) / LEAVES) * LEAVES,
-        left: rect.left,
-        width: rect.width
-      }
-      velocity = 0
-      needsSnap = false
-      track.dataset.scrubbing = ''
-      track.setPointerCapture(event.pointerId)
-      scrubTo(event.clientX)
-    }
-
-    const onTrackMove = (event: PointerEvent) => {
-      if (trackDrag?.id !== event.pointerId) return
-      scrubTo(event.clientX)
-    }
-
-    const onTrackUp = (event: PointerEvent) => {
-      if (trackDrag?.id !== event.pointerId) return
-      const id = trackDrag.id
-      trackDrag = null
-      delete track.dataset.scrubbing
-      if (track.hasPointerCapture(id)) track.releasePointerCapture(id)
-      needsSnap = true
-      requestDraw()
-    }
-
     const cancelInteraction = () => {
       const id = drag?.id
-      const trackId = trackDrag?.id
       drag = null
-      trackDrag = null
       if (wheelSnapTimer) {
         clearTimeout(wheelSnapTimer)
         wheelSnapTimer = null
@@ -1281,9 +1206,7 @@ export function Folio({ className }: { className?: string }) {
       needsSnap = false
       suppressClick = false
       delete control.dataset.dragging
-      delete track.dataset.scrubbing
       if (id !== undefined && control.hasPointerCapture(id)) control.releasePointerCapture(id)
-      if (trackId !== undefined && track.hasPointerCapture(trackId)) track.releasePointerCapture(trackId)
       resetPointer()
     }
 
@@ -1305,14 +1228,10 @@ export function Folio({ className }: { className?: string }) {
       stop()
       delete canvas.dataset.ready
       control.hidden = true
-      cue.hidden = true
     }
 
-    const resize = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === cue) cueWidth = entry.contentRect.width
-        else sizeDirty = true
-      }
+    const resize = new ResizeObserver(() => {
+      sizeDirty = true
       requestDraw()
     })
     const intersection = new IntersectionObserver(([entry]) => {
@@ -1326,7 +1245,6 @@ export function Folio({ className }: { className?: string }) {
     const pauseObserver = new MutationObserver(onVisibility)
 
     resize.observe(canvas)
-    resize.observe(cue)
     if (topBoundary) resize.observe(topBoundary)
     if (bottomBoundary) resize.observe(bottomBoundary)
     intersection.observe(canvas)
@@ -1341,13 +1259,6 @@ export function Folio({ className }: { className?: string }) {
     control.addEventListener('click', onClick)
     control.addEventListener('keydown', onKey)
     control.addEventListener('wheel', onWheel, { passive: false })
-    cue.addEventListener('keydown', onKey)
-    track.addEventListener('pointerdown', onTrackDown)
-    track.addEventListener('pointermove', onTrackMove, { passive: true })
-    track.addEventListener('pointerup', onTrackUp)
-    track.addEventListener('pointercancel', onTrackUp)
-    track.addEventListener('lostpointercapture', onTrackUp)
-    for (const button of stepButtons) button.addEventListener('click', onStep)
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     reduced.addEventListener('change', cancelInteraction)
@@ -1368,14 +1279,7 @@ export function Folio({ className }: { className?: string }) {
       control.removeEventListener('click', onClick)
       control.removeEventListener('keydown', onKey)
       control.removeEventListener('wheel', onWheel)
-      cue.removeEventListener('keydown', onKey)
-      track.removeEventListener('pointerdown', onTrackDown)
-      track.removeEventListener('pointermove', onTrackMove)
-      track.removeEventListener('pointerup', onTrackUp)
-      track.removeEventListener('pointercancel', onTrackUp)
-      track.removeEventListener('lostpointercapture', onTrackUp)
       if (wheelSnapTimer) clearTimeout(wheelSnapTimer)
-      for (const button of stepButtons) button.removeEventListener('click', onStep)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       reduced.removeEventListener('change', cancelInteraction)
@@ -1395,22 +1299,6 @@ export function Folio({ className }: { className?: string }) {
         ref={controlRef}
         type="button"
       />
-      <div aria-label="Folio pages" className="folio-cue" hidden ref={cueRef} role="group">
-        <button aria-label="Previous page" className="folio-cue-arrow" data-step="-1" type="button">
-          ‹
-        </button>
-        <span aria-hidden="true" className="folio-cue-count" ref={sheetLabelRef}>
-          01 / {LEAVES}
-        </span>
-        <button aria-label="Next page" className="folio-cue-arrow" data-step="1" type="button">
-          ›
-        </button>
-        <span aria-hidden="true" className="folio-cue-track" ref={trackRef}>
-          <span className="folio-cue-rail">
-            <span className="folio-cue-fill" ref={progressFillRef} />
-          </span>
-        </span>
-      </div>
     </>
   )
 }

@@ -200,136 +200,6 @@
     cursor: grabbing;
   }
 
-  .folio-cue {
-    position: absolute;
-    transform: translate(-50%, 6px);
-    opacity: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    width: max-content;
-    color: var(--faint);
-    /* --font-mono resolves on :root, where the Geist variable (set on body) is not yet defined. */
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
-    font-size: 0.625rem;
-    line-height: 1.5;
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-    transition:
-      color 300ms ease,
-      opacity 700ms var(--ease-quiet) 260ms,
-      transform 700ms var(--ease-quiet) 260ms;
-  }
-
-  .folio-cue[data-ready] {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  .folio-cue[hidden] {
-    display: none;
-  }
-
-  .folio-cue-arrow {
-    display: grid;
-    width: 2rem;
-    height: 2rem;
-    place-items: center;
-    border: 1px solid transparent;
-    border-radius: 50%;
-    font-size: 1rem;
-    line-height: 1;
-    touch-action: manipulation;
-    transition:
-      transform 420ms var(--ease-quiet),
-      border-color 300ms ease,
-      background-color 300ms ease;
-  }
-
-  .folio-cue-arrow:is(:hover, :focus-visible) {
-    background: var(--accent);
-    border-color: var(--border);
-    color: var(--foreground);
-  }
-
-  .folio-cue-arrow:active {
-    transform: scale(0.9);
-  }
-
-  .folio-cue-count {
-    min-width: 3.6rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .folio-cue-track {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    width: 2.25rem;
-    height: 1.5rem;
-    margin-left: 0.15rem;
-    cursor: ew-resize;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  @media (width >= 40rem) {
-    .folio-cue-track {
-      width: 3.25rem;
-    }
-  }
-
-  .folio-cue-rail {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 1px;
-    background: var(--border);
-    overflow: hidden;
-    transition:
-      height 260ms var(--ease-quiet),
-      background-color 300ms ease;
-  }
-
-  .folio-cue-track:hover .folio-cue-rail,
-  .folio-cue-track[data-scrubbing] .folio-cue-rail {
-    height: 2px;
-    background: oklch(0.95 0.01 85 / 22%);
-  }
-
-  .folio-cue-fill {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--faint);
-    transform-origin: left;
-    transform: scaleX(0.036);
-    transition:
-      transform 220ms var(--ease-quiet),
-      background-color 300ms ease;
-  }
-
-  .folio-cue-track:hover .folio-cue-fill,
-  .folio-cue-track[data-scrubbing] .folio-cue-fill {
-    background: var(--foreground);
-  }
-
-  .folio-cue-track[data-scrubbing] .folio-cue-fill {
-    transition-duration: 60ms;
-  }
-
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) + .folio-cue,
-  .folio-cue:focus-within {
-    color: var(--foreground);
-  }
-
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) + .folio-cue .folio-cue-fill,
-  .folio-cue:focus-within .folio-cue-fill {
-    background: var(--foreground);
-  }
-
   /* Whisper-quiet sticky compass & 1px reading-progress filament, revealed past the hero. */
   .scroll-chrome {
     position: fixed;
@@ -998,10 +868,6 @@
     }
 
     .folio-control,
-    .folio-cue {
-      display: none;
-    }
-
     .section-frame[data-reveal='pending'] .reveal-item {
       opacity: 1;
       transform: none;
@@ -1056,13 +922,6 @@
     .copy-email-mark,
     .quiet-link,
     .quiet-link-in {
-      transition: none;
-    }
-
-    .folio-cue,
-    .folio-cue-arrow,
-    .folio-cue-rail,
-    .folio-cue-fill {
       transition: none;
     }
   }
