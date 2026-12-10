@@ -1025,15 +1025,6 @@
       opacity: 0.62;
     }
 
-    .org-row:hover::before,
-    .org-row:hover::after {
-      opacity: 1;
-    }
-
-    .org-row:has(.role-entry:hover) .role-entry:not(:hover) {
-      opacity: 0.65;
-    }
-
     .role-entry:hover::before {
       opacity: 0.72;
       transform: scaleY(1);

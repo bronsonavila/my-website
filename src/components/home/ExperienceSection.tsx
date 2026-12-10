@@ -34,7 +34,7 @@ for (const role of roles) {
 export function ExperienceSection() {
   return (
     <Section id="experience" label="Experience">
-      <ol className="peer-dim border-b text-[0.9375rem]">
+      <ol className="border-b text-[0.9375rem]">
         {groups.map((group, groupIndex) => (
           <li
             className={cn(
