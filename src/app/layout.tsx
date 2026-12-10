@@ -6,6 +6,7 @@ import { ReactNode } from 'react'
 import { siteMetadata } from '@/lib/metadata'
 import StructuredData from '@/components/StructuredData'
 import type { Metadata } from 'next'
+import { HashlessLinks } from '@/components/HashlessLinks'
 
 export const metadata: Metadata = {
   alternates: { canonical: './' },
@@ -52,6 +53,8 @@ export default function RootLayout({
         </a>
 
         {children}
+
+        <HashlessLinks />
 
         {process.env.VERCEL === '1' && <Analytics />}
       </body>

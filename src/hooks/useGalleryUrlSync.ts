@@ -6,65 +6,44 @@ export type ActiveGalleryState = {
   index: number
 }
 
-type ParsedUrlState =
-  | { status: 'none' }
-  | { status: 'invalid' }
-  | { status: 'valid'; slug: GallerySlug; index: number; needsNormalize: boolean }
+type HistoryGallery = { gallery: string; photo: number }
 
-const POSITIVE_INTEGER_RE = /^[1-9]\d*$/
+// The open gallery lives in browser history, not in the address.
+// Back closes the gallery and the address never changes.
+function readHistory(galleryBySlug: Map<string, Gallery>): ActiveGalleryState | null {
+  const state = window.history.state as Partial<HistoryGallery> | null
 
-function parseGalleryUrl(search: string, galleryBySlug: Map<string, Gallery>): ParsedUrlState {
-  const params = new URLSearchParams(search)
-  const slugParam = params.get('gallery')
-  const photoParam = params.get('photo')
+  if (!state || typeof state.gallery !== 'string' || typeof state.photo !== 'number') return null
 
-  if (slugParam === null && photoParam === null) {
-    return { status: 'none' }
+  const gallery = galleryBySlug.get(state.gallery)
+
+  if (!gallery || !Number.isInteger(state.photo) || state.photo < 0 || state.photo >= gallery.photos.length) {
+    return null
   }
 
-  if (slugParam === null) {
-    return { status: 'invalid' }
-  }
-
-  const gallery = galleryBySlug.get(slugParam)
-
-  if (!gallery || gallery.photos.length === 0) {
-    return { status: 'invalid' }
-  }
-
-  if (photoParam === null) {
-    return { status: 'valid', slug: gallery.slug, index: 0, needsNormalize: true }
-  }
-
-  if (!POSITIVE_INTEGER_RE.test(photoParam)) {
-    return { status: 'invalid' }
-  }
-
-  const photoNumber = Number(photoParam)
-
-  if (!Number.isSafeInteger(photoNumber) || photoNumber < 1 || photoNumber > gallery.photos.length) {
-    return { status: 'invalid' }
-  }
-
-  return { status: 'valid', slug: gallery.slug, index: photoNumber - 1, needsNormalize: false }
+  return { slug: gallery.slug, index: state.photo }
 }
 
-function buildGalleryUrl(slug: GallerySlug, photoNumber: number): string {
-  const url = new URL(window.location.href)
-
-  url.searchParams.set('gallery', slug)
-  url.searchParams.set('photo', String(photoNumber))
-
-  return `${url.pathname}${url.search}${url.hash}`
+function writeState(slug: GallerySlug, index: number): HistoryGallery {
+  return { ...(window.history.state ?? {}), gallery: slug, photo: index }
 }
 
-function buildCleanUrl(): string {
+function clearState() {
+  const rest = { ...((window.history.state ?? {}) as Record<string, unknown>) }
+
+  delete rest.gallery
+  delete rest.photo
+
+  return rest
+}
+
+function cleanAddress(): string {
   const url = new URL(window.location.href)
 
   url.searchParams.delete('gallery')
   url.searchParams.delete('photo')
 
-  return `${url.pathname}${url.search}${url.hash}`
+  return `${url.pathname}${url.search}`
 }
 
 export function useGalleryUrlSync(galleries: Gallery[]) {
@@ -77,42 +56,28 @@ export function useGalleryUrlSync(galleries: Gallery[]) {
     [galleries]
   )
 
-  const syncFromLocation = useCallback(() => {
-    const parsed = parseGalleryUrl(window.location.search, galleryBySlug)
-
-    if (parsed.status === 'valid') {
-      const nextState: ActiveGalleryState = { slug: parsed.slug, index: parsed.index }
-
-      activeRef.current = nextState
-      setActive(nextState)
-
-      if (parsed.needsNormalize) {
-        window.history.replaceState(null, '', buildGalleryUrl(parsed.slug, parsed.index + 1))
-      }
-
-      return
-    }
-
-    activeRef.current = null
-    setActive(null)
-
-    if (parsed.status === 'invalid') {
-      window.history.replaceState(null, '', buildCleanUrl())
-    }
-  }, [galleryBySlug])
-
   useEffect(() => {
-    syncFromLocation()
+    // Old addresses with ?gallery= lose the query. A reload never reopens a gallery.
+    const address = cleanAddress()
+
+    if (address !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(clearState(), '', address)
+    } else if (readHistory(galleryBySlug)) {
+      window.history.replaceState(clearState(), '')
+    }
 
     const handlePopState = () => {
+      const next = readHistory(galleryBySlug)
+
       pushedHistoryRef.current = false
-      syncFromLocation()
+      activeRef.current = next
+      setActive(next)
     }
 
     window.addEventListener('popstate', handlePopState)
 
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [syncFromLocation])
+  }, [galleryBySlug])
 
   const openGallery = useCallback(
     (slug: GallerySlug) => {
@@ -125,7 +90,7 @@ export function useGalleryUrlSync(galleries: Gallery[]) {
       activeRef.current = nextState
       pushedHistoryRef.current = true
       setActive(nextState)
-      window.history.pushState(null, '', buildGalleryUrl(slug, 1))
+      window.history.pushState(writeState(slug, 0), '')
     },
     [galleryBySlug]
   )
@@ -142,7 +107,7 @@ export function useGalleryUrlSync(galleries: Gallery[]) {
     if (shouldGoBack) {
       window.history.back()
     } else {
-      window.history.replaceState(null, '', buildCleanUrl())
+      window.history.replaceState(clearState(), '')
     }
   }, [])
 
@@ -156,7 +121,7 @@ export function useGalleryUrlSync(galleries: Gallery[]) {
 
       activeRef.current = nextState
       setActive(nextState)
-      window.history.replaceState(null, '', buildGalleryUrl(slug, nextIndex + 1))
+      window.history.replaceState(writeState(slug, nextIndex), '')
     },
     [galleryBySlug]
   )
