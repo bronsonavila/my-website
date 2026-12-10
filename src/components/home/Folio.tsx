@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { isSkyPaused, SKY_PAUSED_ATTRIBUTE } from '@/lib/sky'
+import { honoluluSky } from '@/lib/ephemeris'
+import { isSkyPaused, SKY_PAUSED_ATTRIBUTE, sweepLeft, sweepMoment } from '@/lib/sky'
 
 // A folio of 28 loose leaves bound along a narrow spine, its pages turning slowly from right to
-// left. One fixed, low late-afternoon light rakes across the curving sheets from the headline's
-// side, and scrolling on leafs a page or two over.
+// left. On arrival the sun runs through six hours of a December afternoon over Honolulu and comes
+// to rest as one fixed, low late-afternoon light raking across the sheets from the headline's
+// side. Scrolling on leafs a page or two over.
 //
 // Raw WebGL1. Each leaf arches gently as it crosses the open middle and squares up into the
 // blocks at either end; each pixel refines its soft shadow against all 28 curved sheets.
@@ -388,6 +390,8 @@ void main() {
 
 type Vector = [number, number, number]
 
+const mix = (from: number, to: number, amount: number) => from + (to - from) * amount
+
 function smooth(from: number, to: number, value: number) {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
 
@@ -631,6 +635,34 @@ const LIGHT = {
   floor: 0.45
 }
 
+type Light = typeof LIGHT
+
+// The sun's own light at an instant of the opening sweep, eased into the resting LIGHT as the
+// sweep ends so the last frame is exactly the light the hero keeps.
+function sweptLight(left: number): Light {
+  const { sun } = honoluluSky(new Date(sweepMoment(left)))
+  const altitude = Math.max(sun.altitude, 3) * RAD
+  const bearing = sun.azimuth * RAD
+  const low = 1 - smooth(4, 30, sun.altitude)
+  const strength = smooth(-5, 6, sun.altitude) * (1 - 0.18 * low)
+  const tint: Vector = [1, mix(0.965, 0.82, low), mix(0.91, 0.62, low)]
+  const rest = 1 - left * left * (3 - 2 * left)
+  const direction = [
+    -Math.cos(altitude) * Math.sin(bearing),
+    Math.sin(altitude),
+    Math.cos(altitude) * Math.cos(bearing)
+  ].map((axis, i) => mix(axis, LIGHT.direction[i], rest))
+  const length = Math.hypot(direction[0], direction[1], direction[2]) || 1
+
+  return {
+    ambient: LIGHT.ambient,
+    fill: LIGHT.fill,
+    colour: tint.map((channel, i) => mix(channel * strength, LIGHT.colour[i], rest)) as Vector,
+    direction: direction.map((axis) => axis / length) as Vector,
+    floor: mix(0.3 + 0.7 * Math.sin(altitude), LIGHT.floor, rest)
+  }
+}
+
 function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
   if (!shader) return null
@@ -734,6 +766,8 @@ export function Folio({ className }: { className?: string }) {
     let sizeDirty = true
     let ceiling = 1
     let floor = -1
+    let light: Light = LIGHT
+    let sweepDone = false
     let leafed = 0
     let scrollSpan = Infinity
 
@@ -763,12 +797,15 @@ export function Folio({ className }: { className?: string }) {
       if (!canAnimate()) return
 
       const still = reduced.matches
+      const left = sweepDone ? 0 : sweepLeft()
+      const sweeping = left > 0 || light !== LIGHT
+      if (left === 0) sweepDone = true
       const scrolled = Math.min(1, Math.max(0, window.scrollY / scrollSpan))
       const settling = Math.abs(target.x - look.x) + Math.abs(target.y - look.y) + Math.abs(scrolled - leafed) > 0.002
 
-      // The pages turn slowly enough for 30 frames a second; a moving pointer and a scroll get
-      // every frame.
-      if (!still && !sizeDirty && !settling && previous && now - previous < 30) {
+      // The pages turn slowly enough for 30 frames a second; a moving pointer, a scroll and the
+      // opening sweep of light get every frame.
+      if (!still && !sizeDirty && !settling && !sweeping && previous && now - previous < 30) {
         requestDraw()
         return
       }
@@ -805,6 +842,8 @@ export function Folio({ className }: { className?: string }) {
         leafed += (scrolled - leafed) * ease
         elapsed += delta / 1000
       }
+
+      if (sweeping) light = left > 0 ? sweptLight(left) : LIGHT
 
       // Frame the folio by its own size: right of centre on a wide hero, centred above the text on a phone.
       const reach = Math.min(0.62, 0.773 * aspect)
@@ -851,11 +890,11 @@ export function Folio({ className }: { className?: string }) {
       gl.uniform3f(at.camUp, upX, upY, upZ)
       gl.uniform4f(at.lens, (FOCAL * fit) / aspect, FOCAL * fit, centre - (0.048 * size) / aspect, lift)
       gl.uniform3f(at.eye, eyeX, eyeY, eyeZ)
-      gl.uniform3f(at.key, LIGHT.direction[0], LIGHT.direction[1], LIGHT.direction[2])
-      gl.uniform3f(at.keyColor, LIGHT.colour[0], LIGHT.colour[1], LIGHT.colour[2])
-      gl.uniform3f(at.ambient, LIGHT.ambient[0], LIGHT.ambient[1], LIGHT.ambient[2])
-      gl.uniform3f(at.fill, LIGHT.fill[0], LIGHT.fill[1], LIGHT.fill[2])
-      gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, LIGHT.floor)
+      gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
+      gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
+      gl.uniform3f(at.ambient, light.ambient[0], light.ambient[1], light.ambient[2])
+      gl.uniform3f(at.fill, light.fill[0], light.fill[1], light.fill[2])
+      gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, light.floor)
       gl.uniform4fv(at.leaf, planes)
 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
