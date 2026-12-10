@@ -23,7 +23,7 @@ export function ExperienceSection() {
           return (
             <li
               className={cn(
-                'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:gap-x-8',
+                'ledger-row grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:gap-x-8',
                 i > 0 && !sameOrg && 'border-t',
                 i === 0 ? 'pt-0' : sameOrg ? 'pt-2 sm:pt-2.5' : 'pt-5',
                 nextSameOrg ? 'pb-1.5 sm:pb-2' : 'pb-5'

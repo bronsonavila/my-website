@@ -10,7 +10,7 @@ export function EducationSection() {
         {education.map((school, i) => (
           <li
             className={cn(
-              'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 pb-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:gap-x-8',
+              'ledger-row grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 pb-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:gap-x-8',
               i > 0 && 'border-t pt-5'
             )}
             key={school.id}

@@ -4,13 +4,13 @@ import { useEffect, useRef } from 'react'
 import { honoluluSky } from '@/lib/ephemeris'
 import { isSkyPaused, SKY_PAUSED_ATTRIBUTE, sweepLeft, sweepMoment } from '@/lib/sky'
 
-// A folio of 28 loose leaves bound along a narrow spine, its pages turning slowly from right to
-// left. On arrival the sun runs through six hours of a December afternoon over Honolulu and comes
+// A folio of 28 loose leaves bound along a narrow spine, leafed through by hand.
+// On arrival the sun runs through six hours of a December afternoon over Honolulu and comes
 // to rest as one fixed, low late-afternoon light raking across the sheets from the headline's
 // side. Scrolling on leafs a page or two over.
 //
-// Raw WebGL1. Each leaf arches gently as it crosses the open middle and squares up into the
-// blocks at either end; each pixel refines its soft shadow against all 28 curved sheets.
+// Raw WebGL1. Each leaf arches as it crosses the middle and squares up at either end.
+// The floor keeps its single soft shadow. Once the light and interaction settle, rendering stops.
 //
 // World axes: +x west, +y up, +z north. A compass bearing b points along (-sin b, 0, cos b).
 
@@ -26,7 +26,6 @@ const SIN_SPAN_SQ = Math.sin(HALF_SPAN) ** 2 // matches SIN_SPAN_SQ in the fragm
 const MAX_BEND = 0.13 // gentle arch on the turning centre leaves; matches MAX_BEND in the shader
 const BEND_BASE = 0.7 // curve at the bottom edge resting on the table
 const BEND_TOP_DELTA = 0.45 // additional give at the free upper edge
-const SECONDS_PER_LEAF = 26
 const LEAVES_PER_SCROLL = 1.5 // pages leafed over as the hero scrolls away
 const FOCAL = 1 / Math.tan(12 * RAD)
 const TARGET_HEIGHT = 0.6
@@ -697,10 +696,12 @@ function linkProgram(gl: WebGLRenderingContext, vertexSource: string, fragmentSo
 
 export function Folio({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const controlRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    const control = controlRef.current
+    if (!canvas || !control) return
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' })
     if (!gl) return
 
@@ -758,7 +759,14 @@ export function Folio({ className }: { className?: string }) {
     const target = { x: 0, y: 0 }
     const look = { x: 0, y: 0 }
     let aspect = 1.6
-    let elapsed = 0
+    let width = 1
+    let height = 1
+    let turn = 0
+    let turnTarget = 0
+    let velocity = 0
+    let drag: { id: number; x: number; y: number; phase: number; width: number; lastX: number; time: number } | null =
+      null
+    let suppressClick = false
     let visible = false
     let lost = false
     let frame = 0
@@ -801,17 +809,11 @@ export function Folio({ className }: { className?: string }) {
       const sweeping = left > 0 || light !== LIGHT
       if (left === 0) sweepDone = true
       const scrolled = Math.min(1, Math.max(0, window.scrollY / scrollSpan))
-      const settling = Math.abs(target.x - look.x) + Math.abs(target.y - look.y) + Math.abs(scrolled - leafed) > 0.002
-
-      // The pages turn slowly enough for 30 frames a second; a moving pointer, a scroll and the
-      // opening sweep of light get every frame.
-      if (!still && !sizeDirty && !settling && !sweeping && previous && now - previous < 30) {
-        requestDraw()
-        return
-      }
-
       if (sizeDirty) {
-        const { width, height, top } = canvas.getBoundingClientRect()
+        const rect = canvas.getBoundingClientRect()
+        width = rect.width
+        height = rect.height
+        const top = rect.top
         const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3_400_000 / Math.max(1, width * height)))
         canvas.width = Math.max(1, Math.round(width * density))
         canvas.height = Math.max(1, Math.round(height * density))
@@ -822,7 +824,7 @@ export function Folio({ className }: { className?: string }) {
         const topEdge = topBoundary?.getBoundingClientRect().bottom ?? top
         const bottomEdge = bottomBoundary?.getBoundingClientRect().top ?? top + height
         ceiling = 1 - (2 * (topEdge - top + 16)) / Math.max(1, height)
-        floor = 1 - (2 * (bottomEdge - top - 24)) / Math.max(1, height)
+        floor = 1 - (2 * (bottomEdge - top - 48)) / Math.max(1, height)
         scrollSpan = Math.max(1, height * 0.8)
         sizeDirty = false
       }
@@ -834,13 +836,21 @@ export function Folio({ className }: { className?: string }) {
         look.x = 0
         look.y = 0
         leafed = 0
-        elapsed = 0
+        turn = 0
+        turnTarget = 0
+        velocity = 0
       } else {
         const ease = 1 - Math.exp(-delta / 220)
         look.x += (target.x - look.x) * ease
         look.y += (target.y - look.y) * ease
         leafed += (scrolled - leafed) * ease
-        elapsed += delta / 1000
+        if (!drag) {
+          const decay = Math.exp(-delta / 120)
+          turnTarget += velocity * 120 * (1 - decay)
+          velocity *= decay
+          if (Math.abs(velocity) < 0.00001) velocity = 0
+        }
+        turn += (turnTarget - turn) * (1 - Math.exp(-delta / (drag ? 65 : 160)))
       }
 
       if (sweeping) light = left > 0 ? sweptLight(left) : LIGHT
@@ -866,29 +876,44 @@ export function Folio({ className }: { className?: string }) {
       const upY = rightX * backZ - rightZ * backX
       const upZ = -rightX * backY
 
-      writeLeaves(data, planes, elapsed / SECONDS_PER_LEAF + 0.37 + look.x * 0.3 + leafed * LEAVES_PER_SCROLL)
+      writeLeaves(data, planes, 0.37 + turn + look.x * 0.7 + leafed * LEAVES_PER_SCROLL)
       gl.bufferSubData(gl.ARRAY_BUFFER, STATIC_VERTICES * FLOATS * 4, leafData)
 
       // Fit the actual projected paper bounds, including the current curve and pointer angle.
       let low = Infinity
       let high = -Infinity
+      let leftEdge = Infinity
+      let rightEdge = -Infinity
       for (let i = 0; i < envelope.length; i += 3) {
         const x = envelope[i] - eyeX
         const y = envelope[i + 1] - eyeY
         const z = envelope[i + 2] - eyeZ
         const depth = -(x * backX + y * backY + z * backZ)
         const projected = (FOCAL * (x * upX + y * upY + z * upZ)) / depth
+        const horizontal = (FOCAL * (x * rightX + z * rightZ)) / (depth * aspect)
         low = Math.min(low, projected)
         high = Math.max(high, projected)
+        leftEdge = Math.min(leftEdge, horizontal)
+        rightEdge = Math.max(rightEdge, horizontal)
       }
       const fit = Math.min(1, Math.max(0.01, ceiling - floor) / (high - low))
       const lift = Math.min(ceiling - high * fit, Math.max(floor - low * fit, 0.2 + 0.04 * wide))
+      const shift = centre - (0.048 * size) / aspect
+
+      // The hit area follows the projected paper, leaving navigation, text and normal scrolling alone.
+      const controlLeft = Math.max(0, ((leftEdge * fit + shift + 1) * width) / 2 - 8)
+      const controlRight = Math.min(width, ((rightEdge * fit + shift + 1) * width) / 2 + 8)
+      control.style.left = `${controlLeft}px`
+      control.style.top = `${((1 - high * fit - lift) * height) / 2}px`
+      control.style.width = `${controlRight - controlLeft}px`
+      control.style.height = `${((high - low) * fit * height) / 2}px`
+      control.hidden = still
 
       gl.uniform3f(at.camEye, eyeX, eyeY, eyeZ)
       gl.uniform3f(at.camFwd, -backX, -backY, -backZ)
       gl.uniform3f(at.camRight, rightX, 0, rightZ)
       gl.uniform3f(at.camUp, upX, upY, upZ)
-      gl.uniform4f(at.lens, (FOCAL * fit) / aspect, FOCAL * fit, centre - (0.048 * size) / aspect, lift)
+      gl.uniform4f(at.lens, (FOCAL * fit) / aspect, FOCAL * fit, shift, lift)
       gl.uniform3f(at.eye, eyeX, eyeY, eyeZ)
       gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
       gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
@@ -911,34 +936,116 @@ export function Folio({ className }: { className?: string }) {
 
       canvas.dataset.ready = ''
 
-      if (still) previous = 0
-      else requestDraw()
+      const settling =
+        Math.abs(target.x - look.x) +
+          Math.abs(target.y - look.y) +
+          Math.abs(scrolled - leafed) +
+          Math.abs(turnTarget - turn) >
+          0.002 || velocity !== 0
+      if (!still && (settling || left > 0)) requestDraw()
+      else previous = 0
     }
 
     const onPointer = (event: PointerEvent) => {
-      if (reduced.matches || !fine.matches) return
-      const rect = canvas.getBoundingClientRect()
+      if (reduced.matches) return
+      if (drag?.id === event.pointerId) {
+        const dx = event.clientX - drag.lastX
+        const dt = Math.max(8, event.timeStamp - drag.time)
+        velocity = Math.max(-0.008, Math.min(0.008, ((-dx / drag.width) * 7) / dt))
+        turnTarget = drag.phase - ((event.clientX - drag.x) / drag.width) * 7
+        drag.lastX = event.clientX
+        drag.time = event.timeStamp
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6) suppressClick = true
+        requestDraw()
+        return
+      }
+      if (!fine.matches) return
+      const rect = control.getBoundingClientRect()
       target.x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1))
       target.y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1))
       requestDraw()
     }
 
     const resetPointer = () => {
+      if (drag) return
       target.x = 0
       target.y = 0
       requestDraw()
     }
 
+    const onDown = (event: PointerEvent) => {
+      if (reduced.matches || event.button !== 0 || !event.isPrimary || drag) return
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        phase: turnTarget,
+        width: Math.max(1, control.getBoundingClientRect().width),
+        lastX: event.clientX,
+        time: event.timeStamp
+      }
+      velocity = 0
+      suppressClick = false
+      control.dataset.dragging = ''
+      control.setPointerCapture(event.pointerId)
+    }
+
+    const onUp = (event: PointerEvent) => {
+      if (drag?.id !== event.pointerId) return
+      if (event.type !== 'pointerup' || event.timeStamp - drag.time > 100) velocity = 0
+      const id = drag.id
+      drag = null
+      delete control.dataset.dragging
+      if (control.hasPointerCapture(id)) control.releasePointerCapture(id)
+      resetPointer()
+    }
+
+    const onClick = (event: MouseEvent) => {
+      if (reduced.matches) return
+      const dragged = suppressClick
+      suppressClick = false
+      // Keyboard activation has no click count, including after a cancelled touch gesture.
+      if (dragged && event.detail !== 0) return
+      turnTarget += 1
+      requestDraw()
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      if (reduced.matches || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+      event.preventDefault()
+      velocity = 0
+      turnTarget += event.key === 'ArrowLeft' ? 1 : -1
+      requestDraw()
+    }
+
+    const cancelInteraction = () => {
+      const id = drag?.id
+      drag = null
+      velocity = 0
+      suppressClick = false
+      delete control.dataset.dragging
+      if (id !== undefined && control.hasPointerCapture(id)) control.releasePointerCapture(id)
+      resetPointer()
+    }
+
     const onVisibility = () => {
-      if (document.hidden || isSkyPaused()) stop()
-      else requestDraw()
+      if (document.hidden || isSkyPaused()) {
+        cancelInteraction()
+        stop()
+      } else requestDraw()
+    }
+
+    const onScroll = () => {
+      if (!reduced.matches) requestDraw()
     }
 
     const onContextLost = (event: Event) => {
       event.preventDefault()
       lost = true
+      cancelInteraction()
       stop()
       delete canvas.dataset.ready
+      control.hidden = true
     }
 
     const resize = new ResizeObserver(() => {
@@ -948,7 +1055,10 @@ export function Folio({ className }: { className?: string }) {
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) requestDraw()
-      else stop()
+      else {
+        cancelInteraction()
+        stop()
+      }
     })
     const pauseObserver = new MutationObserver(onVisibility)
 
@@ -957,10 +1067,17 @@ export function Folio({ className }: { className?: string }) {
     if (bottomBoundary) resize.observe(bottomBoundary)
     intersection.observe(canvas)
     pauseObserver.observe(document.documentElement, { attributes: true, attributeFilter: [SKY_PAUSED_ATTRIBUTE] })
-    surface.addEventListener('pointermove', onPointer, { passive: true })
-    surface.addEventListener('pointerleave', resetPointer)
+    control.addEventListener('pointermove', onPointer, { passive: true })
+    control.addEventListener('pointerleave', resetPointer)
+    control.addEventListener('pointerdown', onDown)
+    control.addEventListener('pointerup', onUp)
+    control.addEventListener('pointercancel', onUp)
+    control.addEventListener('lostpointercapture', onUp)
+    control.addEventListener('click', onClick)
+    control.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
-    reduced.addEventListener('change', resetPointer)
+    reduced.addEventListener('change', cancelInteraction)
     canvas.addEventListener('webglcontextlost', onContextLost)
 
     return () => {
@@ -968,15 +1085,37 @@ export function Folio({ className }: { className?: string }) {
       resize.disconnect()
       intersection.disconnect()
       pauseObserver.disconnect()
-      surface.removeEventListener('pointermove', onPointer)
-      surface.removeEventListener('pointerleave', resetPointer)
+      control.removeEventListener('pointermove', onPointer)
+      control.removeEventListener('pointerleave', resetPointer)
+      control.removeEventListener('pointerdown', onDown)
+      control.removeEventListener('pointerup', onUp)
+      control.removeEventListener('pointercancel', onUp)
+      control.removeEventListener('lostpointercapture', onUp)
+      control.removeEventListener('click', onClick)
+      control.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
-      reduced.removeEventListener('change', resetPointer)
+      reduced.removeEventListener('change', cancelInteraction)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
     }
   }, [])
 
-  return <canvas aria-hidden="true" className={className} ref={canvasRef} />
+  return (
+    <>
+      <canvas aria-hidden="true" className={className} ref={canvasRef} />
+      <button
+        aria-label="Turn the folio pages. Drag sideways, tap, or use the left and right arrow keys."
+        className="folio-control"
+        hidden
+        ref={controlRef}
+        type="button"
+      >
+        <span aria-hidden="true" className="folio-cue">
+          <span>↔</span> Drag to leaf through
+        </span>
+      </button>
+    </>
+  )
 }

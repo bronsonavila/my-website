@@ -6,6 +6,7 @@ import { galleries } from '@/content/galleries'
 import { getGalleryImageSources } from '@/hooks/useGalleryNavigation'
 import { useGalleryUrlSync } from '@/hooks/useGalleryUrlSync'
 import { Section } from './Section'
+import type { CSSProperties } from 'react'
 
 export function GalleriesSection() {
   const { active, openGallery, closeGallery, setPhotoIndex } = useGalleryUrlSync(galleries)
@@ -13,7 +14,7 @@ export function GalleriesSection() {
   return (
     <Section id="photographs" label="Photographs">
       <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
-        {galleries.map((gallery) => {
+        {galleries.map((gallery, index) => {
           const isOpen = active?.slug === gallery.slug
 
           return (
@@ -31,21 +32,27 @@ export function GalleriesSection() {
                 <DialogTrigger asChild>
                   <button
                     aria-label={`Open ${gallery.title} gallery`}
-                    className="group grid w-full grid-cols-[6rem_1fr] items-center gap-5 text-left sm:block"
+                    className="photo-link group grid w-full grid-cols-[6rem_1fr] items-center gap-5 text-left sm:block"
+                    style={{ '--photo-order': index } as CSSProperties}
                     type="button"
                   >
-                    <span className="bg-muted relative block aspect-[3/2] overflow-hidden ring-1 ring-white/10 ring-inset sm:aspect-[3/2]">
-                      {/* Exported WebP variants already supply responsive images. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        {...getGalleryImageSources(gallery.cover)}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover brightness-[0.86] saturate-[0.84] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
-                        decoding="async"
-                        loading="lazy"
-                        sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"
-                        style={{ backgroundImage: `url(${gallery.cover.blurDataURL})`, backgroundSize: 'cover' }}
-                      />
+                    <span className="photo-print">
+                      <span className="photo-crop bg-muted relative block aspect-[3/2] overflow-hidden ring-1 ring-white/10 ring-inset sm:aspect-[3/2]">
+                        {/* Exported WebP variants already supply responsive images. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          {...getGalleryImageSources(gallery.cover)}
+                          alt=""
+                          className="absolute inset-0 h-full w-full object-cover brightness-[0.86] saturate-[0.84] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
+                          decoding="async"
+                          loading="lazy"
+                          sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"
+                          style={{ backgroundImage: `url(${gallery.cover.blurDataURL})`, backgroundSize: 'cover' }}
+                        />
+                        <span aria-hidden="true" className="photo-arrow">
+                          ↗
+                        </span>
+                      </span>
                     </span>
 
                     <span className="flex items-baseline justify-between gap-3 text-[0.8125rem] sm:mt-3 sm:text-[0.875rem]">
