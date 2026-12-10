@@ -9,7 +9,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Principal Engineer, MyHui AI',
     summary:
-      "A document Q&A service that I design, build, and run alone. The hard parts: reading scanned and complex pages accurately, checking answer quality, and keeping each customer's data separate.",
+      "My own product. People ask questions about their organization's documents and get answers that point to the exact page. I build and run all of it.",
     start: '2026-11',
     end: null,
     location: 'Honolulu, HI',
@@ -32,7 +32,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
     summary:
-      'Practical builds for Hawaii clients, often where the cheap fix was the right one: site translation for a nonprofit at a tenth of the commercial price, and an SEO rebuild that took a firm from ~50 to ~1,300 weekly search impressions.',
+      "Websites and small tools for Hawaii businesses and nonprofits, such as low-cost translation for a nonprofit's site and a search makeover that brought a law firm far more visitors.",
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
@@ -56,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Researched whether AI can turn Excel and Word files into accessible HTML, and tested vision models for chart and image descriptions.',
+      'Researched whether AI can make spreadsheets and Word documents readable for people who use screen readers.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
@@ -76,11 +76,21 @@ export const roles: Role[] = [
     org: 'Klarity',
     title: 'Senior Software Engineer',
     summary:
-      "Front end of Klarity's contract review platform. Added the in-browser spreadsheet that a $400K Colgate contract needed, and cut build times by three-quarters.",
-    start: '2024-03',
+      "Built features for Klarity's contract review software, used by large companies. My work helped win contracts with Google Cloud and Colgate.",
+    start: '2022-07',
     end: '2025-10',
     location: 'Remote',
     outcomes: [
+      {
+        text: "Led Klarity's WCAG 2.0 accessibility audit, drafted a VPAT-based Accessibility Conformance Report, and resolved all outstanding issues to help secure a $600,000 enterprise contract (Google Cloud).",
+        metric: '$600K'
+      },
+      {
+        text: 'Led the front-end development and design of a demo website with GPT-4 integration on a 3-week deadline.'
+      },
+      {
+        text: 'Led the integration of Sentry error monitoring, which helped engineering and customer success teams find and resolve client-side issues, including complex Okta authentication bugs.'
+      },
       {
         text: 'Migrated a 5-year-old ejected Create React App codebase to Rsbuild, reducing development server startup from ~25 seconds to ~5 seconds and production builds from ~8 minutes to ~2 minutes. The migration also unblocked a React 16 to 17 upgrade.',
         metric: '~25s → ~5s'
@@ -96,35 +106,12 @@ export const roles: Role[] = [
     tech: ['React', 'TypeScript', 'GraphQL', 'Rsbuild', 'SpreadJS']
   },
   {
-    id: 'klarity',
-    org: 'Klarity',
-    title: 'Software Engineer',
-    summary:
-      'Brought the platform up to the accessibility standard that a $600K Google Cloud contract required: the audit, the conformance report, and the fixes.',
-    start: '2022-07',
-    end: '2024-03',
-    location: 'Remote',
-    outcomes: [
-      {
-        text: "Led Klarity's WCAG 2.0 accessibility audit, drafted a VPAT-based Accessibility Conformance Report, and resolved all outstanding issues to help secure a $600,000 enterprise contract (Google Cloud).",
-        metric: '$600K'
-      },
-      {
-        text: 'Led the front-end development and design of a demo website with GPT-4 integration on a 3-week deadline.'
-      },
-      {
-        text: 'Led the integration of Sentry error monitoring, which helped engineering and customer success teams find and resolve client-side issues, including complex Okta authentication bugs.'
-      }
-    ],
-    tech: ['React', 'TypeScript', 'WCAG 2.0', 'Sentry', 'Okta']
-  },
-  {
     id: 'bbot',
     org: 'Bbot',
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      'Rebuilt the app that restaurant guests use to order from their phones, moving it from AngularJS to React, in the product overhaul before DoorDash bought the company.',
+      'Rebuilt the app that restaurant guests use to order from their phones, as part of the product overhaul before DoorDash bought the company.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
@@ -147,7 +134,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      'Built client sites and data tools. Ran The Cancer Atlas for the American Cancer Society from start to launch, on time and under budget, and automated a data sync that took hours each day.',
+      "Built websites and interactive data projects for the clients of The Atlantic's creative studio, including the American Cancer Society.",
     start: '2018-11',
     end: '2021-01',
     location: 'Remote',
