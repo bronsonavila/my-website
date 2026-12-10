@@ -1,7 +1,7 @@
 import { roles } from '@/content/experience'
 import { Section } from './Section'
 import { site } from '@/content/site'
-import { cn } from '@/lib/utils'
+import { cn, noWidow } from '@/lib/utils'
 import type { CSSProperties } from 'react'
 import type { Role } from '@/content/types'
 
@@ -60,8 +60,8 @@ export function ExperienceSection() {
                   <span className="role-years text-faint text-right font-mono text-[0.8125rem] tabular-nums">
                     {years(role)}
                   </span>
-                  <span className="role-summary text-muted-foreground col-span-2 max-w-[34rem] text-[0.875rem] leading-[1.6] sm:col-span-1">
-                    {role.summary}
+                  <span className="role-summary text-muted-foreground col-span-2 max-w-[34rem] text-[0.875rem] leading-[1.6] text-pretty sm:col-span-1">
+                    {noWidow(role.summary)}
                   </span>
                 </div>
               ))}

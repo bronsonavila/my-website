@@ -1,6 +1,6 @@
 import { projects } from '@/content/projects'
 import { Section } from './Section'
-import { cn } from '@/lib/utils'
+import { cn, noWidow } from '@/lib/utils'
 import type { CSSProperties } from 'react'
 
 // 'https://www.myhui.ai/' → 'myhui.ai'
@@ -53,8 +53,8 @@ export function ProjectsSection() {
                     <Arrow className="lg:hidden" />
                   </span>
 
-                  <span className="text-muted-foreground group-hover:text-foreground/90 max-w-[34rem] leading-[1.6] transition-colors duration-300 motion-reduce:transition-none">
-                    {project.hook}
+                  <span className="text-muted-foreground group-hover:text-foreground/90 max-w-[34rem] leading-[1.6] text-pretty transition-colors duration-300 motion-reduce:transition-none">
+                    {noWidow(project.hook)}
                   </span>
 
                   <span className="text-faint mt-auto hidden items-center gap-1.5 pt-6 font-mono text-[0.75rem] tracking-[0.03em] lg:flex">

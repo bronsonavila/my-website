@@ -5,11 +5,11 @@ import type { Role } from './types'
 export const roles: Role[] = [
   {
     id: 'myhui-ai',
-    org: 'Bronson Avila, LLC',
+    org: 'Self-employed',
     orgUrl: site.links.consultancy,
     title: 'Principal Engineer, MyHui AI',
     summary:
-      "My own product. People ask questions about their organization's documents and get answers that point to the exact page. I build and run all of it.",
+      'Founded MyHui AI to help Hawaii organizations get answers from their own handbooks and policies. I build and run every part from reading scanned tables and multi-column pages to highlighting the cited passage.',
     start: '2026-11',
     end: null,
     location: 'Honolulu, HI',
@@ -28,11 +28,11 @@ export const roles: Role[] = [
   },
   {
     id: 'technology-consultant',
-    org: 'Bronson Avila, LLC',
+    org: 'Self-employed',
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
     summary:
-      "Websites and small tools for Hawaii businesses and nonprofits, such as low-cost translation for a nonprofit's site and an SEO overhaul that put a law firm in front of far more people on Google.",
+      "Built websites and small tools for Hawaii businesses and nonprofits. These include low‑cost translation for a nonprofit's site and an SEO overhaul that put a law firm in front of far more people on Google.",
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
@@ -56,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Built and tested an AI process that turns spreadsheets and Word documents into web pages that screen readers can read.',
+      'Ran a feasibility study on whether AI could turn Excel and Word files into web pages that work with screen readers. Tested more than 1,000 documents and compared ways to describe charts and images.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
@@ -76,7 +76,7 @@ export const roles: Role[] = [
     org: 'Klarity',
     title: 'Senior Software Engineer',
     summary:
-      "Built features for Klarity's contract review software, used by large companies. My work helped win contracts with Google Cloud and Colgate.",
+      "Built features for Klarity's AI contract review platform used by enterprise customers such as Google Cloud and Colgate. Led the accessibility audit and added the Excel‑like spreadsheet that helped secure both contracts.",
     start: '2022-07',
     end: '2025-10',
     location: 'Remote',
@@ -111,7 +111,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      'Rebuilt the app that restaurant guests use to order from their phones, as part of the product overhaul before DoorDash bought the company.',
+      'Rebuilt the mobile app restaurant guests used to order from their table. The rebuild was part of the product overhaul that contributed to the acquisition of Bbot by DoorDash.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
@@ -134,7 +134,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      "Built websites and interactive data projects for the clients of The Atlantic's creative studio, including organizations such as the American Cancer Society, the Open Government Partnership, and McChrystal Group.",
+      "Built websites and interactive data projects for clients of The Atlantic's creative studio such as the American Cancer Society, the Open Government Partnership and McChrystal Group.",
     start: '2018-11',
     end: '2021-01',
     location: 'Remote',
