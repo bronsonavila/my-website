@@ -10,7 +10,8 @@ import { isSkyPaused, SKY_PAUSED_ATTRIBUTE, sweepLeft, sweepMoment } from '@/lib
 // side. Scrolling on leafs a page or two over.
 //
 // Raw WebGL1. Each leaf arches as it crosses the middle and squares up at either end.
-// The floor keeps its single soft shadow. Once the light and interaction settle, rendering stops.
+// The folio stands on a softly lit pool of floor that keeps its single soft shadow. Colours come
+// from the theme tokens. Once the light and interaction settle, rendering stops.
 //
 // World axes: +x west, +y up, +z north. A compass bearing b points along (-sin b, 0, cos b).
 
@@ -88,6 +89,7 @@ uniform vec3 u_paper;
 uniform vec3 u_through;
 uniform vec3 u_spine;
 uniform vec3 u_floorShade;
+uniform vec4 u_ground;
 uniform float u_exposure;
 uniform float u_shadowStrength;
 uniform vec4 u_frame;
@@ -266,7 +268,8 @@ float folioShade(vec3 p) {
 void main() {
   float kind = v_id.y;
 
-  // Floor: shadows only, laid over the page and fading into it.
+  // Floor: a softly lit pool of ground for the folio to stand on, with its shadow across it, both
+  // fading out into the hero around them.
   if (kind < 0.5) {
     vec2 uv = gl_FragCoord.xy * u_frame.xy;
     float reach = dot(v_pos.xz, v_pos.xz);
@@ -301,13 +304,26 @@ void main() {
 
     // No key light at all (a moonless night) means no shadow to find.
     float shade = u_keyColor.r + u_keyColor.g + u_keyColor.b > 0.003 ? folioShade(v_pos) : 0.0;
-    // The floor adds only a theme-toned shadow, with the same soft outline in either scheme.
+    // The shadow is theme-toned, with the same soft outline in either scheme.
     float sun = clamp((u_keyColor.r + u_keyColor.g + u_keyColor.b) * u_frame.w * 0.9, 0.0, 1.0);
+    float speck = grain(gl_FragCoord.xy) - 0.5;
     float dark = (0.5 * shade * sun + 0.62 * (1.0 - contact)) * pool;
-    dark += (grain(gl_FragCoord.xy) - 0.5) * 0.008 * pool;
+    dark += speck * 0.008 * pool;
     dark = clamp(dark, 0.0, 0.62) * u_shadowStrength;
-    // Premultiplied: colour never exceeds alpha.
-    gl_FragColor = vec4(u_floorShade * dark, dark);
+
+    // The lit ground: u_ground.rgb is its colour under the present light, u_ground.a how solid it
+    // is at the folio's foot. It thins with distance until nothing is left, so the pool has no
+    // outline of its own; it gives way to the headline below it and, on a wide hero, stops short
+    // of both sides. On a narrow one it runs off the screen as a floor would. The grain keeps its
+    // long, shallow ramp from banding.
+    float rim = smoothstep(0.05, 0.3, uv.y) * smoothstep(0.0, 0.14, 1.0 - uv.y) *
+      mix(1.0, smoothstep(0.02, 0.4, uv.x) * smoothstep(0.0, 0.1, 1.0 - uv.x), u_frame.z);
+    float surface = u_ground.a * exp(-reach / 3.4) * rim;
+    surface = clamp(surface + speck * 0.02 * min(1.0, surface * 8.0), 0.0, 1.0);
+
+    // Shadow over ground over page. Premultiplied: colour never exceeds alpha.
+    float bare = surface * (1.0 - dark);
+    gl_FragColor = vec4(u_floorShade * dark + u_ground.rgb * bare, dark + bare);
     return;
   }
 
@@ -650,6 +666,8 @@ function readPalette() {
     through: vector('through'),
     spine: vector('spine'),
     floor: vector('floor'),
+    ground: vector('ground'),
+    groundStrength: scalar('ground-strength'),
     sweepLow: vector('sweep-low'),
     exposure: scalar('exposure'),
     shadowStrength: scalar('shadow-strength')
@@ -792,6 +810,7 @@ export function Folio({ className }: { className?: string }) {
       through: uniform('u_through'),
       spine: uniform('u_spine'),
       floorShade: uniform('u_floorShade'),
+      ground: uniform('u_ground'),
       exposure: uniform('u_exposure'),
       shadowStrength: uniform('u_shadowStrength'),
       frame: uniform('u_frame'),
@@ -1035,6 +1054,14 @@ export function Folio({ className }: { className?: string }) {
       gl.uniform3fv(at.through, palette.through)
       gl.uniform3fv(at.spine, palette.spine)
       gl.uniform3fv(at.floorShade, palette.floor)
+      // The ground takes its token colour under the resting light, and follows the sun's strength
+      // and warmth a little during the opening sweep.
+      const groundLit = palette.ground.map((channel, i) => {
+        const sun = Math.min(1.2, light.colour[i] / Math.max(palette.light.colour[i], 0.001))
+
+        return channel * (0.6 + 0.4 * sun)
+      })
+      gl.uniform4f(at.ground, groundLit[0], groundLit[1], groundLit[2], palette.groundStrength)
       gl.uniform1f(at.exposure, palette.exposure)
       gl.uniform1f(at.shadowStrength, palette.shadowStrength)
       gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, light.floor)
@@ -1229,6 +1256,8 @@ export function Folio({ className }: { className?: string }) {
       } else requestDraw()
     }
 
+    // The theme changes with the system setting or with the switch in the nav, which sets
+    // data-theme on <html>. Either way the tokens are read again and one frame is drawn.
     const onSchemeChange = () => {
       palette = readPalette()
       baseLight = palette.light
@@ -1262,12 +1291,14 @@ export function Folio({ className }: { className?: string }) {
       }
     })
     const pauseObserver = new MutationObserver(onVisibility)
+    const themeObserver = new MutationObserver(onSchemeChange)
 
     resize.observe(canvas)
     if (topBoundary) resize.observe(topBoundary)
     if (bottomBoundary) resize.observe(bottomBoundary)
     intersection.observe(canvas)
     pauseObserver.observe(document.documentElement, { attributes: true, attributeFilter: [SKY_PAUSED_ATTRIBUTE] })
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     surface.addEventListener('pointermove', onSurfacePointer, { passive: true })
     surface.addEventListener('pointerleave', resetPointer)
     control.addEventListener('pointermove', onControlPointer, { passive: true })
@@ -1289,6 +1320,7 @@ export function Folio({ className }: { className?: string }) {
       resize.disconnect()
       intersection.disconnect()
       pauseObserver.disconnect()
+      themeObserver.disconnect()
       surface.removeEventListener('pointermove', onSurfacePointer)
       surface.removeEventListener('pointerleave', resetPointer)
       control.removeEventListener('pointermove', onControlPointer)

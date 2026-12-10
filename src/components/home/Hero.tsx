@@ -1,4 +1,5 @@
 import { Folio } from './Folio'
+import { ThemeToggle } from './ThemeToggle'
 import { site } from '@/content/site'
 import { Fragment } from 'react'
 import type { CSSProperties } from 'react'
@@ -38,6 +39,10 @@ export function Hero() {
                 </a>
               </li>
             ))}
+
+            <li className="flex">
+              <ThemeToggle />
+            </li>
           </ul>
         </nav>
       </div>

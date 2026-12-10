@@ -29,17 +29,22 @@ export const metadata: Metadata = {
   }
 }
 
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`
+
 export default function RootLayout({
   children
 }: Readonly<{
   children: ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Before first paint: a saved light/dark choice goes on <html>; with none, the system decides. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e0dad0" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#283639" />
+        {/* The top of the page is the hero stage. ThemeToggle keeps these in step with a saved choice. */}
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#cfcbc1" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e2a2d" />
         {/* Dark Reader repaints pages; this site has its own palette. */}
         <meta name="darkreader-lock" />
 

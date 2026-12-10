@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { site } from '@/content/site'
+import { ThemeToggle } from './ThemeToggle'
 
 const NAV = [
   { href: '#about', id: 'about', label: 'About' },
@@ -203,6 +204,10 @@ export function PageMotion() {
                 </li>
               )
             })}
+
+            <li className="flex">
+              <ThemeToggle tabIndex={scrolledPastHero ? undefined : -1} />
+            </li>
           </ul>
         </nav>
       </div>
