@@ -56,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Built and tested an AI process that turns spreadsheets and Word documents into web pages that screen readers can read, across more than 1,000 documents.',
+      'Built and tested an AI process that turns spreadsheets and Word documents into web pages that screen readers can read.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
