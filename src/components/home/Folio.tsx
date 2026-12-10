@@ -721,13 +721,16 @@ function linkProgram(gl: WebGLRenderingContext, vertexSource: string, fragmentSo
 export function Folio({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const controlRef = useRef<HTMLButtonElement>(null)
+  const cueRef = useRef<HTMLDivElement>(null)
   const sheetLabelRef = useRef<HTMLSpanElement>(null)
   const progressFillRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
     const control = controlRef.current
-    if (!canvas || !control) return
+    const cue = cueRef.current
+    if (!canvas || !control || !cue) return
+    const stepButtons = Array.from(cue.querySelectorAll<HTMLButtonElement>('[data-step]'))
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' })
     if (!gl) return
 
@@ -788,6 +791,7 @@ export function Folio({ className }: { className?: string }) {
     let aspect = 1.6
     let width = 1
     let height = 1
+    let cueWidth = 0
     let turn = 0
     let turnTarget = 0
     let velocity = 0
@@ -834,7 +838,7 @@ export function Folio({ className }: { className?: string }) {
     }
 
     const markInteracted = () => {
-      if (!('interacted' in control.dataset)) control.dataset.interacted = ''
+      if (!('interacted' in cue.dataset)) cue.dataset.interacted = ''
     }
 
     const draw = (now: number) => {
@@ -946,7 +950,8 @@ export function Folio({ className }: { className?: string }) {
       gl.bufferSubData(gl.ARRAY_BUFFER, STATIC_VERTICES * FLOATS * 4, leafData)
 
       // Update the live folio sheet counter & hairline progress without triggering React renders.
-      const wrapped = (((actualPhase - 0.37) % LEAVES) + LEAVES) % LEAVES
+      // The index belongs to the reader: hovering or the opening sweep must not change it.
+      const wrapped = ((turn % LEAVES) + LEAVES) % LEAVES
       const sheetNum = (Math.round(wrapped) % LEAVES) + 1
       if (sheetNum !== lastSheet && sheetLabelRef.current) {
         lastSheet = sheetNum
@@ -987,6 +992,10 @@ export function Folio({ className }: { className?: string }) {
       control.style.width = `${controlRight - controlLeft}px`
       control.style.height = `${((high - low) * fit * height) / 2}px`
       control.hidden = still
+      cue.hidden = still
+      cue.style.top = `${((1 - low * fit - lift) * height) / 2 + 6}px`
+      const cueHalf = cueWidth / 2
+      cue.style.left = `${Math.max(cueHalf + 12, Math.min(width - cueHalf - 12, (controlLeft + controlRight) / 2))}px`
 
       gl.uniform3f(at.camEye, eyeX, eyeY, eyeZ)
       gl.uniform3f(at.camFwd, -backX, -backY, -backZ)
@@ -1101,33 +1110,38 @@ export function Folio({ className }: { className?: string }) {
       requestDraw()
     }
 
+    const step = (direction: number) => {
+      markInteracted()
+      velocity = 0
+      needsSnap = false
+      turnTarget = Math.round(turnTarget) + direction
+      requestDraw()
+    }
+
+    const onStep = (event: MouseEvent) => {
+      if (reduced.matches) return
+      step(Number((event.currentTarget as HTMLButtonElement).dataset.step))
+    }
+
     const onClick = (event: MouseEvent) => {
       if (reduced.matches) return
       const dragged = suppressClick
       suppressClick = false
       // Keyboard activation has no click count, including after a cancelled touch gesture.
       if (dragged && event.detail !== 0) return
-      markInteracted()
-      velocity = 0
-      needsSnap = false
       if (event.detail !== 0) {
         const rect = control.getBoundingClientRect()
         const onLeftHalf = event.clientX < rect.left + rect.width * 0.5
-        turnTarget = Math.round(turnTarget) + (onLeftHalf ? -1 : 1)
+        step(onLeftHalf ? -1 : 1)
       } else {
-        turnTarget = Math.round(turnTarget) + 1
+        step(1)
       }
-      requestDraw()
     }
 
     const onKey = (event: KeyboardEvent) => {
       if (reduced.matches || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
       event.preventDefault()
-      markInteracted()
-      velocity = 0
-      needsSnap = false
-      turnTarget = Math.round(turnTarget) + (event.key === 'ArrowLeft' ? 1 : -1)
-      requestDraw()
+      step(event.key === 'ArrowLeft' ? -1 : 1)
     }
 
     const cancelInteraction = () => {
@@ -1159,10 +1173,14 @@ export function Folio({ className }: { className?: string }) {
       stop()
       delete canvas.dataset.ready
       control.hidden = true
+      cue.hidden = true
     }
 
-    const resize = new ResizeObserver(() => {
-      sizeDirty = true
+    const resize = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === cue) cueWidth = entry.contentRect.width
+        else sizeDirty = true
+      }
       requestDraw()
     })
     const intersection = new IntersectionObserver(([entry]) => {
@@ -1176,6 +1194,7 @@ export function Folio({ className }: { className?: string }) {
     const pauseObserver = new MutationObserver(onVisibility)
 
     resize.observe(canvas)
+    resize.observe(cue)
     if (topBoundary) resize.observe(topBoundary)
     if (bottomBoundary) resize.observe(bottomBoundary)
     intersection.observe(canvas)
@@ -1189,6 +1208,8 @@ export function Folio({ className }: { className?: string }) {
     control.addEventListener('lostpointercapture', onUp)
     control.addEventListener('click', onClick)
     control.addEventListener('keydown', onKey)
+    cue.addEventListener('keydown', onKey)
+    for (const button of stepButtons) button.addEventListener('click', onStep)
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     reduced.addEventListener('change', cancelInteraction)
@@ -1208,6 +1229,8 @@ export function Folio({ className }: { className?: string }) {
       control.removeEventListener('lostpointercapture', onUp)
       control.removeEventListener('click', onClick)
       control.removeEventListener('keydown', onKey)
+      cue.removeEventListener('keydown', onKey)
+      for (const button of stepButtons) button.removeEventListener('click', onStep)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       reduced.removeEventListener('change', cancelInteraction)
@@ -1226,19 +1249,24 @@ export function Folio({ className }: { className?: string }) {
         hidden
         ref={controlRef}
         type="button"
-      >
-        <span aria-hidden="true" className="folio-cue">
-          <span className="folio-cue-arrow">‹</span>
-          <span className="folio-cue-count" ref={sheetLabelRef}>
-            01 / {LEAVES}
-          </span>
-          <span className="folio-cue-arrow">›</span>
-          <span className="folio-cue-track">
-            <span className="folio-cue-fill" ref={progressFillRef} />
-          </span>
-          <span className="folio-cue-hint">Drag to leaf</span>
+      />
+      <div aria-label="Folio pages" className="folio-cue" hidden ref={cueRef} role="group">
+        <button aria-label="Previous page" className="folio-cue-arrow" data-step="-1" type="button">
+          ‹
+        </button>
+        <span aria-hidden="true" className="folio-cue-count" ref={sheetLabelRef}>
+          01 / {LEAVES}
         </span>
-      </button>
+        <button aria-label="Next page" className="folio-cue-arrow" data-step="1" type="button">
+          ›
+        </button>
+        <span aria-hidden="true" className="folio-cue-track">
+          <span className="folio-cue-fill" ref={progressFillRef} />
+        </span>
+        <span aria-hidden="true" className="folio-cue-hint">
+          Drag to leaf
+        </span>
+      </div>
     </>
   )
 }

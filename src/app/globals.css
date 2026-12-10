@@ -202,8 +202,6 @@
 
   .folio-cue {
     position: absolute;
-    top: calc(100% + 14px);
-    left: 50%;
     transform: translateX(-50%);
     display: inline-flex;
     align-items: center;
@@ -216,18 +214,37 @@
     line-height: 1.5;
     letter-spacing: 0.1em;
     white-space: nowrap;
-    pointer-events: none;
     transition: color 300ms ease;
   }
 
+  .folio-cue[hidden] {
+    display: none;
+  }
+
   .folio-cue-arrow {
-    display: inline-block;
-    font-size: 0.8125rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    font-size: 1rem;
     line-height: 1;
-    opacity: 0.7;
+    touch-action: manipulation;
     transition:
       transform 420ms var(--ease-quiet),
-      opacity 300ms ease;
+      border-color 300ms ease,
+      background-color 300ms ease;
+  }
+
+  .folio-cue-arrow:is(:hover, :focus-visible) {
+    background: var(--accent);
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+
+  .folio-cue-arrow:active {
+    transform: scale(0.9);
   }
 
   .folio-cue-count {
@@ -265,36 +282,22 @@
     overflow: hidden;
     color: var(--faint);
     opacity: 0.85;
-    transition:
-      opacity 450ms var(--ease-quiet),
-      max-width 500ms var(--ease-quiet),
-      padding-left 500ms var(--ease-quiet);
+    transition: opacity 450ms var(--ease-quiet);
   }
 
-  .folio-control[data-interacted] .folio-cue-hint {
-    opacity: 0;
-    max-width: 0;
-    padding-left: 0;
+  .folio-cue[data-interacted] .folio-cue-hint {
+    /* Keep the controls in place for repeated taps while the instruction recedes. */
+    opacity: 0.45;
   }
 
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue {
+  .folio-control:is(:hover, :focus-visible, [data-dragging]) + .folio-cue,
+  .folio-cue:focus-within {
     color: var(--foreground);
   }
 
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-fill {
+  .folio-control:is(:hover, :focus-visible, [data-dragging]) + .folio-cue .folio-cue-fill,
+  .folio-cue:focus-within .folio-cue-fill {
     background: var(--foreground);
-  }
-
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-arrow {
-    opacity: 1;
-  }
-
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-arrow:first-child {
-    transform: translateX(-2px);
-  }
-
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-arrow:nth-of-type(3) {
-    transform: translateX(2px);
   }
 
   /* Whisper-quiet sticky compass & 1px reading-progress filament, revealed past the hero. */
@@ -587,14 +590,18 @@
     isolation: isolate;
   }
 
-  .photo-print::before,
-  .photo-print::after {
-    content: '';
+  .photo-underprint {
     position: absolute;
     inset: 0;
     z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     background: var(--muted);
     border: 1px solid var(--border);
+    filter: brightness(0.78) saturate(0.8);
+    transform-origin: 50% 85%;
+    transform: rotate(calc(var(--fan) * 2deg));
     transition: transform 650ms var(--ease-quiet);
   }
 
@@ -632,12 +639,13 @@
     animation-delay: calc(var(--photo-order, 0) * 100ms);
   }
 
-  .photo-link:focus-visible .photo-print::before {
-    transform: rotate(-3deg) translate(-2px, 2px);
+  .photo-print[data-watch='in'] .photo-underprint {
+    animation: print-fan 1600ms var(--ease-quiet) backwards;
+    animation-delay: calc(var(--photo-order, 0) * 90ms);
   }
 
-  .photo-link:focus-visible .photo-print::after {
-    transform: rotate(3deg) translate(2px, 2px);
+  .photo-link:focus-visible .photo-underprint {
+    transform: translateX(calc(var(--fan) * 5%)) rotate(calc(var(--fan) * 8deg));
   }
 
   .photo-link:focus-visible .photo-arrow {
@@ -714,12 +722,8 @@
       transform: translate(0);
     }
 
-    .photo-link:hover .photo-print::before {
-      transform: rotate(-3deg) translate(-2px, 2px);
-    }
-
-    .photo-link:hover .photo-print::after {
-      transform: rotate(3deg) translate(2px, 2px);
+    .photo-link:hover .photo-underprint {
+      transform: translateX(calc(var(--fan) * 5%)) rotate(calc(var(--fan) * 8deg));
     }
 
     .photo-link:hover .photo-crop {
@@ -755,7 +759,8 @@
       transition: none;
     }
 
-    .folio-control {
+    .folio-control,
+    .folio-cue {
       display: none;
     }
 
@@ -776,6 +781,7 @@
     .plate-art,
     .plate-art *,
     .photo-print,
+    .photo-underprint,
     .copy-email-mark,
     .gallery-overlay,
     .gallery-modal,
@@ -792,8 +798,7 @@
     .plate-art,
     .plate-glare,
     .row-arrow > span,
-    .photo-print::before,
-    .photo-print::after,
+    .photo-underprint,
     .photo-crop,
     .photo-glint,
     .photo-arrow,
@@ -802,6 +807,12 @@
     .copy-email-mark,
     .quiet-link,
     .quiet-link-in {
+      transition: none;
+    }
+
+    .folio-cue-arrow,
+    .folio-cue-fill,
+    .folio-cue-hint {
       transition: none;
     }
   }
@@ -903,6 +914,19 @@
   }
   to {
     transform: none;
+  }
+}
+
+@keyframes print-fan {
+  0% {
+    transform: none;
+  }
+  35%,
+  55% {
+    transform: translateX(calc(var(--fan) * 5%)) rotate(calc(var(--fan) * 8deg));
+  }
+  100% {
+    transform: rotate(calc(var(--fan) * 2deg));
   }
 }
 
