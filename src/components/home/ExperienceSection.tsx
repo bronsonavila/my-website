@@ -74,6 +74,8 @@ export function ExperienceSection() {
         <a
           className="resume-link quiet-link text-muted-foreground group inline-flex items-center gap-2"
           href={site.resumeHref}
+          rel="noopener noreferrer"
+          target="_blank"
         >
           <span>Resume (PDF)</span>
           <span aria-hidden="true" className="row-arrow font-mono text-xs">

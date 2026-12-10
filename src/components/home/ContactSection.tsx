@@ -32,6 +32,8 @@ export function ContactSection() {
                 <a
                   className="group inline-flex items-baseline gap-1.5 whitespace-nowrap transition-colors duration-300 motion-reduce:transition-none"
                   href={link.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
                 >
                   <span className="quiet-link-in">{link.label}</span>
                   <span aria-hidden="true">↗</span>

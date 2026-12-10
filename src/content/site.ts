@@ -13,7 +13,7 @@ export const site: Site = {
   ],
   location: 'Honolulu, HI · HST',
   availability: 'Need a website, an app, or an AI tool? Get in touch.',
-  resumeHref: '/resume.pdf',
+  resumeHref: '/resume',
   email: 'bronson@bronsonavila.com',
   links: {
     github: 'https://github.com/bronsonavila',

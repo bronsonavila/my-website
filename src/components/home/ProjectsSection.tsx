@@ -38,6 +38,8 @@ export function ProjectsSection() {
               <a
                 className="project-link group grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
                 href={href}
+                rel="noopener noreferrer"
+                target="_blank"
               >
                 <span className="reveal-item flex flex-col gap-1.5" style={{ '--stagger': index * 2 } as CSSProperties}>
                   <span className="flex items-baseline justify-between gap-4">

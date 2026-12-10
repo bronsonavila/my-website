@@ -11,7 +11,7 @@ export type Site = {
   about: string[] // About paragraphs, first person, in display order (addition to the contract)
   location: string // 'Honolulu, HI · HST'
   availability: string // 'Need a website, an app, or an AI tool? Get in touch.'
-  resumeHref: '/resume.pdf'
+  resumeHref: '/resume'
   email: string
   links: { github: string; linkedin: string; consultancy: string }
 }
