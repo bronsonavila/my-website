@@ -9,7 +9,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Principal Engineer, MyHui AI',
     summary:
-      'Built a document Q&A product end to end: the ingestion pipeline, the Python API, and the AWS infrastructure. Every answer cites its page.',
+      "A document Q&A service that I design, build, and run alone. The hard parts: reading scanned and complex pages accurately, checking answer quality, and keeping each customer's data separate.",
     start: '2026-11',
     end: null,
     location: 'Honolulu, HI',
@@ -32,7 +32,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
     summary:
-      "Cut a legal nonprofit's projected translation costs from over $300 to under $30 a month, and grew a Maui law firm's weekly search impressions from ~50 to ~1,300.",
+      'Practical builds for Hawaii clients, often where the cheap fix was the right one: site translation for a nonprofit at a tenth of the commercial price, and an SEO rebuild that took a firm from ~50 to ~1,300 weekly search impressions.',
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
@@ -56,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Built an automated pipeline to test AI conversion of Excel and Word files into accessible HTML, run on over 1,000 documents.',
+      'Researched whether AI can turn Excel and Word files into accessible HTML, and tested vision models for chart and image descriptions.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
@@ -76,7 +76,7 @@ export const roles: Role[] = [
     org: 'Klarity',
     title: 'Senior Software Engineer',
     summary:
-      'Moved a legacy React app to Rsbuild, cutting production builds from ~8 minutes to ~2 and dev startup from ~25 seconds to ~5.',
+      "Front end of Klarity's contract review platform. Added the in-browser spreadsheet that a $400K Colgate contract needed, and cut build times by three-quarters.",
     start: '2024-03',
     end: '2025-10',
     location: 'Remote',
@@ -100,7 +100,7 @@ export const roles: Role[] = [
     org: 'Klarity',
     title: 'Software Engineer',
     summary:
-      'Led the accessibility audit and fixes behind a $600K Google Cloud contract, and shipped a GPT-4 demo site in three weeks.',
+      'Brought the platform up to the accessibility standard that a $600K Google Cloud contract required: the audit, the conformance report, and the fixes.',
     start: '2022-07',
     end: '2024-03',
     location: 'Remote',
@@ -124,7 +124,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      "Rebuilt the customer ordering app's front end in React, as part of the product overhaul ahead of the acquisition.",
+      'Rebuilt the app that restaurant guests use to order from their phones, moving it from AngularJS to React, in the product overhaul before DoorDash bought the company.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
@@ -147,7 +147,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      'Replaced hours of daily manual data entry with a 90-second sync for Open Government Partnership, and led front-end work for the American Cancer Society and McChrystal Group.',
+      'Built client sites and data tools. Ran The Cancer Atlas for the American Cancer Society from start to launch, on time and under budget, and automated a data sync that took hours each day.',
     start: '2018-11',
     end: '2021-01',
     location: 'Remote',
