@@ -102,6 +102,10 @@ const vec3 PAPER = vec3(0.87, 0.842, 0.785);
 const vec3 THROUGH = vec3(0.55, 0.445, 0.315);
 const vec3 GROUND = vec3(0.145, 0.138, 0.128);
 const vec3 SPINE = vec3(0.135, 0.128, 0.12);
+const float FAN_RADIUS = 1.14;
+const float FAN_HEIGHT = 1.42;
+const vec2 FAN_EDGE = vec2(0.9510565, 0.3090170);
+const vec3 SHADE = vec3(0.1, 0.085, 0.07);
 
 float grain(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -109,9 +113,8 @@ float grain(vec2 p) {
 
 // How much of the key light reaches p. Each curved leaf in the way lets a warm fraction through,
 // and its shadow softens with distance. u_leaf[k] = radial direction (x, z), height, outer radius.
-vec3 keyLight(vec3 p, float own, out float near) {
+vec3 keyLight(vec3 p, float own) {
   vec3 lit = vec3(1.0);
-  near = 1e4;
 
   for (int k = 0; k < 28; k++) {
     vec4 leaf = u_leaf[k];
@@ -120,8 +123,6 @@ vec3 keyLight(vec3 p, float own, out float near) {
 
     float t = (leaf.x * p.z - leaf.y * p.x) / nl;
     if (t < -0.18) continue;
-    // The floor fade below clears everything past 3.8; the Newton step moves t by at most 0.12.
-    if (own < -0.5 && t > 3.92) continue;
 
     float c = max(0.0, 1.0 - (leaf.x * leaf.x) / SIN_SPAN_SQ);
     float bend = MAX_BEND * c * c;
@@ -164,11 +165,106 @@ vec3 keyLight(vec3 p, float own, out float near) {
     float cover = smoothstep(0.0, 0.03, t) *
       smoothstep(-wr, wr, r - INNER) * smoothstep(-wr, wr, leaf.w - r) * smoothstep(-wy, wy, leaf.z - q.y);
 
-    if (cover > 0.02) near = min(near, t);
     lit *= 1.0 - cover * (1.0 - THROUGH);
   }
 
   return lit;
+}
+
+// Signed distance to the folio taken as one solid: its 144 degree fan of leaves, floor to top edge.
+// Only called inside the fan's radius. The shape is convex, so the distance is convex along a ray.
+float folioDist(vec3 q) {
+  vec2 p = vec2(abs(q.x), -q.z);
+  float arc = length(p) - FAN_RADIUS;
+  float side = length(p - FAN_EDGE * max(dot(p, FAN_EDGE), 0.0)) * sign(FAN_EDGE.y * p.x - FAN_EDGE.x * p.y);
+
+  return max(max(arc, side), q.y - FAN_HEIGHT);
+}
+
+// Leaves standing between the fan's centre line and bearing phi, as a smooth count: loose in the
+// middle, packed at both ends. The inverse of fan() in the geometry, without its small linear term.
+float leavesTo(float phi) {
+  float u = min(abs(phi) / 1.2566371, 1.0);
+
+  return 14.0 * sign(phi) * (1.0 - pow(max(1.0 - u, 1e-6), 0.238));
+}
+
+// How much of the key light the folio keeps off floor point p: one soft shadow for the whole
+// book. Separate shadows from 28 translucent leaves stack into bands and creases that slide past
+// each other as the sun moves; the floor wants a single calm shape. How deep the ray runs inside
+// the solid, measured against a penumbra that widens with distance, sets the outline: crisp where
+// the paper meets the floor, soft far from it. How dark it gets follows how many leaves the ray
+// crosses, counted smoothly, so sun shining into the open fan still reaches the floor between
+// the leaves.
+float folioShade(vec3 p) {
+  // The stretch of the ray inside the fan's radius and height. The penumbra only reaches inward,
+  // so a ray that misses this cylinder is fully lit.
+  vec2 k2 = u_key.xz;
+  float k2Sq = max(dot(k2, k2), 1e-6);
+  float along = dot(p.xz, k2);
+  float disc = along * along - k2Sq * (dot(p.xz, p.xz) - FAN_RADIUS * FAN_RADIUS);
+  if (disc <= 0.0) return 0.0;
+
+  float root = sqrt(disc);
+  float enter = max((-along - root) / k2Sq, 0.0);
+  float leave = min((-along + root) / k2Sq, FAN_HEIGHT / max(u_key.y, 0.001));
+  if (leave <= enter) return 0.0;
+
+  // A long low-sun shadow thins out with distance instead of ending in a hard edge, so the dawn
+  // part of the opening sweep reads as soft light, not a dark band racing by.
+  float fade = 1.0 - smoothstep(1.8, 3.8, 0.5 * (enter + leave));
+  if (fade <= 0.0) return 0.0;
+
+  // The fan stands wholly on the z <= 0 side.
+  vec2 from = p.xz + k2 * enter;
+  vec2 to = p.xz + k2 * leave;
+  if (from.y >= 0.0 && to.y >= 0.0) return 0.0;
+
+  // Golden-section search for the lowest depth-to-penumbra ratio. Convex depth over a positive
+  // linear width has a single minimum, even where the light runs parallel to a face of the fan,
+  // so the result moves smoothly with the light and nothing can pop between frames.
+  float a = enter;
+  float b = min(leave, 3.9);
+  float t1 = b - 0.618034 * (b - a);
+  float t2 = a + 0.618034 * (b - a);
+  float r1 = folioDist(p + u_key * t1) / (0.04 + 0.26 * t1);
+  float r2 = folioDist(p + u_key * t2) / (0.04 + 0.26 * t2);
+
+  for (int i = 0; i < 10; i++) {
+    bool lower = r1 < r2;
+    if (lower) {
+      b = t2;
+      t2 = t1;
+      r2 = r1;
+    } else {
+      a = t1;
+      t1 = t2;
+      r1 = r2;
+    }
+    float t = lower ? b - 0.618034 * (b - a) : a + 0.618034 * (b - a);
+    float r = folioDist(p + u_key * t) / (0.04 + 0.26 * t);
+    if (lower) {
+      t1 = t;
+      r1 = r;
+    } else {
+      t2 = t;
+      r2 = r;
+    }
+  }
+
+  float outline = 1.0 - smoothstep(-1.0, 0.0, min(r1, r2));
+  if (outline <= 0.0) return 0.0;
+
+  // The bearings the ray runs between give the leaves it crosses.
+  float phi = atan(from.x, 1e-5 - from.y);
+  float turn = atan(to.x, 1e-5 - to.y) - phi;
+  turn -= 6.2831853 * floor((turn + 3.1415927) / 6.2831853);
+  float crossed = abs(leavesTo(phi + turn) - leavesTo(phi));
+  // A ray through the gutter meets the spine, where every leaf comes together.
+  vec2 nearest = p.xz + k2 * clamp(-along / k2Sq, enter, leave);
+  crossed += 10.0 * (1.0 - smoothstep(0.04, 0.2, length(nearest)));
+
+  return outline * (1.0 - exp(-0.6 * crossed)) * fade;
 }
 
 void main() {
@@ -207,20 +303,9 @@ void main() {
       }
     }
 
-    // A long low-sun shadow thins out with distance instead of ending in a hard edge, so the dawn
-    // part of the opening sweep reads as soft light, not a dark band racing by. The fade acts on
-    // the combined shadow, so a packed block of leaves dissolves as smoothly as a single leaf.
-    // Floor points whose light path stays clear of the folio skip the leaf loop entirely.
-    vec2 k2 = u_key.xz;
-    float k2Sq = dot(k2, k2);
-    float tMax = min(3.92, 1.9 / max(u_key.y, 0.001));
-    float tClose = k2Sq > 1e-6 ? clamp(-dot(v_pos.xz, k2) / k2Sq, 0.0, tMax) : 0.0;
-    vec2 closest = v_pos.xz + k2 * tClose;
-    vec3 keyReach = vec3(1.0);
-    if (dot(closest, closest) < 3.6) {
-      float near;
-      keyReach = mix(keyLight(v_pos, -1.0, near), vec3(1.0), smoothstep(1.8, 3.8, near));
-    }
+    // No key light at all (a moonless night) means no shadow to find.
+    float shade = u_keyColor.r + u_keyColor.g + u_keyColor.b > 0.003 ? folioShade(v_pos) : 0.0;
+    vec3 keyReach = mix(vec3(1.0), SHADE, shade);
     vec3 viewDir = normalize(u_eye - v_pos);
     vec3 halfVec = normalize(viewDir + u_key);
     float sheen = pow(max(halfVec.y, 0.0001), 20.0) * 0.055;
@@ -229,13 +314,17 @@ void main() {
     vec3 glow = (sunlit + GROUND * u_fill) * contact * pool;
     glow = 1.0 - exp(-glow * 1.28);
     glow += (grain(gl_FragCoord.xy) - 0.5) * 0.006 * pool;
+    glow = max(glow, 0.0);
     float alpha = (0.48 * exp(-reach / 1.7) + 0.38 * inFan) * pool;
-    gl_FragColor = vec4(max(glow, 0.0), min(alpha, 0.85));
+    // The canvas is premultiplied, so alpha may never fall below the colour. Where it did, at the
+    // dim rim of the pool, 8-bit alpha rounded to zero under a still-visible colour and some
+    // compositors cut the light off there in a hard arc.
+    alpha = max(alpha, max(glow.r, max(glow.g, glow.b)));
+    gl_FragColor = vec4(glow, min(alpha, 0.85));
     return;
   }
 
-  float near;
-  vec3 lit = keyLight(v_pos, v_id.x, near);
+  vec3 lit = keyLight(v_pos, v_id.x);
   vec3 nrm = normalize(v_nrm);
   vec3 viewDir = normalize(u_eye - v_pos);
   vec3 paper = PAPER;
