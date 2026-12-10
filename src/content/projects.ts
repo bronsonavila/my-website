@@ -1,4 +1,5 @@
 import type { Project } from './types'
+import { projectImages } from './galleries.generated'
 
 // Display order.
 export const projects: Project[] = [
@@ -9,9 +10,7 @@ export const projects: Project[] = [
     tech: ['RAG', 'Python', 'FastAPI', 'AWS CDK', 'LLM Evaluation'],
     links: { live: 'https://www.myhui.ai/' },
     image: {
-      src: '/projects/myhui-ai-8b062f58.webp',
-      width: 1500,
-      height: 1000,
+      ...projectImages['myhui-ai'],
       alt: 'MyHui AI demo: an answer about pet rules with its citations, beside the cited House Rules page with the quoted rule highlighted.'
     }
   },
@@ -22,9 +21,7 @@ export const projects: Project[] = [
     tech: ['Next.js', 'TypeScript', 'Google Gemini API', 'Mapbox', 'Supabase'],
     links: { live: 'https://www.hilane.ai/' },
     image: {
-      src: '/projects/hi-lane-ai-a2802464.webp',
-      width: 1500,
-      height: 1000,
+      ...projectImages['hi-lane-ai'],
       alt: "HI Lane AI: the closure list beside a map of Oahu with the day's lane closures traced along its roads."
     }
   },
@@ -35,9 +32,7 @@ export const projects: Project[] = [
     tech: ['React', 'TypeScript', 'Node.js', 'Material UI', 'Google Gemini API'],
     links: { live: 'https://www.hawaiiattorneydatabase.com/' },
     image: {
-      src: '/projects/hawaii-attorney-database-5796f1c3.webp',
-      width: 1500,
-      height: 1000,
+      ...projectImages['hawaii-attorney-database'],
       alt: 'Hawaii Attorney Database: a bar chart of Hawaii bar admissions by year, 1917 to the present.'
     }
   }

@@ -1,4 +1,3 @@
-import { MyHuiPlate } from './MyHuiPlate'
 import { projects } from '@/content/projects'
 import { Section } from './Section'
 import { cn } from '@/lib/utils'
@@ -23,7 +22,7 @@ function Arrow({ className }: { className: string }) {
 export function ProjectsSection() {
   return (
     <Section id="projects" label="Projects">
-      <ul className="peer-dim-soft text-[0.9375rem]">
+      <ul className="text-[0.9375rem]">
         {projects.map((project, index) => {
           const href = project.links.live ?? project.links.source ?? '#'
 
@@ -70,7 +69,7 @@ export function ProjectsSection() {
                 <span className="plate" data-watch="">
                   <span className="plate-sheet">
                     <span className="plate-media">
-                      {project.image ? (
+                      {project.image && (
                         // One fixed-size WebP per project; the plate reserves its box.
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -82,8 +81,6 @@ export function ProjectsSection() {
                           src={project.image.src}
                           width={project.image.width}
                         />
-                      ) : (
-                        <MyHuiPlate />
                       )}
                     </span>
                     <span aria-hidden="true" className="plate-glare" />

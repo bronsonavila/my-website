@@ -84,7 +84,12 @@ uniform vec3 u_eye;
 uniform vec3 u_key;
 uniform vec3 u_keyColor;
 uniform vec3 u_ambient;
-uniform vec3 u_fill;
+uniform vec3 u_paper;
+uniform vec3 u_through;
+uniform vec3 u_spine;
+uniform vec3 u_floorShade;
+uniform float u_exposure;
+uniform float u_shadowStrength;
 uniform vec4 u_frame;
 uniform float u_bend;
 
@@ -95,14 +100,9 @@ varying vec4 v_id;
 
 const float INNER = 0.055;
 const float SIN_SPAN_SQ = 0.9045085;
-const vec3 PAPER = vec3(0.87, 0.842, 0.785);
-const vec3 THROUGH = vec3(0.55, 0.445, 0.315);
-const vec3 FLOOR_SHADE = vec3(0.13, 0.19, 0.27);
-const vec3 SPINE = vec3(0.16, 0.23, 0.31);
 const float FAN_RADIUS = 1.14;
 const float FAN_HEIGHT = 1.42;
 const vec2 FAN_EDGE = vec2(0.9510565, 0.3090170);
-const vec3 SHADE = vec3(0.1, 0.085, 0.07);
 
 float grain(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -162,7 +162,7 @@ vec3 keyLight(vec3 p, float own) {
     float cover = smoothstep(0.0, 0.03, t) *
       smoothstep(-wr, wr, r - INNER) * smoothstep(-wr, wr, leaf.w - r) * smoothstep(-wy, wy, leaf.z - q.y);
 
-    lit *= 1.0 - cover * (1.0 - THROUGH);
+    lit *= 1.0 - cover * (1.0 - u_through);
   }
 
   return lit;
@@ -301,21 +301,20 @@ void main() {
 
     // No key light at all (a moonless night) means no shadow to find.
     float shade = u_keyColor.r + u_keyColor.g + u_keyColor.b > 0.003 ? folioShade(v_pos) : 0.0;
-    // On the sand-coloured page the floor adds no light of its own: it only lays down the cool,
-    // blue-grey shade of a sunny day where the leaves block the sun and where they meet the floor.
+    // The floor adds only a theme-toned shadow, with the same soft outline in either scheme.
     float sun = clamp((u_keyColor.r + u_keyColor.g + u_keyColor.b) * u_frame.w * 0.9, 0.0, 1.0);
     float dark = (0.5 * shade * sun + 0.62 * (1.0 - contact)) * pool;
     dark += (grain(gl_FragCoord.xy) - 0.5) * 0.008 * pool;
-    dark = clamp(dark, 0.0, 0.62);
+    dark = clamp(dark, 0.0, 0.62) * u_shadowStrength;
     // Premultiplied: colour never exceeds alpha.
-    gl_FragColor = vec4(FLOOR_SHADE * dark, dark);
+    gl_FragColor = vec4(u_floorShade * dark, dark);
     return;
   }
 
   vec3 lit = keyLight(v_pos, v_id.x);
   vec3 nrm = normalize(v_nrm);
   vec3 viewDir = normalize(u_eye - v_pos);
-  vec3 paper = PAPER;
+  vec3 paper = u_paper;
   vec3 light;
 
   if (kind < 1.5) {
@@ -325,7 +324,7 @@ void main() {
     float side = dot(nrm, viewDir) < 0.0 ? -1.0 : 1.0;
     vec3 faceNrm = nrm * side;
     float toward = dot(faceNrm, u_key);
-    vec3 direct = toward > 0.0 ? vec3(toward) : THROUGH * (-toward);
+    vec3 direct = toward > 0.0 ? vec3(toward) : u_through * (-toward);
 
     // Subtle velvet scatter along grazing curves of archival paper.
     float ndotv = max(dot(faceNrm, viewDir), 0.0);
@@ -368,12 +367,12 @@ void main() {
     light = u_keyColor * lit * (0.28 + 0.78 * edgeFace) + u_ambient * 0.95;
   } else {
     // Slim dark cloth binding tucked into the spine gutter.
-    paper = SPINE;
+    paper = u_spine;
     float facing = max(dot(nrm, u_key), 0.0);
     light = u_keyColor * lit * (0.18 + 0.82 * facing) + u_ambient * 0.55;
   }
 
-  vec3 colour = 1.0 - exp(-paper * light * 1.24);
+  vec3 colour = 1.0 - exp(-paper * light * u_exposure);
   colour += (grain(gl_FragCoord.xy) - 0.5) * 0.007;
   gl_FragColor = vec4(colour, 1.0);
 }
@@ -628,52 +627,62 @@ function writeLeaves(
   }
 }
 
-// The key light: a clear afternoon sun from the west-southwest under a bright tropical sky, so
-// the shaded leaves stay airy against the sand page. It never moves.
+// Both palettes share the same west-southwest light direction and opening sweep.
+// Material, illumination and shadow density come from the CSS theme tokens.
 const KEY_ALTITUDE = 22 * RAD
 const KEY_BEARING = 240 * RAD
-const LIGHT = {
-  ambient: [0.5, 0.55, 0.62] as Vector,
-  fill: [0, 0, 0] as Vector,
-  colour: [1, 0.95, 0.86] as Vector,
-  direction: [
-    -Math.cos(KEY_ALTITUDE) * Math.sin(KEY_BEARING),
-    Math.sin(KEY_ALTITUDE),
-    Math.cos(KEY_ALTITUDE) * Math.cos(KEY_BEARING)
-  ] as Vector,
-  floor: 0.45
+const KEY_DIRECTION: Vector = [
+  -Math.cos(KEY_ALTITUDE) * Math.sin(KEY_BEARING),
+  Math.sin(KEY_ALTITUDE),
+  Math.cos(KEY_ALTITUDE) * Math.cos(KEY_BEARING)
+]
+
+type Light = { ambient: Vector; colour: Vector; direction: Vector; floor: number }
+
+function readPalette() {
+  const style = getComputedStyle(document.documentElement)
+  const vector = (name: string) => style.getPropertyValue(`--folio-${name}`).trim().split(/\s+/).map(Number) as Vector
+  const scalar = (name: string) => Number(style.getPropertyValue(`--folio-${name}`))
+
+  return {
+    light: { ambient: vector('ambient'), colour: vector('key'), direction: KEY_DIRECTION, floor: 0.45 },
+    paper: vector('paper'),
+    through: vector('through'),
+    spine: vector('spine'),
+    floor: vector('floor'),
+    sweepLow: vector('sweep-low'),
+    exposure: scalar('exposure'),
+    shadowStrength: scalar('shadow-strength')
+  }
 }
 
-type Light = typeof LIGHT
-
-// The sun's own light at an instant of the opening sweep, eased into the resting LIGHT as the
+// The sun's own light at an instant of the opening sweep, eased into the resting light as the
 // sweep ends so the last frame is exactly the light the hero keeps.
-function sweptLight(left: number): Light {
+function sweptLight(left: number, restLight: Light, lowTint: Vector): Light {
   const { sun } = honoluluSky(new Date(sweepMoment(left)))
   const altitude = Math.max(sun.altitude, 3) * RAD
   const bearing = sun.azimuth * RAD
   const low = 1 - smooth(4, 30, sun.altitude)
   const strength = smooth(-5, 6, sun.altitude) * (1 - 0.18 * low)
-  const tint: Vector = [1, mix(0.965, 0.82, low), mix(0.91, 0.62, low)]
+  const tint = restLight.colour.map((channel, i) => channel * mix(1, lowTint[i], low))
   const rest = 1 - left * left * (3 - 2 * left)
   const direction = [
     -Math.cos(altitude) * Math.sin(bearing),
     Math.sin(altitude),
     Math.cos(altitude) * Math.cos(bearing)
-  ].map((axis, i) => mix(axis, LIGHT.direction[i], rest))
+  ].map((axis, i) => mix(axis, restLight.direction[i], rest))
   const length = Math.hypot(direction[0], direction[1], direction[2]) || 1
 
   return {
-    ambient: LIGHT.ambient,
-    fill: LIGHT.fill,
-    colour: tint.map((channel, i) => mix(channel * strength, LIGHT.colour[i], rest)) as Vector,
+    ambient: restLight.ambient,
+    colour: tint.map((channel, i) => mix(channel * strength, restLight.colour[i], rest)) as Vector,
     direction: direction.map((axis) => axis / length) as Vector,
-    floor: mix(0.3 + 0.7 * Math.sin(altitude), LIGHT.floor, rest)
+    floor: mix(0.3 + 0.7 * Math.sin(altitude), restLight.floor, rest)
   }
 }
 
 // Gentle pointer-responsive tilt around the fixed afternoon sun anchor.
-// Always returns to the exact resting LIGHT when the pointer leaves.
+// Always returns to the exact resting light when the pointer leaves.
 function nudgedLight(base: Light, lx: number, ly: number, weight: number): Light {
   if (weight <= 0.001 || (Math.abs(lx) < 0.0005 && Math.abs(ly) < 0.0005)) return base
   const altitude = Math.min(28 * RAD, Math.max(16 * RAD, KEY_ALTITUDE - ly * 3.5 * RAD * weight))
@@ -690,7 +699,6 @@ function nudgedLight(base: Light, lx: number, ly: number, weight: number): Light
     ambient: base.ambient,
     colour: base.colour,
     direction: [dx / length, dy / length, dz / length],
-    fill: base.fill,
     floor: base.floor
   }
 }
@@ -780,7 +788,12 @@ export function Folio({ className }: { className?: string }) {
       camRight: uniform('u_camRight'),
       camUp: uniform('u_camUp'),
       eye: uniform('u_eye'),
-      fill: uniform('u_fill'),
+      paper: uniform('u_paper'),
+      through: uniform('u_through'),
+      spine: uniform('u_spine'),
+      floorShade: uniform('u_floorShade'),
+      exposure: uniform('u_exposure'),
+      shadowStrength: uniform('u_shadowStrength'),
       frame: uniform('u_frame'),
       key: uniform('u_key'),
       keyColor: uniform('u_keyColor'),
@@ -788,6 +801,8 @@ export function Folio({ className }: { className?: string }) {
       lens: uniform('u_lens')
     }
 
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+    let palette = readPalette()
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     const target = { x: 0, y: 0 }
@@ -818,7 +833,7 @@ export function Folio({ className }: { className?: string }) {
     let sizeDirty = true
     let ceiling = 1
     let floor = -1
-    let baseLight: Light = LIGHT
+    let baseLight: Light = palette.light
     let sweepDone = false
     let leafed = 0
     let scrollSpan = Infinity
@@ -850,7 +865,7 @@ export function Folio({ className }: { className?: string }) {
 
       const still = reduced.matches
       const left = sweepDone ? 0 : sweepLeft()
-      const sweeping = left > 0 || baseLight !== LIGHT
+      const sweeping = left > 0 || baseLight !== palette.light
       if (left === 0) sweepDone = true
       const scrolled = Math.min(1, Math.max(0, window.scrollY / scrollSpan))
       if (sizeDirty) {
@@ -933,9 +948,9 @@ export function Folio({ className }: { className?: string }) {
         }
       }
 
-      if (sweeping) baseLight = left > 0 ? sweptLight(left) : LIGHT
+      if (sweeping) baseLight = left > 0 ? sweptLight(left, palette.light, palette.sweepLow) : palette.light
       const restWeight = still ? 0 : 1 - left * left * (3 - 2 * left)
-      const light = still ? LIGHT : nudgedLight(baseLight, look.x, look.y, restWeight)
+      const light = still ? palette.light : nudgedLight(baseLight, look.x, look.y, restWeight)
 
       // Gentle opening riffle synchronized with the sun sweep so pages visibly settle open on load.
       const openingEase = left * left * (3 - 2 * left)
@@ -1016,7 +1031,12 @@ export function Folio({ className }: { className?: string }) {
       gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
       gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
       gl.uniform3f(at.ambient, light.ambient[0], light.ambient[1], light.ambient[2])
-      gl.uniform3f(at.fill, light.fill[0], light.fill[1], light.fill[2])
+      gl.uniform3fv(at.paper, palette.paper)
+      gl.uniform3fv(at.through, palette.through)
+      gl.uniform3fv(at.spine, palette.spine)
+      gl.uniform3fv(at.floorShade, palette.floor)
+      gl.uniform1f(at.exposure, palette.exposure)
+      gl.uniform1f(at.shadowStrength, palette.shadowStrength)
       gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, light.floor)
       gl.uniform1f(at.bend, bend)
       gl.uniform4fv(at.leaf, planes)
@@ -1209,6 +1229,13 @@ export function Folio({ className }: { className?: string }) {
       } else requestDraw()
     }
 
+    const onSchemeChange = () => {
+      palette = readPalette()
+      baseLight = palette.light
+      // Wake an idle renderer too, including reduced motion; preserve the sweep and page position.
+      requestDraw()
+    }
+
     const onScroll = () => {
       if (!reduced.matches) requestDraw()
     }
@@ -1254,6 +1281,7 @@ export function Folio({ className }: { className?: string }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     reduced.addEventListener('change', cancelInteraction)
+    scheme.addEventListener('change', onSchemeChange)
     canvas.addEventListener('webglcontextlost', onContextLost)
 
     return () => {
@@ -1275,6 +1303,7 @@ export function Folio({ className }: { className?: string }) {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       reduced.removeEventListener('change', cancelInteraction)
+      scheme.removeEventListener('change', onSchemeChange)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)

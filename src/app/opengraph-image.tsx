@@ -7,10 +7,10 @@ export const alt = site.title
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// The site's graphite, bone and grey, as sRGB.
-const SAND = '#f7f3ec'
-const INK = '#1f3445'
-const MUTED = '#5f6f7c'
+// A fixed shaded-daylight palette for previews, independent of the viewer's scheme.
+const SAND = '#deddd4'
+const INK = '#34474a'
+const MUTED = '#526164'
 
 // The hero's folio seen square on: 28 leaves, loose in the middle and packed at both ends,
 // brighter toward the side the light comes from.

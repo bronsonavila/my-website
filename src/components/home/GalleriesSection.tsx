@@ -38,7 +38,7 @@ export function GalleriesSection() {
                   >
                     <span className="photo-print">
                       <span
-                        className="photo-crop bg-muted relative block aspect-[3/2] overflow-clip ring-1 ring-white/10 ring-inset sm:aspect-[3/2]"
+                        className="photo-crop bg-muted ring-border relative block aspect-[3/2] overflow-clip ring-1 ring-inset sm:aspect-[3/2]"
                         data-gallery-print={gallery.slug}
                       >
                         {/* Exported WebP variants already supply responsive images. */}

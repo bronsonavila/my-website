@@ -190,7 +190,7 @@ export function GalleryDialog({
 
       <DialogContent
         aria-describedby={undefined}
-        className="bg-background/95 border-border/80 border p-0 shadow-2xl"
+        className="bg-background/95 border-border/80 border p-0"
         ref={placeOrigin}
         onOpenAutoFocus={(event) => {
           event.preventDefault()

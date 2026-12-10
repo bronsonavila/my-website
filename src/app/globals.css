@@ -32,24 +32,93 @@
 }
 
 :root {
-  /* Sand ground, deep-ocean ink, and a reef-teal highlight. */
-  --accent: oklch(0.3 0.04 238 / 5%);
-  --background: oklch(0.972 0.011 85);
-  --border: oklch(0.3 0.04 238 / 13%);
-  --destructive-foreground: var(--primary-foreground);
-  --destructive: oklch(0.55 0.17 32);
-  --faint: oklch(0.55 0.025 232);
-  --foreground: oklch(0.27 0.038 240);
-  --muted-foreground: oklch(0.44 0.03 236);
-  --muted: oklch(0.935 0.013 85);
-  --primary-foreground: oklch(0.972 0.011 85);
-  --primary: oklch(0.27 0.038 240);
-  --secondary-foreground: oklch(0.27 0.038 240);
-  --secondary: oklch(0.935 0.013 85);
-  --star: oklch(0.47 0.085 208);
-  --glow: oklch(0.47 0.085 208);
-  --shadow: oklch(0.32 0.05 240);
-  --scrim: oklch(0.2 0.035 240 / 0.72);
+  /* Mineral paper in shaded daylight; sea-glass accents stay deliberately quiet. */
+  --background: #deddd4;
+  --foreground: #34474a;
+  --muted-foreground: #526164;
+  --faint: #526365;
+  --muted: #d2d5cd;
+  --border: #34474a30;
+  --accent: #32676310;
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --destructive: #934a40;
+  --destructive-foreground: var(--background);
+  --star: #326763;
+  --glow: var(--star);
+  --shadow: #354749;
+  --scrim: #293638b8;
+  --selection: #b3c8bd;
+  --selection-ink: #293e40;
+  --scroll-thumb: #899590;
+  --hero-pool: #a9c3bc30;
+  --plate-start: #c7d3cd;
+  --plate-end: #d5d3c5;
+  --plate-line: #34474a24;
+  --plate-line-hover: #32676340;
+  --plate-edge: #eeeee440;
+  --plate-edge-hover: #eeeee460;
+  --glare: #eef3eb16;
+  --photo-glint: #eef3eb28;
+  --gallery-shadow: #29363840;
+
+  /* WebGL RGB vectors are linear lighting/material values, read only at scheme changes. */
+  --folio-paper: 0.87 0.842 0.785;
+  --folio-through: 0.55 0.445 0.315;
+  --folio-spine: 0.16 0.23 0.25;
+  --folio-floor: 0.2 0.26 0.28;
+  --folio-key: 0.92 0.9 0.83;
+  --folio-ambient: 0.5 0.55 0.59;
+  --folio-sweep-low: 1 0.86 0.72;
+  --folio-exposure: 1.2;
+  --folio-shadow-strength: 0.85;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Open-air dusk: blue-green slate, softened paper type, no black or brown ground. */
+    --background: #293638;
+    --foreground: #d5d9d2;
+    --muted-foreground: #b2bfbc;
+    --faint: #9baaa7;
+    --muted: #334244;
+    --border: #c5d5ce2b;
+    --accent: #93bab012;
+    --primary: var(--foreground);
+    --primary-foreground: var(--background);
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
+    --destructive: #dea294;
+    --destructive-foreground: var(--background);
+    --star: #93bab0;
+    --glow: var(--star);
+    --shadow: #172426;
+    --scrim: #1c292bc9;
+    --selection: #4b6b65;
+    --selection-ink: #e1e5dd;
+    --scroll-thumb: #637b79;
+    --hero-pool: #81aaa518;
+    --plate-start: #3b504f;
+    --plate-end: #424e49;
+    --plate-line: #c5d5ce24;
+    --plate-line-hover: #93bab04d;
+    --plate-edge: #d8e2d51a;
+    --plate-edge-hover: #d8e2d52b;
+    --glare: #d7e6df0a;
+    --photo-glint: #d7e6df1c;
+    --gallery-shadow: #14212366;
+    --folio-paper: 0.87 0.842 0.785;
+    --folio-through: 0.55 0.445 0.315;
+    --folio-spine: 0.16 0.23 0.25;
+    --folio-floor: 0.08 0.12 0.13;
+    --folio-key: 0.64 0.67 0.65;
+    --folio-ambient: 0.48 0.54 0.57;
+    --folio-sweep-low: 1 0.93 0.84;
+    --folio-exposure: 1.18;
+    --folio-shadow-strength: 0.65;
+  }
 }
 
 @layer base {
@@ -58,12 +127,13 @@
   }
 
   ::selection {
-    background: var(--foreground);
-    color: var(--background);
+    background: var(--selection);
+    color: var(--selection-ink);
   }
 
   html {
-    color-scheme: light;
+    color-scheme: light dark;
+    scrollbar-color: var(--scroll-thumb) var(--background);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -170,11 +240,7 @@
 
   /* Subtle static backdrop if WebGL is unavailable; fades cleanly into --background. */
   .hero-surface {
-    background-image: radial-gradient(
-      62% 58% at 68% 46%,
-      oklch(0.9 0.035 205 / 38%) 0%,
-      oklch(0.972 0.011 85 / 0%) 72%
-    );
+    background-image: radial-gradient(62% 58% at 68% 46%, var(--hero-pool) 0%, transparent 72%);
   }
 
   /* The reserved canvas leaves a clean sand field if WebGL is unavailable. */
@@ -399,7 +465,7 @@
     overflow: hidden;
     overflow: clip;
     border-radius: 5px;
-    background: var(--muted);
+    background: linear-gradient(115deg, var(--plate-start), var(--plate-end));
     box-shadow: 0 22px 44px -30px color-mix(in oklch, var(--shadow) 55%, transparent);
     transition:
       transform 800ms var(--ease-quiet),
@@ -413,26 +479,29 @@
     inset: 0;
     border-radius: inherit;
     box-shadow:
-      inset 0 0 0 1px oklch(0.3 0.04 238 / 9%),
-      inset 0 1px 0 oklch(1 0 0 / 35%);
+      inset 0 0 0 1px var(--plate-line),
+      inset 0 1px 0 var(--plate-edge);
     pointer-events: none;
     transition: box-shadow 500ms ease;
   }
 
   .plate-media {
     position: absolute;
-    inset: 0;
-    display: block;
+    inset: 8%;
+    display: grid;
+    place-items: center;
   }
 
   .plate-art {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 3px;
+    box-shadow: 0 10px 22px -8px color-mix(in oklch, var(--shadow) 65%, transparent);
     transform-origin: 50% 0;
-    transition: filter 900ms var(--ease-quiet);
   }
 
   .plate-glare {
@@ -440,11 +509,7 @@
     inset: 0;
     pointer-events: none;
     opacity: 0;
-    background: radial-gradient(
-      32rem circle at var(--gx, 50%) var(--gy, 0%),
-      oklch(1 0 0 / 22%),
-      oklch(1 0 0 / 0%) 62%
-    );
+    background: radial-gradient(32rem circle at var(--gx, 50%) var(--gy, 0%), var(--glare), transparent 62%);
     transition: opacity 500ms ease;
   }
 
@@ -530,17 +595,9 @@
       }
     }
 
-    /* With no pointer to hover with, the page's own movement does the lighting: a plate or a
-       print comes up to full colour as it crosses the middle of the screen and dims as it leaves. */
+    /* Photographic prints catch the light as they cross the middle of a touch screen.
+       Product screenshots retain their source colors throughout. */
     @media (prefers-reduced-motion: no-preference) and (hover: none) {
-      img.plate-art {
-        animation:
-          plate-drift linear both,
-          pass-light linear both;
-        animation-timeline: view(), view();
-        animation-range: entry 0% exit 100%;
-      }
-
       .photo-cover {
         animation: pass-light linear both;
         animation-timeline: view();
@@ -753,7 +810,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(115deg, transparent 30%, oklch(1 0 0 / 22%) 50%, transparent 70%);
+    background: linear-gradient(115deg, transparent 30%, var(--photo-glint) 50%, transparent 70%);
     transform: translateX(-125%);
     transition: transform 850ms var(--ease-quiet);
   }
@@ -791,6 +848,10 @@
 
   .gallery-overlay[data-state='closed'] {
     animation: gallery-overlay-out 220ms ease both;
+  }
+
+  .gallery-modal {
+    box-shadow: 0 25px 50px -12px var(--gallery-shadow);
   }
 
   .gallery-modal[data-state='open'] {
@@ -897,8 +958,8 @@
 
     .project-link:hover .plate-sheet::after {
       box-shadow:
-        inset 0 0 0 1px oklch(0.3 0.04 238 / 12%),
-        inset 0 1px 0 oklch(1 0 0 / 45%);
+        inset 0 0 0 1px var(--plate-line-hover),
+        inset 0 1px 0 var(--plate-edge-hover);
     }
 
     /* Over the plate itself, the sheet tips toward the pointer and catches the light there. */
@@ -1240,8 +1301,8 @@
 :focus-visible {
   outline: 1px solid var(--star);
   outline-offset: 4px;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 transparent;
+  --tw-ring-offset-shadow: 0 0 transparent;
 }
 
 /* Contact fields show focus with their own drawn underline instead of a box. */
