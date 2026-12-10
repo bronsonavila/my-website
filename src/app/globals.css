@@ -790,30 +790,9 @@
     transition: opacity 500ms ease;
   }
 
-  .photo-arrow {
-    position: absolute;
-    right: 0.5rem;
-    bottom: 0.5rem;
-    display: grid;
-    width: 1.5rem;
-    height: 1.5rem;
-    place-items: center;
-    background: var(--background);
-    opacity: 0;
-    transform: translate(-4px, 4px);
-    transition:
-      opacity 350ms ease,
-      transform 500ms var(--ease-quiet);
-  }
-
   [data-entered] .photo-print {
     animation: print-arrive 850ms var(--ease-quiet) backwards;
     animation-delay: calc(var(--photo-order, 0) * 100ms);
-  }
-
-  .photo-link:focus-visible .photo-arrow {
-    opacity: 1;
-    transform: none;
   }
 
   /* Gallery lightbox transitions: museum light-table entrance and directional slide. */
@@ -965,11 +944,6 @@
     .photo-print:hover .photo-glint {
       opacity: 1;
     }
-
-    .photo-link:hover .photo-arrow {
-      opacity: 1;
-      transform: none;
-    }
   }
 
   .photo-link:active .photo-crop {
@@ -1059,7 +1033,6 @@
     .photo-crop,
     .photo-crop::after,
     .photo-glint,
-    .photo-arrow,
     .quiet-link,
     .quiet-link-in {
       transition: none;

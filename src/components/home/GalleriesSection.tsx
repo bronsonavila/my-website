@@ -53,9 +53,6 @@ export function GalleriesSection() {
                           style={{ backgroundImage: `url(${gallery.cover.blurDataURL})`, backgroundSize: 'cover' }}
                         />
                         <span aria-hidden="true" className="photo-glint" />
-                        <span aria-hidden="true" className="photo-arrow">
-                          ↗
-                        </span>
                       </span>
                     </span>
 
