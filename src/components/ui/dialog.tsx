@@ -18,7 +18,7 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-xs', className)}
+    className={cn('gallery-overlay fixed inset-0 z-50 bg-[oklch(0.11_0.004_75_/_0.88)] backdrop-blur-md', className)}
     {...props}
   />
 ))
@@ -33,7 +33,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 outline-none lg:rounded-md',
+        'gallery-modal fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 outline-none lg:rounded-md',
         className
       )}
       {...props}

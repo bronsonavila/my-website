@@ -100,6 +100,7 @@ export function GalleryDialog({
 
   const nextButtonRef = useRef<HTMLButtonElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const slideDirRef = useRef<-1 | 0 | 1>(0)
 
   const { photos, title, year } = gallery
   const { index, current, goToPreviousImage, goToNextImage, resetNavigation } = useGalleryNavigation(photos, open, {
@@ -107,7 +108,17 @@ export function GalleryDialog({
     onIndexChange: onPhotoIndexChange
   })
 
-  useKeyboardNavigation(open, goToPreviousImage, goToNextImage)
+  const handlePrevious = useCallback(() => {
+    slideDirRef.current = -1
+    goToPreviousImage()
+  }, [goToPreviousImage])
+
+  const handleNext = useCallback(() => {
+    slideDirRef.current = 1
+    goToNextImage()
+  }, [goToNextImage])
+
+  useKeyboardNavigation(open, handlePrevious, handleNext)
 
   const {
     dragOffset,
@@ -115,12 +126,15 @@ export function GalleryDialog({
     handlers: swipeHandlers
   } = useSwipeNavigation({
     disabled: photos.length <= 1,
-    onNext: goToNextImage,
-    onPrevious: goToPreviousImage
+    onNext: handleNext,
+    onPrevious: handlePrevious
   })
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      slideDirRef.current = 0
+      return
+    }
 
     setSkyPaused(true)
 
@@ -128,6 +142,8 @@ export function GalleryDialog({
   }, [open])
 
   const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) slideDirRef.current = 0
+
     if (isOpenControlled) {
       onOpenChange?.(isOpen)
 
@@ -139,13 +155,18 @@ export function GalleryDialog({
     setUncontrolledOpen(isOpen)
   }
 
+  const counterText = `${String(index + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`
+  const rollProgress = photos.length > 0 ? (index + 1) / photos.length : 1
+  const slideClass =
+    slideDirRef.current === 1 ? 'gallery-slide-next' : slideDirRef.current === -1 ? 'gallery-slide-prev' : undefined
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {children}
 
       <DialogContent
         aria-describedby={undefined}
-        className="bg-background border-none p-0 shadow-xl"
+        className="bg-background/95 border-border/80 border p-0 shadow-2xl"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
 
@@ -156,30 +177,28 @@ export function GalleryDialog({
           }
         }}
       >
-        <DialogTitle className="sr-only">{`${title} · ${year}`}</DialogTitle>
-
         <div className="relative mx-auto w-[100vw] lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
-          <div className="grid max-h-[70dvh] grid-cols-[auto_1fr_auto] grid-rows-[auto_1fr_auto] items-center gap-x-3 gap-y-2 p-3 sm:gap-x-4 sm:gap-y-3 sm:p-4 lg:max-h-[80dvh] lg:gap-x-6 lg:gap-y-4 lg:p-6 xl:max-h-[90dvh] 2xl:max-h-[95dvh]">
-            <div className="col-[2] row-[1] flex items-center justify-center gap-x-1 text-sm">
-              <span aria-live="polite" aria-atomic="true" className="sr-only">
-                Photo {index + 1} of {photos.length}
-              </span>
-              <span aria-hidden="true" className="text-muted-foreground flex-1 text-right">
-                {index + 1}
-              </span>
-              <span aria-hidden="true" className="text-muted-foreground">
-                of
-              </span>
-              <span aria-hidden="true" className="text-muted-foreground flex-1 text-left">
-                {photos.length}
-              </span>
+          <div className="grid max-h-[78dvh] grid-cols-[auto_1fr_auto] grid-rows-[auto_1fr_auto_auto] items-center gap-x-2 gap-y-2 p-3 sm:gap-x-4 sm:gap-y-3 sm:p-4 lg:max-h-[84dvh] lg:gap-x-6 lg:gap-y-3 lg:p-6 xl:max-h-[90dvh] 2xl:max-h-[94dvh]">
+            <div className="col-[1/3] row-[1] flex items-baseline justify-between gap-4 pl-1 sm:pl-2">
+              <DialogTitle className="text-faint font-mono text-[0.6875rem] font-normal tracking-[0.14em] uppercase">
+                {`${title} · ${year}`}
+              </DialogTitle>
+
+              <div className="font-mono text-[0.75rem] tabular-nums">
+                <span aria-live="polite" aria-atomic="true" className="sr-only">
+                  Photo {index + 1} of {photos.length}
+                </span>
+                <span aria-hidden="true" className="text-muted-foreground">
+                  {counterText}
+                </span>
+              </div>
             </div>
 
             <button
               aria-label="Previous"
-              className="bg-background/80 hover:bg-accent col-[1] row-[2] inline-flex h-11 w-11 items-center justify-center justify-self-start rounded-md transition-colors disabled:opacity-40 motion-reduce:transition-none"
+              className="hover:bg-accent hover:border-faint/40 col-[1] row-[2] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:h-11 sm:w-11"
               disabled={photos.length <= 1}
-              onClick={goToPreviousImage}
+              onClick={handlePrevious}
               type="button"
             >
               <ChevronLeft aria-hidden="true" className="h-5 w-5" />
@@ -187,13 +206,14 @@ export function GalleryDialog({
 
             <div
               {...swipeHandlers}
-              className="relative col-[2] row-[2] mx-auto aspect-[3/2] h-full w-full touch-pan-y overflow-hidden rounded-md outline-none select-none"
+              className="relative col-[2] row-[2] mx-auto aspect-[3/2] h-full w-full touch-pan-y overflow-hidden rounded-sm outline-none select-none"
             >
               {current && (
                 <div
                   key={current.id}
                   className={cn(
                     'relative h-full w-full',
+                    slideClass,
                     isDragging
                       ? 'transition-none'
                       : 'transition-transform duration-200 ease-out motion-reduce:transition-none'
@@ -208,9 +228,9 @@ export function GalleryDialog({
             <button
               ref={nextButtonRef}
               aria-label="Next"
-              className="bg-background/80 hover:bg-accent col-[3] row-[2] inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-md transition-colors disabled:opacity-40 motion-reduce:transition-none"
+              className="hover:bg-accent hover:border-faint/40 col-[3] row-[2] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:h-11 sm:w-11"
               disabled={photos.length <= 1}
-              onClick={goToNextImage}
+              onClick={handleNext}
               type="button"
             >
               <ChevronRight aria-hidden="true" className="h-5 w-5" />
@@ -218,16 +238,23 @@ export function GalleryDialog({
 
             <DialogClose
               ref={closeButtonRef}
-              className="hover:bg-accent col-[3] row-[1] inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-md opacity-80 transition-[opacity,background-color] hover:opacity-100 motion-reduce:transition-none"
+              className="hover:bg-accent hover:border-faint/40 col-[3] row-[1] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent opacity-80 transition-[opacity,background-color,border-color] hover:opacity-100 motion-reduce:transition-none sm:h-11 sm:w-11"
             >
-              <X aria-hidden="true" className="h-5 w-5" />
+              <X aria-hidden="true" className="h-4 w-4" />
               <span className="sr-only">Close</span>
             </DialogClose>
 
-            <div className="relative col-span-3 row-[3] flex h-0 min-h-[36px] justify-center">
-              <div className="bg-background text-muted-foreground absolute w-[100vw] px-6 pt-2 pb-5 text-center lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
-                <p className="line-clamp-3 text-sm">{current?.caption}</p>
-              </div>
+            <div aria-hidden="true" className="bg-border col-[2] row-[3] h-px w-full overflow-hidden">
+              <div
+                className="bg-foreground/65 h-full w-full origin-left transition-transform duration-500 ease-[var(--ease-quiet)] motion-reduce:transition-none"
+                style={{ transform: `scaleX(${rollProgress})` }}
+              />
+            </div>
+
+            <div className="col-span-3 row-[4] flex min-h-[2.25rem] items-start justify-center px-4 pt-1 pb-2 text-center">
+              <p className="text-muted-foreground line-clamp-3 max-w-[52ch] text-[0.875rem] leading-[1.5]">
+                {current?.caption}
+              </p>
             </div>
           </div>
         </div>

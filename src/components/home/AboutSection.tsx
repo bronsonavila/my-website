@@ -1,5 +1,6 @@
 import { Section } from './Section'
 import { site } from '@/content/site'
+import type { CSSProperties } from 'react'
 
 export function AboutSection() {
   return (
@@ -9,10 +10,11 @@ export function AboutSection() {
           <p
             className={
               i === 0
-                ? 'text-foreground/95 text-[1.125rem] leading-[1.6] tracking-[-0.014em] sm:text-[1.25rem]'
-                : 'text-muted-foreground text-[0.9375rem] leading-[1.7] sm:text-[1rem]'
+                ? 'reveal-item text-foreground/95 text-[1.125rem] leading-[1.6] tracking-[-0.014em] sm:text-[1.25rem]'
+                : 'reveal-item text-muted-foreground text-[0.9375rem] leading-[1.7] sm:text-[1rem]'
             }
             key={paragraph}
+            style={{ '--stagger': i } as CSSProperties}
           >
             {paragraph}
           </p>

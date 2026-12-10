@@ -202,30 +202,140 @@
 
   .folio-cue {
     position: absolute;
-    top: calc(100% + 16px);
-    left: 0;
-    width: 100%;
+    top: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     color: var(--faint);
     font: 0.625rem/1.5 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-align: center;
+    letter-spacing: 0.1em;
     white-space: nowrap;
     pointer-events: none;
     transition: color 300ms ease;
   }
 
-  .folio-cue > span {
+  .folio-cue-arrow {
     display: inline-block;
-    margin-right: 0.5rem;
-    transition: transform 500ms var(--ease-quiet);
+    font-size: 0.8125rem;
+    line-height: 1;
+    opacity: 0.7;
+    transition:
+      transform 420ms var(--ease-quiet),
+      opacity 300ms ease;
+  }
+
+  .folio-cue-count {
+    min-width: 3.6rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .folio-cue-track {
+    position: relative;
+    display: inline-block;
+    width: 2.25rem;
+    height: 1px;
+    margin-left: 0.15rem;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .folio-cue-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--faint);
+    transform-origin: left;
+    transform: scaleX(0.036);
+    transition:
+      transform 240ms var(--ease-quiet),
+      background-color 300ms ease;
+  }
+
+  .folio-cue-hint {
+    display: inline-block;
+    max-width: 6.5rem;
+    padding-left: 0.25rem;
+    overflow: hidden;
+    color: var(--faint);
+    opacity: 0.85;
+    transition:
+      opacity 450ms var(--ease-quiet),
+      max-width 500ms var(--ease-quiet),
+      padding-left 500ms var(--ease-quiet);
+  }
+
+  .folio-control[data-interacted] .folio-cue-hint {
+    opacity: 0;
+    max-width: 0;
+    padding-left: 0;
   }
 
   .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue {
     color: var(--foreground);
   }
 
-  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue > span {
-    transform: scaleX(1.4);
+  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-fill {
+    background: var(--foreground);
+  }
+
+  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-arrow {
+    opacity: 1;
+  }
+
+  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-arrow:first-child {
+    transform: translateX(-2px);
+  }
+
+  .folio-control:is(:hover, :focus-visible, [data-dragging]) .folio-cue-arrow:nth-of-type(3) {
+    transform: translateX(2px);
+  }
+
+  /* Whisper-quiet sticky compass & 1px reading-progress filament, revealed past the hero. */
+  .scroll-chrome {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    background: oklch(0.165 0.004 75 / 82%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid oklch(0.95 0.01 85 / 8%);
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 420ms var(--ease-quiet),
+      opacity 300ms ease;
+  }
+
+  .scroll-chrome[data-visible] {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .scroll-rail {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .scroll-rail-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: oklch(0.93 0.009 85 / 44%);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .sticky-nav-link[data-active] {
+    color: var(--foreground);
+    background-position: 0 100%;
+    background-size: 100% 1px;
   }
 
   .section-frame {
@@ -251,6 +361,16 @@
     animation: label-arrive 700ms var(--ease-quiet) both;
   }
 
+  .section-frame[data-reveal='pending'] .reveal-item {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .section-frame[data-reveal='entered'] .reveal-item {
+    animation: item-arrive 680ms var(--ease-quiet) backwards;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
   /* A reading highlight, with no pointer cursor on non-interactive ledger entries. */
   .ledger-row {
     transition: background-color 350ms ease;
@@ -258,6 +378,76 @@
 
   .ledger-row > span {
     transition: color 350ms ease;
+  }
+
+  /* Expandable Experience ledger rows. */
+  .exp-trigger {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .exp-trigger::before,
+  .exp-trigger::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 420ms var(--ease-quiet);
+  }
+
+  .exp-trigger::before {
+    background: var(--accent);
+  }
+
+  .exp-trigger::after {
+    inset: auto 0 0;
+    height: 1px;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) 50%,
+      oklch(0.96 0.015 80 / 56%),
+      oklch(0.76 0.01 80 / 18%) 68%,
+      transparent 100%
+    );
+  }
+
+  .exp-plus {
+    display: inline-block;
+    width: 0.75rem;
+    text-align: center;
+    color: var(--faint);
+    transition:
+      transform 420ms var(--ease-quiet),
+      color 300ms ease;
+  }
+
+  .exp-item[data-open] .exp-plus {
+    color: var(--foreground);
+    transform: rotate(45deg);
+  }
+
+  .exp-item[data-open] .exp-title {
+    color: var(--foreground);
+  }
+
+  .exp-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 460ms var(--ease-quiet),
+      opacity 360ms ease;
+  }
+
+  .exp-drawer[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .exp-trigger:focus-visible::before,
+  .exp-trigger:focus-visible::after {
+    opacity: 1;
   }
 
   .work-link {
@@ -284,7 +474,12 @@
   .work-link::after {
     inset: auto 0 -1px;
     height: 1px;
-    background: var(--faint);
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) 50%,
+      oklch(0.96 0.015 80 / 68%),
+      oklch(0.74 0.01 80 / 28%) 66%,
+      oklch(0.66 0.008 80 / 18%) 100%
+    );
   }
 
   .work-link > span:first-child {
@@ -293,9 +488,11 @@
 
   .row-arrow {
     position: relative;
+    display: inline-block;
     overflow: hidden;
     width: 1.25rem;
     height: 1.25rem;
+    line-height: 1.25rem;
   }
 
   .row-arrow > span {
@@ -315,12 +512,46 @@
     transform: scaleX(1);
   }
 
-  .work-link:focus-visible .row-arrow > span:first-child {
+  :is(.work-link, .resume-link, .ext-link):focus-visible .row-arrow > span:first-child {
     transform: translate(100%, -100%);
   }
 
-  .work-link:focus-visible .row-arrow > span + span {
+  :is(.work-link, .resume-link, .ext-link):focus-visible .row-arrow > span + span {
     transform: translate(0);
+  }
+
+  .contact-email {
+    transition:
+      background-size 0.6s var(--ease-quiet),
+      color 0.35s ease;
+  }
+
+  .contact-email[data-copied] {
+    color: var(--star);
+  }
+
+  .copy-email-btn {
+    color: var(--faint);
+    transition: color 300ms ease;
+  }
+
+  .copy-email-btn:hover,
+  .copy-email-btn:focus-visible,
+  .copy-email-btn[data-status='copied'],
+  .copy-email-btn[data-status='selected'] {
+    color: var(--foreground);
+  }
+
+  .copy-email-mark {
+    display: inline-block;
+    width: 0.75rem;
+    text-align: center;
+    transition: transform 360ms var(--ease-quiet);
+  }
+
+  .copy-email-btn[data-status='copied'] .copy-email-mark {
+    color: var(--star);
+    animation: copy-pop 380ms var(--ease-quiet) both;
   }
 
   /* Small photographic prints, echoing the leaves above without enlarging the gallery. */
@@ -345,6 +576,15 @@
     transition: transform 650ms var(--ease-quiet);
   }
 
+  .photo-glint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, oklch(0.98 0.015 80 / 16%) 50%, transparent 70%);
+    transform: translateX(-125%);
+    transition: transform 850ms var(--ease-quiet);
+  }
+
   .photo-arrow {
     position: absolute;
     right: 0.5rem;
@@ -362,7 +602,7 @@
   }
 
   [data-entered] .photo-print {
-    animation: print-arrive 850ms var(--ease-quiet) both;
+    animation: print-arrive 850ms var(--ease-quiet) backwards;
     animation-delay: calc(var(--photo-order, 0) * 100ms);
   }
 
@@ -379,12 +619,54 @@
     transform: none;
   }
 
+  /* Gallery lightbox transitions: museum light-table entrance and directional slide. */
+  .gallery-overlay[data-state='open'] {
+    animation: gallery-overlay-in 380ms var(--ease-quiet) both;
+  }
+
+  .gallery-overlay[data-state='closed'] {
+    animation: gallery-overlay-out 220ms ease both;
+  }
+
+  .gallery-modal[data-state='open'] {
+    animation: gallery-modal-in 440ms var(--ease-quiet) both;
+  }
+
+  .gallery-modal[data-state='closed'] {
+    animation: gallery-modal-out 200ms ease both;
+  }
+
+  .gallery-slide-next {
+    animation: gallery-slide-next 340ms var(--ease-quiet) both;
+  }
+
+  .gallery-slide-prev {
+    animation: gallery-slide-prev 340ms var(--ease-quiet) both;
+  }
+
   @media (hover: hover) and (pointer: fine) {
+    .peer-dim .peer-row {
+      transition: opacity 320ms ease;
+    }
+
+    .peer-dim:hover .peer-row:not(:hover):not([data-open]) {
+      opacity: 0.52;
+    }
+
     .ledger-row:hover {
       background-color: var(--accent);
     }
 
     .ledger-row:hover > span {
+      color: var(--foreground);
+    }
+
+    .exp-trigger:hover::before,
+    .exp-trigger:hover::after {
+      opacity: 1;
+    }
+
+    .exp-trigger:hover .exp-plus {
       color: var(--foreground);
     }
 
@@ -397,11 +679,11 @@
       transform: translateX(6px);
     }
 
-    .work-link:hover .row-arrow > span:first-child {
+    :is(.work-link, .resume-link, .ext-link):hover .row-arrow > span:first-child {
       transform: translate(100%, -100%);
     }
 
-    .work-link:hover .row-arrow > span + span {
+    :is(.work-link, .resume-link, .ext-link):hover .row-arrow > span + span {
       transform: translate(0);
     }
 
@@ -415,6 +697,10 @@
 
     .photo-link:hover .photo-crop {
       transform: translateY(-3px) rotate(-1deg);
+    }
+
+    .photo-link:hover .photo-glint {
+      transform: translateX(125%);
     }
 
     .photo-link:hover .photo-arrow {
@@ -446,14 +732,31 @@
       display: none;
     }
 
+    .section-frame[data-reveal='pending'] .reveal-item {
+      opacity: 1;
+      transform: none;
+    }
+
     .section-frame::before,
     .section-frame > .label,
-    .photo-print {
+    .section-frame[data-reveal='entered'] .reveal-item,
+    .photo-print,
+    .copy-email-mark,
+    .gallery-overlay,
+    .gallery-modal,
+    .gallery-slide-next,
+    .gallery-slide-prev {
       animation: none !important;
     }
 
+    .scroll-chrome,
+    .peer-dim .peer-row,
     .ledger-row,
     .ledger-row > span,
+    .exp-trigger::before,
+    .exp-trigger::after,
+    .exp-plus,
+    .exp-drawer,
     .work-link::before,
     .work-link::after,
     .work-link > span,
@@ -461,7 +764,11 @@
     .photo-print::before,
     .photo-print::after,
     .photo-crop,
+    .photo-glint,
     .photo-arrow,
+    .contact-email,
+    .copy-email-btn,
+    .copy-email-mark,
     .quiet-link,
     .quiet-link-in {
       transition: none;
@@ -490,11 +797,96 @@
   }
 }
 
+@keyframes item-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes print-arrive {
   from {
     transform: translateY(12px) rotate(-2deg);
   }
   to {
+    transform: none;
+  }
+}
+
+@keyframes copy-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gallery-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gallery-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gallery-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gallery-modal-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes gallery-slide-next {
+  from {
+    opacity: 0.25;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gallery-slide-prev {
+  from {
+    opacity: 0.25;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
     transform: none;
   }
 }

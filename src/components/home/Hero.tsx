@@ -13,7 +13,11 @@ const order = (i: number) => ({ '--i': i }) as CSSProperties
 
 export function Hero() {
   return (
-    <header className="hero-surface relative isolate flex h-[min(86svh,54rem)] min-h-[34rem] flex-col md:h-[min(90svh,54rem)]">
+    <header
+      className="hero-surface relative isolate flex h-[min(86svh,54rem)] min-h-[34rem] flex-col md:h-[min(90svh,54rem)]"
+      data-hero
+      id="top"
+    >
       <Folio className="folio pointer-events-none absolute inset-0 -z-10 h-full w-full" />
 
       <div
@@ -37,10 +41,7 @@ export function Hero() {
         </nav>
       </div>
 
-      <div
-        className="page relative mt-auto pb-8 md:pb-12"
-        data-folio-bottom
-      >
+      <div className="page relative mt-auto pb-8 md:pb-12" data-folio-bottom>
         <p
           className="rise max-w-[22ch] text-[clamp(2rem,4.1vw,3.625rem)] leading-[1.1] font-normal tracking-[-0.035em]"
           style={order(2)}

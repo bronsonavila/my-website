@@ -13,12 +13,12 @@ export function GalleriesSection() {
 
   return (
     <Section id="photographs" label="Photographs">
-      <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
+      <ul className="peer-dim grid gap-x-6 gap-y-5 sm:grid-cols-3">
         {galleries.map((gallery, index) => {
           const isOpen = active?.slug === gallery.slug
 
           return (
-            <li key={gallery.slug}>
+            <li className="peer-row reveal-item" key={gallery.slug} style={{ '--stagger': index } as CSSProperties}>
               <GalleryDialog
                 gallery={gallery}
                 onOpenChange={(nextOpen) => {
@@ -49,6 +49,7 @@ export function GalleriesSection() {
                           sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"
                           style={{ backgroundImage: `url(${gallery.cover.blurDataURL})`, backgroundSize: 'cover' }}
                         />
+                        <span aria-hidden="true" className="photo-glint" />
                         <span aria-hidden="true" className="photo-arrow">
                           ↗
                         </span>
