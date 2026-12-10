@@ -21,43 +21,25 @@ export function ContactSection() {
           <div className="reveal-item mt-7 md:mt-9" style={{ '--stagger': 1 } as CSSProperties}>
             <ContactForm />
           </div>
-
-          <div
-            className="reveal-item mt-12 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center md:mt-14"
-            style={{ '--stagger': 2 } as CSSProperties}
-          >
-            <ul className="text-muted-foreground flex flex-wrap gap-x-7 gap-y-2">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a className="ext-link group inline-flex items-center gap-1.5" href={link.href}>
-                    <span className="quiet-link-in">{link.label}</span>
-                    <span aria-hidden="true" className="row-arrow text-faint font-mono text-[0.6875rem]">
-                      <span>↗</span>
-                      <span>↗</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </Section>
 
       <footer className="page mt-24 md:mt-36">
-        <div className="text-faint flex items-baseline justify-between gap-6 border-t py-6 text-[0.8125rem]">
-          <p className="font-mono text-[0.75rem] tracking-[0.04em]">© {new Date().getFullYear()} · Honolulu, HI</p>
-          <a
-            className="top-link group inline-flex items-baseline gap-1.5 font-mono text-[0.75rem] tracking-[0.04em] transition-colors duration-300"
-            href="#top"
-          >
-            <span>Top</span>
-            <span
-              aria-hidden="true"
-              className="inline-block transition-transform duration-300 ease-[var(--ease-quiet)] group-hover:-translate-y-0.5 motion-reduce:transition-none"
-            >
-              ↑
-            </span>
-          </a>
+        <div className="text-faint flex flex-col items-start gap-y-3 border-t py-6 font-mono text-[0.75rem] tracking-[0.04em] sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-6">
+          <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            {links.map((link) => (
+              <li key={link.href}>
+                <a
+                  className="group inline-flex items-baseline gap-1.5 whitespace-nowrap transition-colors duration-300 motion-reduce:transition-none"
+                  href={link.href}
+                >
+                  <span className="quiet-link-in">{link.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="sm:order-first">© {new Date().getFullYear()} · Honolulu, HI</p>
         </div>
       </footer>
     </>

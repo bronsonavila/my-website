@@ -627,11 +627,11 @@
     transform: translate(-100%, 100%);
   }
 
-  :is(.project-link, .resume-link, .ext-link):focus-visible .row-arrow > span:first-child {
+  :is(.project-link, .resume-link):focus-visible .row-arrow > span:first-child {
     transform: translate(100%, -100%);
   }
 
-  :is(.project-link, .resume-link, .ext-link):focus-visible .row-arrow > span + span {
+  :is(.project-link, .resume-link):focus-visible .row-arrow > span + span {
     transform: translate(0);
   }
 
@@ -934,11 +934,11 @@
       opacity: 1;
     }
 
-    :is(.project-link, .resume-link, .ext-link):hover .row-arrow > span:first-child {
+    :is(.project-link, .resume-link):hover .row-arrow > span:first-child {
       transform: translate(100%, -100%);
     }
 
-    :is(.project-link, .resume-link, .ext-link):hover .row-arrow > span + span {
+    :is(.project-link, .resume-link):hover .row-arrow > span + span {
       transform: translate(0);
     }
 
