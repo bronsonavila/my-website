@@ -8,8 +8,7 @@ export const roles: Role[] = [
     org: 'Bronson Avila, LLC',
     orgUrl: site.links.consultancy,
     title: 'Principal Engineer, MyHui AI',
-    summary:
-      'Built the document pipeline, Python/FastAPI back end, and AWS infrastructure for a multi-tenant RAG service.',
+    summary: 'Built the document pipeline, Python API, and AWS infrastructure behind MyHui AI.',
     start: '2026-11',
     end: null,
     location: 'Honolulu, HI',
@@ -32,7 +31,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
     summary:
-      'Integrations and SEO for Hawaii legal organizations. One translation build cut projected costs from over $300 to under $30 a month.',
+      'Integrations and SEO for Hawaii legal organizations: projected translation costs from over $300 to under $30 a month, weekly search impressions from ~50 to ~1,300.',
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
@@ -55,8 +54,7 @@ export const roles: Role[] = [
     id: 'civicplus',
     org: 'CivicPlus',
     title: 'AI Product Engineer',
-    summary:
-      'Researched using AI to convert Excel and Word files into structured HTML, tested on over 1,000 documents.',
+    summary: 'Tested AI conversion of Excel and Word files into accessible HTML across over 1,000 documents.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
@@ -75,7 +73,7 @@ export const roles: Role[] = [
     id: 'klarity-senior',
     org: 'Klarity',
     title: 'Senior Software Engineer',
-    summary: 'Migrated a five-year-old React codebase to Rsbuild, cutting production builds from ~8 minutes to ~2.',
+    summary: 'Cut production builds from ~8 minutes to ~2 by moving a five-year-old React codebase to Rsbuild.',
     start: '2024-03',
     end: '2025-10',
     location: 'Remote',
@@ -122,7 +120,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      'Rebuilt the mobile ordering app from AngularJS to React, part of the product overhaul that led to the acquisition.',
+      'Migrated the mobile ordering app from AngularJS to React, part of the product overhaul behind the acquisition.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
@@ -145,7 +143,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      'Built sites and applications for clients including the American Cancer Society, McChrystal Group, and Open Government Partnership.',
+      'Built sites and apps for the American Cancer Society, McChrystal Group, and Open Government Partnership, including a data sync cut from hours to 90 seconds.',
     start: '2018-11',
     end: '2021-01',
     location: 'Remote',

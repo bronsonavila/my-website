@@ -16,7 +16,6 @@ export function GalleriesSection() {
       <ul className="peer-dim grid gap-x-6 gap-y-5 sm:grid-cols-3">
         {galleries.map((gallery, index) => {
           const isOpen = active?.slug === gallery.slug
-          const previews = gallery.photos.filter((photo) => photo.id !== gallery.cover.id).slice(0, 2)
 
           return (
             <li className="peer-row reveal-item" key={gallery.slug} style={{ '--stagger': index } as CSSProperties}>
@@ -37,22 +36,7 @@ export function GalleriesSection() {
                     style={{ '--photo-order': index } as CSSProperties}
                     type="button"
                   >
-                    <span className="photo-print" data-watch="">
-                      {previews.map((photo, previewIndex) => (
-                        // Small local derivatives keep the extra prints light, including on phones.
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          alt=""
-                          className="photo-underprint"
-                          decoding="async"
-                          height={213}
-                          key={photo.id}
-                          loading="lazy"
-                          src={`/galleries/previews/${gallery.slug}-${previewIndex + 1}.webp`}
-                          style={{ '--fan': previewIndex === 0 ? -1 : 1 } as CSSProperties}
-                          width={320}
-                        />
-                      ))}
+                    <span className="photo-print">
                       <span
                         className="photo-crop bg-muted relative block aspect-[3/2] overflow-clip ring-1 ring-white/10 ring-inset sm:aspect-[3/2]"
                         data-gallery-print={gallery.slug}

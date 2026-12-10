@@ -763,26 +763,11 @@
     animation: copy-pop 380ms var(--ease-quiet) both;
   }
 
-  /* Small photographic prints, echoing the leaves above without enlarging the gallery. */
+  /* Small photographic prints. */
   .photo-print {
     position: relative;
     display: block;
     isolation: isolate;
-  }
-
-  .photo-underprint {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background: var(--muted);
-    border: 1px solid var(--border);
-    filter: brightness(0.78) saturate(0.8);
-    transform-origin: 50% 85%;
-    transform: rotate(calc(var(--fan) * 2deg));
-    transition: transform 650ms var(--ease-quiet);
   }
 
   .photo-crop {
@@ -817,15 +802,6 @@
   [data-entered] .photo-print {
     animation: print-arrive 850ms var(--ease-quiet) backwards;
     animation-delay: calc(var(--photo-order, 0) * 100ms);
-  }
-
-  .photo-print[data-watch='in'] .photo-underprint {
-    animation: print-fan 1600ms var(--ease-quiet) backwards;
-    animation-delay: calc(var(--photo-order, 0) * 90ms);
-  }
-
-  .photo-link:focus-visible .photo-underprint {
-    transform: translateX(calc(var(--fan) * 5%)) rotate(calc(var(--fan) * 8deg));
   }
 
   .photo-link:focus-visible .photo-arrow {
@@ -969,12 +945,8 @@
       transform: translate(0);
     }
 
-    .photo-link:hover .photo-underprint {
-      transform: translateX(calc(var(--fan) * 5%)) rotate(calc(var(--fan) * 8deg));
-    }
-
     .photo-link:hover .photo-crop {
-      transform: translateY(-3px) rotate(-1deg);
+      transform: translateY(-3px);
     }
 
     .photo-link:hover .photo-glint {
@@ -1047,7 +1019,6 @@
     .plate-art,
     .plate-art *,
     .photo-print,
-    .photo-underprint,
     .copy-email-mark,
     .gallery-overlay,
     .gallery-modal,
@@ -1077,7 +1048,6 @@
     .mh-link,
     .mh-cite,
     .row-arrow > span,
-    .photo-underprint,
     .photo-crop,
     .photo-glint,
     .photo-arrow,
@@ -1201,23 +1171,10 @@
 
 @keyframes print-arrive {
   from {
-    transform: translateY(12px) rotate(-2deg);
+    transform: translateY(12px);
   }
   to {
     transform: none;
-  }
-}
-
-@keyframes print-fan {
-  0% {
-    transform: none;
-  }
-  35%,
-  55% {
-    transform: translateX(calc(var(--fan) * 5%)) rotate(calc(var(--fan) * 8deg));
-  }
-  100% {
-    transform: rotate(calc(var(--fan) * 2deg));
   }
 }
 

@@ -970,39 +970,25 @@ export const galleryPhotos: Record<GallerySlug, { cover: GalleryPhoto; photos: G
 }
 
 export const projectImages: Record<string, ImageVariant & { blurDataURL: string }> = {
-  'tldr-newsletter-filter': {
-    src: '/projects/tldr-newsletter-filter-216ab920.webp',
-    width: 1200,
-    height: 795,
-    blurDataURL:
-      'data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAwAgCdASoQAAsAAcAsJYgBCALf/A791wlQAAD+/kNjCU58ZZJuHJBLP4Q+E779+WinW/8bT4uJANRGxXbN6i4/o35fX27ogX95WWv/xjmiL56G5pf+JumW3Yl2wAAA'
-  },
-  gptodo: {
-    src: '/projects/gptodo-176ae43b.webp',
-    width: 1440,
-    height: 960,
-    blurDataURL:
-      'data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoQAAsAAcAsJZwCdH8AGMksuLyLQAD+/m8UWk+JM0F8P3vd9L/eHc7fRXeLc/52ETQhYyFAgUwnRB9T3SsezGPaXnZmPC/sSeyZYAAA'
-  },
   'hawaii-attorney-database': {
-    src: '/projects/hawaii-attorney-database-6eeebc30.webp',
-    width: 1440,
-    height: 960,
+    src: '/projects/hawaii-attorney-database-2937fec0.webp',
+    width: 1500,
+    height: 1000,
     blurDataURL:
-      'data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAsAAcAsJZwAAudjTy+NiOgAAP7+b8JExekHt1OkG4+sUGkcaPvsKlvYxpdASwbMeh9+6fQBAusBWysGsKmjp097qmgReiYXzK7wdPUypIvIbZCgAA=='
+      'data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAsAAgA0JQBOgCHgDpUaT5AA/vvG4KrHuwnL8NimpQsVMem9XgCRGCn5NuNUnieq9Q264BgAAA=='
   },
   'hi-lane-ai': {
-    src: '/projects/hi-lane-ai-3332589c.webp',
-    width: 1440,
-    height: 960,
+    src: '/projects/hi-lane-ai-e9c93f9c.webp',
+    width: 1500,
+    height: 1000,
     blurDataURL:
-      'data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoQAAsAAcAsJQBdgCHeVacKsu4AAP79Of8F1HZ6ebw+aNyDhHMWvd3CdQ55OfaRPfKsNTAMSk4VGvBrrFfqQAAA'
+      'data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoQAAsAAgA0JYwCdAEO+zrcEAD++i4DZxA9jw22mSFG6cXC49txhNJZjqgAAA=='
   },
   'myhui-ai': {
-    src: '/projects/myhui-ai-876c120b.webp',
-    width: 1440,
-    height: 736,
+    src: '/projects/myhui-ai-75133c73.webp',
+    width: 1500,
+    height: 1000,
     blurDataURL:
-      'data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAgAAcAsJQBOgMVk328aGbhIAP7+Fuz+gLIxqhnVwwjk7wZ6Yj0o730BhN0uZcJ+6T9T/RWpAb26C+Fw3qd6xXwAAA=='
+      'data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAgCdASoQAAsAAgA0JYwCdAEf3Z+yqPKgAAD++znYmS3f8hawNTAOOPV/NgtyfRKl7lopDeVQAAAA'
   }
 }
