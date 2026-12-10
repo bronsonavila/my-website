@@ -9,7 +9,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Principal Engineer, MyHui AI',
     summary:
-      'Founded MyHui AI to help Hawaii organizations get answers from their own handbooks and policies. I build and run every part from reading scanned tables and multi-column pages to highlighting the cited passage.',
+      'Founded MyHui AI to help Hawaii organizations get answers from their own handbooks and policies. I run the whole business alone and build everything from the product to the servers it runs on.',
     start: '2026-11',
     end: null,
     location: 'Honolulu, HI',
@@ -56,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Ran a feasibility study on whether AI could turn Excel and Word files into web pages that work with screen readers. Tested more than 1,000 documents and compared ways to describe charts and images.',
+      'Ran a feasibility study on whether AI could turn Excel and Word files into web pages that work with screen readers. The goal was to help local governments make their public documents usable for people with disabilities.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
