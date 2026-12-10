@@ -221,7 +221,7 @@ export function GalleryDialog({
 
             <button
               aria-label="Previous"
-              className="hover:bg-accent hover:border-faint/40 col-[1] row-[3] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 col-[1] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
               disabled={photos.length <= 1}
               onClick={handlePrevious}
               type="button"
@@ -253,7 +253,7 @@ export function GalleryDialog({
             <button
               ref={nextButtonRef}
               aria-label="Next"
-              className="hover:bg-accent hover:border-faint/40 col-[3] row-[3] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 col-[3] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
               disabled={photos.length <= 1}
               onClick={handleNext}
               type="button"
@@ -269,15 +269,15 @@ export function GalleryDialog({
               <span className="sr-only">Close</span>
             </DialogClose>
 
-            <div aria-hidden="true" className="bg-border col-[2] row-[3] h-px w-full overflow-hidden">
+            <div aria-hidden="true" className="bg-border col-[1/4] row-[3] h-px w-full overflow-hidden sm:col-[2]">
               <div
                 className="bg-foreground/65 h-full w-full origin-left transition-transform duration-500 ease-[var(--ease-quiet)] motion-reduce:transition-none"
                 style={{ transform: `scaleX(${rollProgress})` }}
               />
             </div>
 
-            <div className="col-span-3 row-[4] flex min-h-[2.25rem] items-start justify-center px-4 pt-1 pb-2 text-center">
-              <p className="text-muted-foreground line-clamp-3 min-h-[4.5em] max-w-[52ch] text-[0.875rem] leading-[1.5]">
+            <div className="col-[2] row-[4] flex h-[4.5em] items-center justify-center text-center text-[0.8125rem] sm:col-[1/4] sm:h-auto sm:items-start sm:px-4 sm:text-[0.875rem]">
+              <p className="text-muted-foreground line-clamp-3 max-w-[52ch] leading-[1.5] sm:line-clamp-2 sm:min-h-[3em]">
                 {current?.caption}
               </p>
             </div>
