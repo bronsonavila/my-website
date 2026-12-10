@@ -15,42 +15,40 @@ export function ContactSection() {
   return (
     <>
       <Section id="contact" label="Contact">
-        <div className="space-y-6 text-[0.9375rem]">
+        {/* The page closes as it opened: one line set at the headline's size. */}
+        <div className="text-[0.9375rem]">
           <p className="reveal-item text-muted-foreground" style={{ '--stagger': 0 } as CSSProperties}>
             {site.availability}
           </p>
 
-          <div
-            className="reveal-item flex flex-wrap items-baseline gap-x-6 gap-y-2"
-            style={{ '--stagger': 1 } as CSSProperties}
-          >
-            <a
-              className="contact-email quiet-link text-[clamp(1.375rem,2.4vw,1.875rem)] tracking-[-0.015em]"
-              href={`mailto:${site.email}`}
-              id={EMAIL_ID}
-            >
+          <p className="contact-line reveal-item mt-4 md:mt-5" style={{ '--stagger': 1 } as CSSProperties}>
+            <a className="contact-email quiet-link" href={`mailto:${site.email}`} id={EMAIL_ID}>
               {site.email}
             </a>
+          </p>
 
-            <CopyEmailButton email={site.email} targetId={EMAIL_ID} />
-          </div>
-
-          <ul
-            className="reveal-item text-muted-foreground flex flex-wrap gap-x-7 gap-y-2"
+          <div
+            className="reveal-item mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 md:mt-9"
             style={{ '--stagger': 2 } as CSSProperties}
           >
-            {links.map((link) => (
-              <li key={link.href}>
-                <a className="ext-link group inline-flex items-center gap-1.5" href={link.href}>
-                  <span className="quiet-link-in">{link.label}</span>
-                  <span aria-hidden="true" className="row-arrow text-faint font-mono text-[0.6875rem]">
-                    <span>↗</span>
-                    <span>↗</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+            <div className="-ml-2.5">
+              <CopyEmailButton email={site.email} targetId={EMAIL_ID} />
+            </div>
+
+            <ul className="text-muted-foreground flex flex-wrap gap-x-7 gap-y-2">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a className="ext-link group inline-flex items-center gap-1.5" href={link.href}>
+                    <span className="quiet-link-in">{link.label}</span>
+                    <span aria-hidden="true" className="row-arrow text-faint font-mono text-[0.6875rem]">
+                      <span>↗</span>
+                      <span>↗</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Section>
 

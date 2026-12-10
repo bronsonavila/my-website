@@ -141,6 +141,30 @@ export function GalleryDialog({
     return () => setSkyPaused(false)
   }, [open])
 
+  // The lightbox opens out of the print that was pressed and closes back into it. As the dialog
+  // mounts, this hands its CSS animation the print's offset from the centre of the viewport and
+  // its size relative to the dialog. With no print in view (a shared link), the dialog keeps its
+  // plain entrance.
+  const placeOrigin = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return
+
+      const print = document.querySelector<HTMLElement>(`[data-gallery-print="${gallery.slug}"]`)
+      const rect = print?.getBoundingClientRect()
+
+      if (!rect || rect.width === 0 || rect.bottom < 0 || rect.top > window.innerHeight) return
+
+      // offsetWidth is the laid-out size, untouched by the entrance transform already in play.
+      const scale = Math.min(0.7, Math.max(0.06, rect.width / Math.max(1, node.offsetWidth)))
+
+      node.style.setProperty('--gallery-x', `${(rect.left + rect.width / 2 - window.innerWidth / 2).toFixed(1)}px`)
+      node.style.setProperty('--gallery-y', `${(rect.top + rect.height / 2 - window.innerHeight / 2).toFixed(1)}px`)
+      node.style.setProperty('--gallery-s', scale.toFixed(4))
+      node.dataset.fromPrint = ''
+    },
+    [gallery.slug]
+  )
+
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) slideDirRef.current = 0
 
@@ -167,6 +191,7 @@ export function GalleryDialog({
       <DialogContent
         aria-describedby={undefined}
         className="bg-background/95 border-border/80 border p-0 shadow-2xl"
+        ref={placeOrigin}
         onOpenAutoFocus={(event) => {
           event.preventDefault()
 

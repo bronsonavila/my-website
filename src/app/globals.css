@@ -536,7 +536,10 @@
     position: absolute;
     inset: 0;
     display: block;
+    /* clip, not hidden: a hidden box is a scroll container, and view() inside it would then
+       measure the image against this sheet instead of the page, freezing the drift below. */
     overflow: hidden;
+    overflow: clip;
     border-radius: 5px;
     background: var(--muted);
     box-shadow: 0 20px 44px -28px oklch(0 0 0 / 82%);
@@ -669,6 +672,24 @@
         animation-range: entry 0% exit 100%;
       }
     }
+
+    /* With no pointer to hover with, the page's own movement does the lighting: a plate or a
+       print comes up to full colour as it crosses the middle of the screen and dims as it leaves. */
+    @media (prefers-reduced-motion: no-preference) and (hover: none) {
+      img.plate-art {
+        animation:
+          plate-drift linear both,
+          pass-light linear both;
+        animation-timeline: view(), view();
+        animation-range: entry 0% exit 100%;
+      }
+
+      .photo-cover {
+        animation: pass-light linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
   }
 
   .row-arrow {
@@ -700,7 +721,19 @@
     transform: translate(0);
   }
 
+  /* The address is sized from its own column, so it reaches the headline's size on a wide page
+     and still fits on one line on the narrowest phone. */
+  .contact-line {
+    container-type: inline-size;
+  }
+
   .contact-email {
+    display: inline-block;
+    font-size: clamp(1.25rem, 3.4vw, 2.5rem);
+    font-size: clamp(1.25rem, 6.6cqi, 3.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
     transition:
       background-size 0.6s var(--ease-quiet),
       color 0.35s ease,
@@ -830,6 +863,18 @@
 
   .gallery-modal[data-state='closed'] {
     animation: gallery-modal-out 200ms ease both;
+  }
+
+  /* Opened from a print on the page, the lightbox lifts out of that print and settles in the
+     middle, then goes back to it on close. GalleryDialog supplies where the print is. */
+  .gallery-modal[data-from-print][data-state='open'] {
+    animation-duration: 640ms;
+    animation-timing-function: cubic-bezier(0.4, 0.1, 0.1, 1);
+  }
+
+  .gallery-modal[data-from-print][data-state='closed'] {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.6);
   }
 
   .gallery-slide-next {
@@ -967,8 +1012,27 @@
     animation-delay: calc(var(--i, 0) * 90ms + 180ms);
   }
 
+  /* The headline arrives a word at a time, each rising out of a mask on its own line. The mask
+     is an inline-block, whose baseline would be its bottom edge, so words align to the line box
+     instead; padding with matching negative margins keeps descenders and overhangs unclipped
+     without moving the text. */
+  .lede-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    margin: -0.1em -0.06em -0.2em;
+    padding: 0.1em 0.06em 0.2em;
+  }
+
+  .lede-word > span {
+    display: inline-block;
+    animation: word-rise 1.05s var(--ease-quiet) both;
+    animation-delay: calc(var(--w, 0) * 60ms + 360ms);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .rise {
+    .rise,
+    .lede-word > span {
       animation: none !important;
     }
 
@@ -1114,6 +1178,17 @@
   }
 }
 
+@keyframes pass-light {
+  0%,
+  100% {
+    filter: brightness(0.66) saturate(0.6);
+  }
+  40%,
+  62% {
+    filter: brightness(1) saturate(1);
+  }
+}
+
 @keyframes mh-wipe {
   from {
     transform: scaleX(0);
@@ -1192,10 +1267,15 @@
   }
 }
 
+/* The fallbacks are the plain entrance and exit, used when the lightbox did not come from a
+   print in view. The transform runs the whole length; only the fade is cut short. */
 @keyframes gallery-modal-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.965);
+    transform: translate(var(--gallery-x, 0px), var(--gallery-y, 12px)) scale(var(--gallery-s, 0.965));
+  }
+  40% {
+    opacity: 1;
   }
   to {
     opacity: 1;
@@ -1208,9 +1288,12 @@
     opacity: 1;
     transform: none;
   }
+  50% {
+    opacity: 1;
+  }
   to {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translate(var(--gallery-x, 0px), var(--gallery-y, 8px)) scale(var(--gallery-s, 0.98));
   }
 }
 
@@ -1240,6 +1323,12 @@
   from {
     opacity: 0;
     transform: translateY(0.75rem);
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(125%);
   }
 }
 

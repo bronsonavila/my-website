@@ -1,5 +1,6 @@
 import { Folio } from './Folio'
 import { site } from '@/content/site'
+import { Fragment } from 'react'
 import type { CSSProperties } from 'react'
 
 const NAV = [
@@ -42,11 +43,16 @@ export function Hero() {
       </div>
 
       <div className="page relative mt-auto pb-8 md:pb-12" data-folio-bottom>
-        <p
-          className="rise max-w-[22ch] text-[clamp(2rem,4.1vw,3.625rem)] leading-[1.1] font-normal tracking-[-0.035em]"
-          style={order(2)}
-        >
-          {site.lede}
+        {/* Each word rises out of its own line, one after the next, while the light comes round. */}
+        <p className="max-w-[22ch] text-[clamp(2rem,4.1vw,3.625rem)] leading-[1.1] font-normal tracking-[-0.035em]">
+          {site.lede.split(' ').map((word, i) => (
+            <Fragment key={i}>
+              {i > 0 && ' '}
+              <span className="lede-word">
+                <span style={{ '--w': i } as CSSProperties}>{word}</span>
+              </span>
+            </Fragment>
+          ))}
         </p>
       </div>
     </header>
