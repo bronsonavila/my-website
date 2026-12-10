@@ -76,7 +76,7 @@ export const roles: Role[] = [
     org: 'Klarity',
     title: 'Senior Software Engineer',
     summary:
-      "Built features for Klarity's AI contract review platform used by enterprise customers such as Google Cloud and Colgate. Led the accessibility audit and added the Excel‑like spreadsheet that helped secure both contracts.",
+      "Built features for Klarity's AI contract review platform used by enterprise customers such as Google Cloud and Colgate. Led an accessibility audit and added an Excel‑like spreadsheet that helped secure both contracts.",
     start: '2022-07',
     end: '2025-10',
     location: 'Remote',
@@ -111,7 +111,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      'Rebuilt the mobile app restaurant guests used to order from their table. The rebuild was part of the product overhaul that contributed to the acquisition of Bbot by DoorDash.',
+      'Rebuilt the app restaurant guests used to order on their phones without waiting for a server. The rebuild was part of the product overhaul that contributed to the acquisition of Bbot by DoorDash.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
