@@ -1,15 +1,11 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { honoluluSky } from '@/lib/ephemeris'
-import { isSkyPaused, isSkySettled, SKY_PAUSED_ATTRIBUTE, skyNow } from '@/lib/sky'
-import type { HonoluluSky } from '@/lib/ephemeris'
+import { isSkyPaused, SKY_PAUSED_ATTRIBUTE } from '@/lib/sky'
 
 // A folio of 28 loose leaves bound along a narrow spine, its pages turning slowly from right to
-// left. Lit by the sun (after dark, the moon) from where that body really stands over Honolulu
-// right now, so the shadows across the curving sheets keep the time the way a sundial does.
-// On arrival the light runs through the last few hours to reach the present, and scrolling on
-// leafs a page or two over.
+// left. One fixed, low late-afternoon light rakes across the curving sheets from the headline's
+// side, and scrolling on leafs a page or two over.
 //
 // Raw WebGL1. Each leaf arches gently as it crosses the open middle and squares up into the
 // blocks at either end; each pixel refines its soft shadow against all 28 curved sheets.
@@ -210,8 +206,7 @@ float folioShade(vec3 p) {
   float leave = min((-along + root) / k2Sq, FAN_HEIGHT / max(u_key.y, 0.001));
   if (leave <= enter) return 0.0;
 
-  // A long low-sun shadow thins out with distance instead of ending in a hard edge, so the dawn
-  // part of the opening sweep reads as soft light, not a dark band racing by.
+  // A long low-sun shadow thins out with distance instead of ending in a hard edge.
   float fade = 1.0 - smoothstep(1.8, 3.8, 0.5 * (enter + leave));
   if (fade <= 0.0) return 0.0;
 
@@ -392,8 +387,6 @@ void main() {
 `
 
 type Vector = [number, number, number]
-
-const mix = (from: number, to: number, amount: number) => from + (to - from) * amount
 
 function smooth(from: number, to: number, value: number) {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
@@ -622,34 +615,20 @@ function writeLeaves(data: Float32Array, planes: Float32Array, phase: number) {
   }
 }
 
-// The key light: the sun while it is up, the moon once the sun is well down, nothing in between.
-function lightFrom({ sun, moon }: HonoluluSky) {
-  const fromSun = sun.altitude > -5
-  const body = fromSun ? sun : moon
-  const altitude = Math.max(body.altitude, 3) * RAD
-  const bearing = body.azimuth * RAD
-  const low = 1 - smooth(4, 30, sun.altitude)
-  const day = smooth(-8, 6, sun.altitude)
-  const moonlight = fromSun
-    ? 0
-    : (1 - smooth(-12, -5, sun.altitude)) * smooth(-1, 10, moon.altitude) * (0.12 + 0.88 * moon.fraction)
-  const strength = fromSun ? smooth(-5, 6, sun.altitude) * (1 - 0.18 * low) : 0.42 * moonlight
-  const tint: Vector = fromSun ? [1, mix(0.965, 0.82, low), mix(0.91, 0.62, low)] : [0.74, 0.82, 0.95]
-  // Let the paper settle into blue-grey after sunset. Keep enough sky to describe the folds,
-  // without lifting a moonless night back to daylight exposure. Moonlight supplies its own key.
-  const night: Vector = [mix(0.3, 0.23, moonlight), mix(0.38, 0.29, moonlight), mix(0.55, 0.41, moonlight)]
-
-  return {
-    ambient: [mix(night[0], 0.25, day), mix(night[1], 0.275, day), mix(night[2], 0.32, day)] as Vector,
-    fill: night.map((channel) => channel * 0.55 * (1 - day)) as Vector,
-    colour: tint.map((channel) => channel * strength) as Vector,
-    direction: [
-      -Math.cos(altitude) * Math.sin(bearing),
-      Math.sin(altitude),
-      Math.cos(altitude) * Math.cos(bearing)
-    ] as Vector,
-    floor: 0.3 + 0.7 * Math.sin(altitude)
-  }
+// The key light: a low late-afternoon sun from the west-southwest, its warmth held back toward
+// bone so the paper matches the headline. It never moves.
+const KEY_ALTITUDE = 14 * RAD
+const KEY_BEARING = 240 * RAD
+const LIGHT = {
+  ambient: [0.25, 0.275, 0.32] as Vector,
+  fill: [0, 0, 0] as Vector,
+  colour: [0.92, 0.84, 0.73] as Vector,
+  direction: [
+    -Math.cos(KEY_ALTITUDE) * Math.sin(KEY_BEARING),
+    Math.sin(KEY_ALTITUDE),
+    Math.cos(KEY_ALTITUDE) * Math.cos(KEY_BEARING)
+  ] as Vector,
+  floor: 0.45
 }
 
 function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
@@ -755,8 +734,6 @@ export function Folio({ className }: { className?: string }) {
     let sizeDirty = true
     let ceiling = 1
     let floor = -1
-    let light = lightFrom(honoluluSky(new Date(skyNow())))
-    let lightAt = 0
     let leafed = 0
     let scrollSpan = Infinity
 
@@ -786,13 +763,12 @@ export function Folio({ className }: { className?: string }) {
       if (!canAnimate()) return
 
       const still = reduced.matches
-      const sweeping = !isSkySettled()
       const scrolled = Math.min(1, Math.max(0, window.scrollY / scrollSpan))
       const settling = Math.abs(target.x - look.x) + Math.abs(target.y - look.y) + Math.abs(scrolled - leafed) > 0.002
 
-      // The pages turn slowly enough for 30 frames a second; a moving pointer, a scroll and the
-      // opening sweep of light get every frame.
-      if (!still && !sizeDirty && !settling && !sweeping && previous && now - previous < 30) {
+      // The pages turn slowly enough for 30 frames a second; a moving pointer and a scroll get
+      // every frame.
+      if (!still && !sizeDirty && !settling && previous && now - previous < 30) {
         requestDraw()
         return
       }
@@ -828,13 +804,6 @@ export function Folio({ className }: { className?: string }) {
         look.y += (target.y - look.y) * ease
         leafed += (scrolled - leafed) * ease
         elapsed += delta / 1000
-      }
-
-      // A still frame must use the present light, even when reduced motion is enabled midway
-      // through the opening sweep. Also settle the final sweep frame before returning to 10s ticks.
-      if (still || sweeping || lightAt === 0 || now - lightAt > 10_000) {
-        light = lightFrom(honoluluSky(new Date(skyNow())))
-        lightAt = sweeping ? 0 : now
       }
 
       // Frame the folio by its own size: right of centre on a wide hero, centred above the text on a phone.
@@ -882,11 +851,11 @@ export function Folio({ className }: { className?: string }) {
       gl.uniform3f(at.camUp, upX, upY, upZ)
       gl.uniform4f(at.lens, (FOCAL * fit) / aspect, FOCAL * fit, centre - (0.048 * size) / aspect, lift)
       gl.uniform3f(at.eye, eyeX, eyeY, eyeZ)
-      gl.uniform3f(at.key, light.direction[0], light.direction[1], light.direction[2])
-      gl.uniform3f(at.keyColor, light.colour[0], light.colour[1], light.colour[2])
-      gl.uniform3f(at.ambient, light.ambient[0], light.ambient[1], light.ambient[2])
-      gl.uniform3f(at.fill, light.fill[0], light.fill[1], light.fill[2])
-      gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, light.floor)
+      gl.uniform3f(at.key, LIGHT.direction[0], LIGHT.direction[1], LIGHT.direction[2])
+      gl.uniform3f(at.keyColor, LIGHT.colour[0], LIGHT.colour[1], LIGHT.colour[2])
+      gl.uniform3f(at.ambient, LIGHT.ambient[0], LIGHT.ambient[1], LIGHT.ambient[2])
+      gl.uniform3f(at.fill, LIGHT.fill[0], LIGHT.fill[1], LIGHT.fill[2])
+      gl.uniform4f(at.frame, 1 / canvas.width, 1 / canvas.height, wide, LIGHT.floor)
       gl.uniform4fv(at.leaf, planes)
 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
