@@ -13,4 +13,5 @@ The owner's standing decisions for bronsonavila.dev. Reviewers should not flag t
 - The phone number stays in the resume PDF.
 - No accessibility selling in the copy. Basic good practice stays silent in the code.
 - Check phone layouts at 360 px wide (360x800).
+- Static export; Next.js is a build tool only. `next build` writes `out/`, and response headers live in `vercel.json`.
 - Deploying means merging to `master`, and only with the owner's OK.
