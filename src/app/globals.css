@@ -918,24 +918,37 @@
     animation: copy-pop 380ms var(--ease-quiet) both;
   }
 
-  /* Small photographic prints. */
+  /* Small photographic prints. On hover they move like a project plate: the same lift, shadow,
+     hairline, tilt toward a fine pointer and glare, on the print itself since it has no sheet. */
   .photo-print {
     position: relative;
     display: block;
     isolation: isolate;
+    perspective: 1400px;
   }
 
   .photo-crop {
-    transition: transform 650ms var(--ease-quiet);
+    transition:
+      transform 800ms var(--ease-quiet),
+      box-shadow 700ms var(--ease-quiet);
+  }
+
+  .photo-crop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px var(--border);
+    pointer-events: none;
+    transition: box-shadow 500ms ease;
   }
 
   .photo-glint {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(115deg, transparent 30%, var(--photo-glint) 50%, transparent 70%);
-    transform: translateX(-125%);
-    transition: transform 850ms var(--ease-quiet);
+    opacity: 0;
+    background: radial-gradient(32rem circle at var(--gx, 50%) var(--gy, 0%), var(--glare), transparent 62%);
+    transition: opacity 500ms ease;
   }
 
   .photo-arrow {
@@ -1096,11 +1109,22 @@
     }
 
     .photo-link:hover .photo-crop {
-      transform: translateY(-3px);
+      transform: translateY(-5px);
+      box-shadow: 0 30px 56px -26px color-mix(in oklch, var(--shadow) 62%, transparent);
     }
 
-    .photo-link:hover .photo-glint {
-      transform: translateX(125%);
+    .photo-link:hover .photo-crop::after {
+      box-shadow: inset 0 0 0 1px var(--plate-line-hover);
+    }
+
+    .photo-print:hover .photo-crop {
+      transform: translateY(-5px) rotateX(calc(var(--py, 0) * -2.6deg)) rotateY(calc(var(--px, 0) * 3.2deg));
+      transition-duration: 280ms;
+      transition-timing-function: ease-out;
+    }
+
+    .photo-print:hover .photo-glint {
+      opacity: 1;
     }
 
     .photo-link:hover .photo-arrow {
@@ -1196,6 +1220,7 @@
     .mh-cite,
     .row-arrow > span,
     .photo-crop,
+    .photo-crop::after,
     .photo-glint,
     .photo-arrow,
     .contact-email,

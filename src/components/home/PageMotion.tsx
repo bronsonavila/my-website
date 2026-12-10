@@ -132,7 +132,7 @@ export function PageMotion() {
     window.addEventListener('resize', onScroll, { passive: true })
 
     // 3. Delegated pointer light on fine pointers: a hairline sheen and warm grazing wash along
-    //    rows, and the tilt and glare of a project plate. Only custom properties change.
+    //    rows, and the tilt and glare of a project plate or photo print. Only custom properties change.
     const onPointerMove = (event: PointerEvent) => {
       if (reduced.matches || !fine.matches) return
       const target = event.target as Element | null
@@ -142,7 +142,7 @@ export function PageMotion() {
         row.style.setProperty('--mx', `${(event.clientX - rect.left).toFixed(1)}px`)
         row.style.setProperty('--my', `${(event.clientY - rect.top).toFixed(1)}px`)
       }
-      const plate = target?.closest<HTMLElement>('.plate')
+      const plate = target?.closest<HTMLElement>('.plate, .photo-print')
       if (!plate) return
       const rect = plate.getBoundingClientRect()
       const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width)))
