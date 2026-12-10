@@ -111,7 +111,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      'Rebuilt the app restaurant guests used to order on their phones without waiting for a server. The rebuild was part of the product overhaul that contributed to the acquisition of Bbot by DoorDash.',
+      'Rebuilt the screens restaurant guests used to order on their phones without waiting for a server. The rebuild was part of the product overhaul that contributed to the acquisition of Bbot by DoorDash.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
