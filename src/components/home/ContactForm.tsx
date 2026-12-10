@@ -99,14 +99,18 @@ export function ContactForm() {
   const locked = phase === 'sending' || phase === 'sent'
 
   return (
-    <form className="contact-form" noValidate onSubmit={handleSubmit}>
+    <form autoComplete="off" className="contact-form" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
         <label className="contact-field" data-invalid={invalid.name}>
           <span className="label">Name</span>
           <input
             aria-invalid={invalid.name}
-            autoComplete="name"
+            autoComplete="off"
             className="contact-input"
+            data-1p-ignore
+            data-bwignore
+            data-form-type="other"
+            data-lpignore="true"
             disabled={locked}
             maxLength={80}
             name="name"
@@ -120,8 +124,12 @@ export function ContactForm() {
           <span className="label">Email</span>
           <input
             aria-invalid={invalid.email}
-            autoComplete="email"
+            autoComplete="off"
             className="contact-input"
+            data-1p-ignore
+            data-bwignore
+            data-form-type="other"
+            data-lpignore="true"
             disabled={locked}
             inputMode="email"
             maxLength={254}
@@ -137,7 +145,12 @@ export function ContactForm() {
           <span className="label">Message</span>
           <textarea
             aria-invalid={invalid.message}
+            autoComplete="off"
             className="contact-input contact-textarea"
+            data-1p-ignore
+            data-bwignore
+            data-form-type="other"
+            data-lpignore="true"
             disabled={locked}
             maxLength={4000}
             name="message"
