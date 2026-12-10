@@ -277,7 +277,7 @@ export function GalleryDialog({
             </div>
 
             <div className="col-span-3 row-[4] flex min-h-[2.25rem] items-start justify-center px-4 pt-1 pb-2 text-center">
-              <p className="text-muted-foreground line-clamp-3 max-w-[52ch] text-[0.875rem] leading-[1.5]">
+              <p className="text-muted-foreground line-clamp-3 min-h-[4.5em] max-w-[52ch] text-[0.875rem] leading-[1.5]">
                 {current?.caption}
               </p>
             </div>
