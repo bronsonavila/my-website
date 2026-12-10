@@ -2,7 +2,7 @@ import type { Site } from './types'
 
 export const site: Site = {
   name: 'Bronson Avila',
-  url: 'https://bronsonavila.dev',
+  url: 'https://www.bronsonavila.dev',
   title: 'Bronson Avila · Software Engineer',
   description:
     'Bronson Avila is a software engineer in Honolulu who builds websites, apps, and AI tools. Before working in software, he practiced law in Hawaii.',

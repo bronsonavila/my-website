@@ -1,6 +1,6 @@
 # bronsonavila.dev
 
-Source for my personal site, [bronsonavila.dev](https://bronsonavila.dev).
+Source for my personal site, [bronsonavila.dev](https://www.bronsonavila.dev).
 
 ## Stack
 

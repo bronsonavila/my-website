@@ -4,7 +4,7 @@ export type YearMonth = `${number}-${number}` // '2026-11'
 
 export type Site = {
   name: string
-  url: 'https://bronsonavila.dev'
+  url: 'https://www.bronsonavila.dev'
   title: string
   description: string
   lede: string
