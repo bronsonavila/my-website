@@ -8,7 +8,10 @@ type Phase = 'error' | 'idle' | 'sending' | 'sent'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Same limits and wording as the server, so the two never disagree.
+// The same endpoint the bronsonavila.com form uses. It allows this site's origin and localhost.
+const CONTACT_ENDPOINT = 'https://www.bronsonavila.com/api/contact'
+
+// Same limits and wording as the bronsonavila.com endpoint, so the two never disagree.
 function validate(values: Record<Field, string>): { field: Field; message: string } | null {
   if (!values.name || values.name.length > 80) return { field: 'name', message: 'Please enter your name.' }
 
@@ -72,7 +75,7 @@ export function ContactForm() {
     setStatus('')
 
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch(CONTACT_ENDPOINT, {
         body: JSON.stringify({ ...values, startedAt: String(startedAt.current) }),
         headers: { 'Content-Type': 'application/json' },
         method: 'POST'
