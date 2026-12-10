@@ -318,7 +318,10 @@ void main() {
     // long, shallow ramp from banding.
     float rim = smoothstep(0.05, 0.3, uv.y) * smoothstep(0.0, 0.14, 1.0 - uv.y) *
       mix(1.0, smoothstep(0.02, 0.4, uv.x) * smoothstep(0.0, 0.1, 1.0 - uv.x), u_frame.z);
-    float surface = u_ground.a * exp(-reach / 3.4) * rim;
+    // Centre the light under the leaves, slightly forward of the spine. A tighter pool makes
+    // the floor read as a supporting surface instead of a haze around the whole book.
+    vec2 groundPoint = v_pos.xz + vec2(0.0, 0.45);
+    float surface = u_ground.a * exp(-dot(groundPoint, groundPoint) / 2.8) * rim;
     surface = clamp(surface + speck * 0.02 * min(1.0, surface * 8.0), 0.0, 1.0);
 
     // Shadow over ground over page. Premultiplied: colour never exceeds alpha.

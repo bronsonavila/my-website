@@ -33,30 +33,15 @@ const onServer = (): Theme => 'light'
 
 function flip() {
   const next: Theme = showing() === 'dark' ? 'light' : 'dark'
-  const apply = () => {
-    document.documentElement.dataset.theme = next
-  }
+  // Apply synchronously so another click always flips the state actually on screen. The
+  // folio's observer can redraw with the new tokens before the browser's next paint.
+  document.documentElement.dataset.theme = next
 
   try {
     localStorage.setItem(STORAGE_KEY, next)
   } catch {
     // Storage can be blocked; the choice then lasts for this visit only.
   }
-
-  // Cross-fade the page where the browser can; otherwise the change is immediate.
-  if (
-    typeof document.startViewTransition === 'function' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    try {
-      document.startViewTransition(apply)
-      return
-    } catch {
-      // Fall through to the plain change.
-    }
-  }
-
-  apply()
 }
 
 export function ThemeToggle({ tabIndex }: { tabIndex?: number }) {
