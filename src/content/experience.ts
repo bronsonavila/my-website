@@ -134,7 +134,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      "Built websites and interactive data projects for the clients of The Atlantic's creative studio, including the American Cancer Society.",
+      "Built websites and interactive data projects for the clients of The Atlantic's creative studio, including organizations such as the American Cancer Society, the Open Government Partnership, and McChrystal Group.",
     start: '2018-11',
     end: '2021-01',
     location: 'Remote',
