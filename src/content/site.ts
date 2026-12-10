@@ -5,11 +5,11 @@ export const site: Site = {
   url: 'https://bronsonavila.dev',
   title: 'Bronson Avila · Software Engineer',
   description:
-    'Bronson Avila is a software engineer in Honolulu who builds websites, apps, and AI tools. Before engineering, he practiced law in Hawaii.',
+    'Bronson Avila is a software engineer in Honolulu who builds websites, apps, and AI tools. Before working in software, he practiced law in Hawaii.',
   lede: 'Software engineer in Honolulu. Former attorney.',
   about: [
     'I build websites, apps, and AI tools. For over eight years, I have worked with software companies, large businesses, and nonprofits.',
-    'Before engineering, I practiced law in Hawaii: criminal defense, civil rights litigation, and legislative policy.'
+    'Before working in software, I practiced law in Hawaii: criminal defense, civil rights litigation, and legislative policy.'
   ],
   location: 'Honolulu, HI · HST',
   availability: 'Get in touch about engineering work.',
