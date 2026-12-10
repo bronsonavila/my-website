@@ -87,7 +87,6 @@
   --folio-shadow-strength: 0.95;
 }
 
-
 @layer base {
   * {
     @apply border-border;
@@ -286,6 +285,12 @@
     transition:
       transform 420ms var(--ease-quiet),
       opacity 300ms ease;
+  }
+
+  /* While a dialog locks scroll, the page scrollbar is removed and the body keeps its width with a
+     matching right margin; the fixed bar takes the same inset so its links do not slide right. */
+  body[data-scroll-locked] .scroll-chrome {
+    right: var(--removed-body-scroll-bar-size, 0px);
   }
 
   .scroll-chrome[data-visible] {
