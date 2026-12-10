@@ -12,7 +12,7 @@ export const site: Site = {
     'Before working in software, I practiced law in Hawaii: criminal defense, civil rights litigation, and legislative policy.'
   ],
   location: 'Honolulu, HI · HST',
-  availability: 'Get in touch about engineering work.',
+  availability: 'Need a website, an app, or an AI tool? Get in touch.',
   resumeHref: '/resume.pdf',
   email: 'bronson@bronsonavila.com',
   links: {
