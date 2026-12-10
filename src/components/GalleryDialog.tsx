@@ -221,7 +221,7 @@ export function GalleryDialog({
 
             <button
               aria-label="Previous"
-              className="hover:bg-accent hover:border-faint/40 col-[1] row-[2] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 col-[1] row-[3] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
               disabled={photos.length <= 1}
               onClick={handlePrevious}
               type="button"
@@ -231,7 +231,7 @@ export function GalleryDialog({
 
             <div
               {...swipeHandlers}
-              className="relative col-[2] row-[2] mx-auto aspect-[3/2] h-full w-full touch-pan-y overflow-hidden rounded-sm outline-none select-none"
+              className="relative col-[1/4] row-[2] -mx-3 aspect-[3/2] h-full w-[calc(100%+1.5rem)] touch-pan-y overflow-hidden outline-none select-none sm:col-[2] sm:mx-auto sm:w-full sm:rounded-sm"
             >
               {current && (
                 <div
@@ -253,7 +253,7 @@ export function GalleryDialog({
             <button
               ref={nextButtonRef}
               aria-label="Next"
-              className="hover:bg-accent hover:border-faint/40 col-[3] row-[2] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 col-[3] row-[3] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
               disabled={photos.length <= 1}
               onClick={handleNext}
               type="button"
