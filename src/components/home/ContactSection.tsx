@@ -28,7 +28,7 @@ export function ContactSection() {
           </p>
 
           <div
-            className="reveal-item mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 md:mt-9"
+            className="reveal-item mt-7 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center md:mt-9"
             style={{ '--stagger': 2 } as CSSProperties}
           >
             <div className="-ml-2.5">

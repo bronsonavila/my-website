@@ -64,15 +64,24 @@ export function CopyEmailButton({ email, targetId }: CopyEmailButtonProps) {
   return (
     <>
       <button
-        className="copy-email-btn inline-flex items-center gap-2 rounded-full border border-transparent px-2.5 py-1 text-left font-mono text-[0.75rem] tracking-[0.06em]"
+        className="copy-email-btn inline-flex items-center gap-2 rounded-full border border-transparent px-2.5 py-1 text-left font-mono text-[0.75rem] tracking-[0.06em] whitespace-nowrap"
         data-status={status}
         onClick={handleClick}
         type="button"
       >
         <span aria-hidden="true" className="copy-email-mark">
-          {status === 'copied' ? '✓' : '·'}
+          <svg className="block h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.25" viewBox="0 0 16 16">
+            {status === 'copied' ? (
+              <path d="m3 8 3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <>
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                <path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" />
+              </>
+            )}
+          </svg>
         </span>
-        <span>{LABELS[status]}</span>
+        <span className="min-w-[10ch]">{LABELS[status]}</span>
       </button>
 
       <span aria-live="polite" className="sr-only" role="status">
