@@ -32,7 +32,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
     summary:
-      "Built websites and small tools for Hawaii businesses and nonprofits. These include low‑cost translation for a nonprofit's site and an SEO overhaul that put a law firm in front of far more people on Google.",
+      "Built websites and small tools for Hawaii businesses and nonprofits. These include low‑cost translation for a nonprofit's site and an SEO overhaul that made a law firm far more visible in Google Search.",
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
