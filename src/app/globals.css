@@ -31,22 +31,25 @@
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-/* Warm graphite and bone. One neutral family; no accent hue. */
-.dark {
-  --accent: oklch(0.95 0.01 85 / 6%);
-  --background: oklch(0.165 0.004 75);
-  --border: oklch(0.95 0.01 85 / 11%);
+:root {
+  /* Sand ground, deep-ocean ink, and a reef-teal highlight. */
+  --accent: oklch(0.3 0.04 238 / 5%);
+  --background: oklch(0.972 0.011 85);
+  --border: oklch(0.3 0.04 238 / 13%);
   --destructive-foreground: var(--primary-foreground);
-  --destructive: oklch(0.704 0.191 22.216);
-  --faint: oklch(0.66 0.008 80);
-  --foreground: oklch(0.93 0.009 85);
-  --muted-foreground: oklch(0.7 0.01 80);
-  --muted: oklch(0.24 0.005 75);
-  --primary-foreground: oklch(0.165 0.004 75);
-  --primary: oklch(0.93 0.009 85);
-  --secondary-foreground: oklch(0.93 0.009 85);
-  --secondary: oklch(0.24 0.005 75);
-  --star: oklch(0.98 0.006 85);
+  --destructive: oklch(0.55 0.17 32);
+  --faint: oklch(0.55 0.025 232);
+  --foreground: oklch(0.27 0.038 240);
+  --muted-foreground: oklch(0.44 0.03 236);
+  --muted: oklch(0.935 0.013 85);
+  --primary-foreground: oklch(0.972 0.011 85);
+  --primary: oklch(0.27 0.038 240);
+  --secondary-foreground: oklch(0.27 0.038 240);
+  --secondary: oklch(0.935 0.013 85);
+  --star: oklch(0.47 0.085 208);
+  --glow: oklch(0.47 0.085 208);
+  --shadow: oklch(0.32 0.05 240);
+  --scrim: oklch(0.2 0.035 240 / 0.72);
 }
 
 @layer base {
@@ -60,7 +63,7 @@
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -169,12 +172,12 @@
   .hero-surface {
     background-image: radial-gradient(
       62% 58% at 68% 46%,
-      oklch(0.24 0.008 78 / 32%) 0%,
-      oklch(0.165 0.004 75 / 0%) 72%
+      oklch(0.9 0.035 205 / 38%) 0%,
+      oklch(0.972 0.011 85 / 0%) 72%
     );
   }
 
-  /* The reserved canvas leaves a clean graphite field if WebGL is unavailable. */
+  /* The reserved canvas leaves a clean sand field if WebGL is unavailable. */
   .folio {
     opacity: 0;
     transition: opacity 1.1s var(--ease-quiet);
@@ -205,10 +208,10 @@
     position: fixed;
     inset: 0 0 auto;
     z-index: 40;
-    background: oklch(0.165 0.004 75 / 82%);
+    background: color-mix(in oklch, var(--background) 86%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid oklch(0.95 0.01 85 / 8%);
+    border-bottom: 1px solid var(--border);
     transform: translateY(-100%);
     opacity: 0;
     pointer-events: none;
@@ -234,7 +237,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: oklch(0.93 0.009 85 / 44%);
+    background: color-mix(in oklch, var(--foreground) 40%, transparent);
     transform-origin: left;
     transform: scaleX(0);
   }
@@ -278,7 +281,7 @@
     animation-delay: calc(var(--stagger, 0) * 55ms);
   }
 
-  /* A reading highlight on the Experience ledger: warm grazing light follows the pointer across
+  /* A reading highlight on the Experience ledger: a faint wash of reef teal follows the pointer across
      the org row, a hairline catches the lower edge, and a quiet margin tick marks the active role. */
   .org-row {
     position: relative;
@@ -293,7 +296,7 @@
     opacity: 0;
     background: radial-gradient(
       420px circle at var(--mx, 50%) var(--my, 50%),
-      oklch(0.96 0.014 80 / 3.5%),
+      color-mix(in oklch, var(--glow) 5%, transparent),
       transparent 74%
     );
     transition: opacity 480ms var(--ease-quiet);
@@ -308,8 +311,8 @@
     opacity: 0;
     background: radial-gradient(
       240px circle at var(--mx, 50%) 50%,
-      oklch(0.96 0.015 80 / 56%),
-      oklch(0.76 0.01 80 / 18%) 68%,
+      color-mix(in oklch, var(--glow) 60%, transparent),
+      color-mix(in oklch, var(--glow) 16%, transparent) 68%,
       transparent 100%
     );
     transition: opacity 420ms var(--ease-quiet);
@@ -357,8 +360,8 @@
     opacity: 0;
     background: radial-gradient(
       300px circle at var(--mx, 50%) 50%,
-      oklch(0.96 0.015 80 / 52%),
-      oklch(0.76 0.01 80 / 16%) 68%,
+      color-mix(in oklch, var(--glow) 55%, transparent),
+      color-mix(in oklch, var(--glow) 14%, transparent) 68%,
       transparent 100%
     );
     transition: opacity 450ms var(--ease-quiet);
@@ -397,7 +400,7 @@
     overflow: clip;
     border-radius: 5px;
     background: var(--muted);
-    box-shadow: 0 20px 44px -28px oklch(0 0 0 / 82%);
+    box-shadow: 0 22px 44px -30px color-mix(in oklch, var(--shadow) 55%, transparent);
     transition:
       transform 800ms var(--ease-quiet),
       box-shadow 700ms var(--ease-quiet);
@@ -410,8 +413,8 @@
     inset: 0;
     border-radius: inherit;
     box-shadow:
-      inset 0 0 0 1px oklch(0.95 0.01 85 / 14%),
-      inset 0 1px 0 oklch(0.98 0.015 85 / 14%);
+      inset 0 0 0 1px oklch(0.3 0.04 238 / 9%),
+      inset 0 1px 0 oklch(1 0 0 / 35%);
     pointer-events: none;
     transition: box-shadow 500ms ease;
   }
@@ -429,7 +432,6 @@
     object-fit: cover;
     object-position: top;
     transform-origin: 50% 0;
-    filter: brightness(0.88) saturate(0.88);
     transition: filter 900ms var(--ease-quiet);
   }
 
@@ -440,8 +442,8 @@
     opacity: 0;
     background: radial-gradient(
       32rem circle at var(--gx, 50%) var(--gy, 0%),
-      oklch(0.98 0.015 80 / 13%),
-      oklch(0.98 0.015 80 / 0%) 62%
+      oklch(1 0 0 / 22%),
+      oklch(1 0 0 / 0%) 62%
     );
     transition: opacity 500ms ease;
   }
@@ -576,28 +578,131 @@
     transform: translate(0);
   }
 
-  /* The address is sized from its own column, so it reaches the headline's size on a wide page
-     and still fits on one line on the narrowest phone. */
-  .contact-line {
-    container-type: inline-size;
+  /* Contact form: open fields on hairlines, set like the rest of the page. A brighter line
+     draws in from the left on focus, the same gesture as the links. */
+  .contact-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .contact-field::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: var(--foreground);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.6s var(--ease-quiet);
+  }
+
+  .contact-field:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  .contact-field[data-invalid]::after {
+    background: var(--destructive);
+    transform: scaleX(1);
+  }
+
+  .contact-field:focus-within > .label {
+    color: var(--muted-foreground);
+  }
+
+  .contact-input {
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    padding-block: 0.25rem 0.625rem;
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    outline: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .contact-input:disabled {
+    opacity: 0.55;
+  }
+
+  .contact-textarea {
+    min-height: 7.5rem;
+    resize: none;
+    field-sizing: content;
+  }
+
+  .contact-input:-webkit-autofill {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    transition: background-color 9999s ease 0s;
+  }
+
+  .contact-send {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0.625rem 1.125rem;
+    color: var(--foreground);
+    font-family: var(--font-geist-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease,
+      color 300ms ease;
+  }
+
+  .contact-send:hover:not(:disabled),
+  .contact-send:focus-visible {
+    border-color: var(--faint);
+    background: var(--accent);
+    color: var(--star);
+  }
+
+  .contact-send:disabled {
+    cursor: default;
+  }
+
+  .contact-send[data-phase='sending'] {
+    color: var(--muted-foreground);
+  }
+
+  .contact-send-mark {
+    display: inline-block;
+    width: 0.75rem;
+    text-align: center;
+    transition: transform 450ms var(--ease-quiet);
+  }
+
+  .contact-send:hover:not(:disabled) .contact-send-mark,
+  .contact-send:focus-visible .contact-send-mark {
+    transform: translateX(3px);
+  }
+
+  .contact-send[data-phase='sent'] .contact-send-mark {
+    color: var(--star);
+    animation: copy-pop 380ms var(--ease-quiet) both;
+  }
+
+  .contact-status-error {
+    color: var(--destructive);
   }
 
   .contact-email {
-    display: inline-block;
-    font-size: clamp(1.25rem, 3.4vw, 2.5rem);
-    font-size: clamp(1.25rem, 6.6cqi, 3.25rem);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
     transition:
       background-size 0.6s var(--ease-quiet),
-      color 0.35s ease,
-      text-shadow 0.45s ease;
+      color 0.35s ease;
   }
 
   .contact-email[data-copied] {
     color: var(--star);
-    text-shadow: 0 0 24px oklch(0.96 0.015 80 / 28%);
   }
 
   .copy-email-btn {
@@ -648,7 +753,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(115deg, transparent 30%, oklch(0.98 0.015 80 / 16%) 50%, transparent 70%);
+    background: linear-gradient(115deg, transparent 30%, oklch(1 0 0 / 22%) 50%, transparent 70%);
     transform: translateX(-125%);
     transition: transform 850ms var(--ease-quiet);
   }
@@ -753,7 +858,7 @@
     }
 
     .role-entry:hover .role-summary {
-      color: oklch(0.84 0.008 82);
+      color: var(--foreground);
     }
 
     .project-row:hover::before {
@@ -782,18 +887,18 @@
     }
 
     .project-link:hover .mh-cite {
-      filter: brightness(1.12);
+      filter: brightness(1.06);
     }
 
     .project-link:hover .plate-sheet {
       transform: translateY(-5px);
-      box-shadow: 0 28px 56px -22px oklch(0 0 0 / 92%);
+      box-shadow: 0 30px 56px -26px color-mix(in oklch, var(--shadow) 62%, transparent);
     }
 
     .project-link:hover .plate-sheet::after {
       box-shadow:
-        inset 0 0 0 1px oklch(0.95 0.01 85 / 22%),
-        inset 0 1px 0 oklch(0.98 0.015 85 / 22%);
+        inset 0 0 0 1px oklch(0.3 0.04 238 / 12%),
+        inset 0 1px 0 oklch(1 0 0 / 45%);
     }
 
     /* Over the plate itself, the sheet tips toward the pointer and catches the light there. */
@@ -994,7 +1099,7 @@
 @keyframes pass-light {
   0%,
   100% {
-    filter: brightness(0.66) saturate(0.6);
+    filter: brightness(0.93) saturate(0.82);
   }
   40%,
   62% {
@@ -1137,4 +1242,9 @@
   outline-offset: 4px;
   --tw-ring-shadow: 0 0 #0000;
   --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+/* Contact fields show focus with their own drawn underline instead of a box. */
+.contact-input:focus-visible {
+  outline: none;
 }

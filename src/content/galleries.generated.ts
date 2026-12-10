@@ -971,24 +971,24 @@ export const galleryPhotos: Record<GallerySlug, { cover: GalleryPhoto; photos: G
 
 export const projectImages: Record<string, ImageVariant & { blurDataURL: string }> = {
   'hawaii-attorney-database': {
-    src: '/projects/hawaii-attorney-database-2937fec0.webp',
+    src: '/projects/hawaii-attorney-database-5796f1c3.webp',
     width: 1500,
     height: 1000,
     blurDataURL:
-      'data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAsAAgA0JQBOgCHgDpUaT5AA/vvG4KrHuwnL8NimpQsVMem9XgCRGCn5NuNUnieq9Q264BgAAA=='
+      'data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoQAAsAAsBMJQBdgCHw4ztbJCAAAP74LoU810KGbmICq8ISV/KzTPJ0HCTyPhK8KfyOZhde+S9CbkAA'
   },
   'hi-lane-ai': {
-    src: '/projects/hi-lane-ai-e9c93f9c.webp',
+    src: '/projects/hi-lane-ai-a2802464.webp',
     width: 1500,
     height: 1000,
     blurDataURL:
-      'data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoQAAsAAgA0JYwCdAEO+zrcEAD++i4DZxA9jw22mSFG6cXC49txhNJZjqgAAA=='
+      'data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQAAsAAsBMJQBOgCHfj5AQAAD+9yzbZh3V4InIlldEN1mm2FixU1O6YDu26HqAAAA='
   },
   'myhui-ai': {
-    src: '/projects/myhui-ai-75133c73.webp',
+    src: '/projects/myhui-ai-8b062f58.webp',
     width: 1500,
     height: 1000,
     blurDataURL:
-      'data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAgCdASoQAAsAAgA0JYwCdAEf3Z+yqPKgAAD++znYmS3f8hawNTAOOPV/NgtyfRKl7lopDeVQAAAA'
+      'data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQAAsAAsBMJZQAAlyaguVp02AA/vgp7hJLa7/GsixrbXTkcSa1hNZ0DIQPSLbHPAAAAA=='
   }
 }

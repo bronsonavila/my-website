@@ -8,9 +8,9 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 // The site's graphite, bone and grey, as sRGB.
-const GRAPHITE = '#100f0d'
-const BONE = '#ebe8e1'
-const GREY = '#a39f97'
+const SAND = '#f7f3ec'
+const INK = '#1f3445'
+const MUTED = '#5f6f7c'
 
 // The hero's folio seen square on: 28 leaves, loose in the middle and packed at both ends,
 // brighter toward the side the light comes from.
@@ -41,8 +41,8 @@ export default async function Image() {
           width: '100%',
           height: '100%',
           position: 'relative',
-          background: GRAPHITE,
-          color: BONE,
+          background: SAND,
+          color: INK,
           fontFamily: 'Geist',
           fontWeight: 600
         }}
@@ -57,7 +57,7 @@ export default async function Image() {
               top: 84,
               width: 2,
               height: 280,
-              background: BONE,
+              background: INK,
               opacity: leaf.opacity
             }}
           />
@@ -72,14 +72,14 @@ export default async function Image() {
             fontWeight: 400,
             fontSize: 22,
             letterSpacing: 2,
-            color: GREY
+            color: MUTED
           }}
         >
           bronsonavila.dev
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: 84, bottom: 80 }}>
           <div style={{ display: 'flex', fontSize: 88, lineHeight: 1.1, letterSpacing: -3.5 }}>{site.name}</div>
-          <div style={{ display: 'flex', marginTop: 20, fontSize: 30, lineHeight: 1.3, color: GREY }}>{site.lede}</div>
+          <div style={{ display: 'flex', marginTop: 20, fontSize: 30, lineHeight: 1.3, color: MUTED }}>{site.lede}</div>
         </div>
       </div>
     ),

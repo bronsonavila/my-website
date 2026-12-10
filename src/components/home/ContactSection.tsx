@@ -1,3 +1,4 @@
+import { ContactForm } from './ContactForm'
 import { CopyEmailButton } from './CopyEmailButton'
 import { Section } from './Section'
 import { site } from '@/content/site'
@@ -15,23 +16,27 @@ export function ContactSection() {
   return (
     <>
       <Section id="contact" label="Contact">
-        {/* The page closes as it opened: one line set at the headline's size. */}
         <div className="text-[0.9375rem]">
           <p className="reveal-item text-muted-foreground" style={{ '--stagger': 0 } as CSSProperties}>
             {site.availability}
           </p>
 
-          <p className="contact-line reveal-item mt-4 md:mt-5" style={{ '--stagger': 1 } as CSSProperties}>
-            <a className="contact-email quiet-link" href={`mailto:${site.email}`} id={EMAIL_ID}>
-              {site.email}
-            </a>
-          </p>
+          <div className="reveal-item mt-7 md:mt-9" style={{ '--stagger': 1 } as CSSProperties}>
+            <ContactForm />
+          </div>
 
           <div
-            className="reveal-item mt-7 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center md:mt-9"
+            className="reveal-item mt-12 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center md:mt-14"
             style={{ '--stagger': 2 } as CSSProperties}
           >
-            <div className="-ml-2.5">
+            <div className="flex items-center gap-x-3">
+              <a
+                className="contact-email quiet-link-in text-muted-foreground"
+                href={`mailto:${site.email}`}
+                id={EMAIL_ID}
+              >
+                {site.email}
+              </a>
               <CopyEmailButton email={site.email} targetId={EMAIL_ID} />
             </div>
 

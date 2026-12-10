@@ -46,7 +46,7 @@ export function GalleriesSection() {
                         <img
                           {...getGalleryImageSources(gallery.cover)}
                           alt=""
-                          className="photo-cover absolute inset-0 h-full w-full object-cover brightness-[0.86] saturate-[0.84] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
+                          className="photo-cover absolute inset-0 h-full w-full object-cover brightness-[0.97] saturate-[0.92] transition-[filter,transform] duration-[1400ms] ease-[var(--ease-quiet)] group-hover:scale-[1.035] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
                           decoding="async"
                           loading="lazy"
                           sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"

@@ -97,8 +97,8 @@ const float INNER = 0.055;
 const float SIN_SPAN_SQ = 0.9045085;
 const vec3 PAPER = vec3(0.87, 0.842, 0.785);
 const vec3 THROUGH = vec3(0.55, 0.445, 0.315);
-const vec3 GROUND = vec3(0.145, 0.138, 0.128);
-const vec3 SPINE = vec3(0.135, 0.128, 0.12);
+const vec3 FLOOR_SHADE = vec3(0.13, 0.19, 0.27);
+const vec3 SPINE = vec3(0.16, 0.23, 0.31);
 const float FAN_RADIUS = 1.14;
 const float FAN_HEIGHT = 1.42;
 const vec2 FAN_EDGE = vec2(0.9510565, 0.3090170);
@@ -266,7 +266,7 @@ float folioShade(vec3 p) {
 void main() {
   float kind = v_id.y;
 
-  // Floor: honed graphite surface catching sunlight and resting shadows, melting into the page.
+  // Floor: shadows only, laid over the page and fading into it.
   if (kind < 0.5) {
     vec2 uv = gl_FragCoord.xy * u_frame.xy;
     float reach = dot(v_pos.xz, v_pos.xz);
@@ -301,22 +301,14 @@ void main() {
 
     // No key light at all (a moonless night) means no shadow to find.
     float shade = u_keyColor.r + u_keyColor.g + u_keyColor.b > 0.003 ? folioShade(v_pos) : 0.0;
-    vec3 keyReach = mix(vec3(1.0), SHADE, shade);
-    vec3 viewDir = normalize(u_eye - v_pos);
-    vec3 halfVec = normalize(viewDir + u_key);
-    float sheen = pow(max(halfVec.y, 0.0001), 20.0) * 0.055;
-    // u_fill is skylight on the floor after dark, so the folio still rests on something at night.
-    vec3 sunlit = (GROUND + vec3(sheen)) * u_keyColor * u_frame.w * keyReach;
-    vec3 glow = (sunlit + GROUND * u_fill) * contact * pool;
-    glow = 1.0 - exp(-glow * 1.28);
-    glow += (grain(gl_FragCoord.xy) - 0.5) * 0.006 * pool;
-    glow = max(glow, 0.0);
-    float alpha = (0.48 * exp(-reach / 1.7) + 0.38 * inFan) * pool;
-    // The canvas is premultiplied, so alpha may never fall below the colour. Where it did, at the
-    // dim rim of the pool, 8-bit alpha rounded to zero under a still-visible colour and some
-    // compositors cut the light off there in a hard arc.
-    alpha = max(alpha, max(glow.r, max(glow.g, glow.b)));
-    gl_FragColor = vec4(glow, min(alpha, 0.85));
+    // On the sand-coloured page the floor adds no light of its own: it only lays down the cool,
+    // blue-grey shade of a sunny day where the leaves block the sun and where they meet the floor.
+    float sun = clamp((u_keyColor.r + u_keyColor.g + u_keyColor.b) * u_frame.w * 0.9, 0.0, 1.0);
+    float dark = (0.5 * shade * sun + 0.62 * (1.0 - contact)) * pool;
+    dark += (grain(gl_FragCoord.xy) - 0.5) * 0.008 * pool;
+    dark = clamp(dark, 0.0, 0.62);
+    // Premultiplied: colour never exceeds alpha.
+    gl_FragColor = vec4(FLOOR_SHADE * dark, dark);
     return;
   }
 
@@ -636,14 +628,14 @@ function writeLeaves(
   }
 }
 
-// The key light: a low late-afternoon sun from the west-southwest, its warmth held back toward
-// bone so the paper matches the headline. It never moves.
-const KEY_ALTITUDE = 14 * RAD
+// The key light: a clear afternoon sun from the west-southwest under a bright tropical sky, so
+// the shaded leaves stay airy against the sand page. It never moves.
+const KEY_ALTITUDE = 22 * RAD
 const KEY_BEARING = 240 * RAD
 const LIGHT = {
-  ambient: [0.25, 0.275, 0.32] as Vector,
+  ambient: [0.5, 0.55, 0.62] as Vector,
   fill: [0, 0, 0] as Vector,
-  colour: [0.92, 0.84, 0.73] as Vector,
+  colour: [1, 0.95, 0.86] as Vector,
   direction: [
     -Math.cos(KEY_ALTITUDE) * Math.sin(KEY_BEARING),
     Math.sin(KEY_ALTITUDE),
@@ -680,11 +672,11 @@ function sweptLight(left: number): Light {
   }
 }
 
-// Gentle pointer-responsive tilt around the fixed late-afternoon sun anchor.
+// Gentle pointer-responsive tilt around the fixed afternoon sun anchor.
 // Always returns to the exact resting LIGHT when the pointer leaves.
 function nudgedLight(base: Light, lx: number, ly: number, weight: number): Light {
   if (weight <= 0.001 || (Math.abs(lx) < 0.0005 && Math.abs(ly) < 0.0005)) return base
-  const altitude = Math.min(20 * RAD, Math.max(9.5 * RAD, KEY_ALTITUDE - ly * 3.5 * RAD * weight))
+  const altitude = Math.min(28 * RAD, Math.max(16 * RAD, KEY_ALTITUDE - ly * 3.5 * RAD * weight))
   const bearing = KEY_BEARING + lx * 11 * RAD * weight
   const nx = -Math.cos(altitude) * Math.sin(bearing)
   const ny = Math.sin(altitude)
