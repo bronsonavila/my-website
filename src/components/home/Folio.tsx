@@ -304,7 +304,7 @@ void main() {
 
     // No key light at all (a moonless night) means no shadow to find.
     float shade = u_keyColor.r + u_keyColor.g + u_keyColor.b > 0.003 ? folioShade(v_pos) : 0.0;
-    // The shadow is theme-toned, with the same soft outline in either scheme.
+    // The shadow is theme-toned, with a soft outline.
     float sun = clamp((u_keyColor.r + u_keyColor.g + u_keyColor.b) * u_frame.w * 0.9, 0.0, 1.0);
     float speck = grain(gl_FragCoord.xy) - 0.5;
     float dark = (0.5 * shade * sun + 0.62 * (1.0 - contact)) * pool;
@@ -823,8 +823,7 @@ export function Folio({ className }: { className?: string }) {
       lens: uniform('u_lens')
     }
 
-    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
-    let palette = readPalette()
+    const palette = readPalette()
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     const target = { x: 0, y: 0 }
@@ -1259,15 +1258,6 @@ export function Folio({ className }: { className?: string }) {
       } else requestDraw()
     }
 
-    // The theme changes with the system setting or with the switch in the nav, which sets
-    // data-theme on <html>. Either way the tokens are read again and one frame is drawn.
-    const onSchemeChange = () => {
-      palette = readPalette()
-      baseLight = palette.light
-      // Wake an idle renderer too, including reduced motion; preserve the sweep and page position.
-      requestDraw()
-    }
-
     const onScroll = () => {
       if (!reduced.matches) requestDraw()
     }
@@ -1294,14 +1284,12 @@ export function Folio({ className }: { className?: string }) {
       }
     })
     const pauseObserver = new MutationObserver(onVisibility)
-    const themeObserver = new MutationObserver(onSchemeChange)
 
     resize.observe(canvas)
     if (topBoundary) resize.observe(topBoundary)
     if (bottomBoundary) resize.observe(bottomBoundary)
     intersection.observe(canvas)
     pauseObserver.observe(document.documentElement, { attributes: true, attributeFilter: [SKY_PAUSED_ATTRIBUTE] })
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     surface.addEventListener('pointermove', onSurfacePointer, { passive: true })
     surface.addEventListener('pointerleave', resetPointer)
     control.addEventListener('pointermove', onControlPointer, { passive: true })
@@ -1315,7 +1303,6 @@ export function Folio({ className }: { className?: string }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     reduced.addEventListener('change', cancelInteraction)
-    scheme.addEventListener('change', onSchemeChange)
     canvas.addEventListener('webglcontextlost', onContextLost)
 
     return () => {
@@ -1323,7 +1310,6 @@ export function Folio({ className }: { className?: string }) {
       resize.disconnect()
       intersection.disconnect()
       pauseObserver.disconnect()
-      themeObserver.disconnect()
       surface.removeEventListener('pointermove', onSurfacePointer)
       surface.removeEventListener('pointerleave', resetPointer)
       control.removeEventListener('pointermove', onControlPointer)
@@ -1338,7 +1324,6 @@ export function Folio({ className }: { className?: string }) {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       reduced.removeEventListener('change', cancelInteraction)
-      scheme.removeEventListener('change', onSchemeChange)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)

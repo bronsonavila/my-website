@@ -32,67 +32,7 @@
 }
 
 :root {
-  /* Shaded coral-sand paper in coastal daylight; deep ocean ink and quiet reef-teal accents. */
-  color-scheme: light;
-  --background: #e0dad0;
-  --foreground: #27393d;
-  --muted-foreground: #435558;
-  --faint: #526365;
-  --muted: #d4cfc4;
-  --border: #27393d2b;
-  --accent: #265f5d12;
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --destructive: #8f4238;
-  --destructive-foreground: var(--background);
-  --star: #265f5d;
-  --glow: var(--star);
-  --shadow: #2c3e42;
-  --scrim: #233033b8;
-  --selection: #b8cdc7;
-  --selection-ink: #1f3337;
-  --scroll-thumb: #8c9691;
-  /* The sticky bar: the page's own ground, nearly opaque, so nothing under it can tint it. */
-  --chrome: #e0dad0f0;
-  /* The hero is a deeper stage than the body: --hero-stage across its top, --hero-core behind the
-     folio, both gone into --background by the hero's lower edge. */
-  --hero-stage: #cfcbc1;
-  --hero-core: #c6c5bc;
-  --plate-start: #cad5d0;
-  --plate-end: #d8d3c6;
-  --plate-line: #27393d22;
-  --plate-line-hover: #265f5d42;
-  --plate-edge: #f3efe64d;
-  --plate-edge-hover: #f3efe66e;
-  --plate-art-line: #27393d1c;
-  --glare: #f5f2ea1c;
-  --photo-glint: #f5f2ea2e;
-  --gallery-shadow: #23303344;
-  /* Which icon the theme switch shows: the mode a click goes to. */
-  --theme-moon: block;
-  --theme-sun: none;
-
-  /* WebGL RGB vectors are lighting/material values, read only when the theme changes.
-     --folio-ground is the lit floor the folio stands on, as it shows at rest. */
-  --folio-paper: 0.89 0.86 0.8;
-  --folio-through: 0.56 0.45 0.315;
-  --folio-spine: 0.15 0.22 0.24;
-  --folio-floor: 0.2 0.26 0.28;
-  --folio-ground: 0.902 0.875 0.827;
-  --folio-ground-strength: 0.85;
-  --folio-key: 0.94 0.91 0.84;
-  --folio-ambient: 0.48 0.54 0.58;
-  --folio-sweep-low: 1 0.86 0.72;
-  --folio-exposure: 1.22;
-  --folio-shadow-strength: 0.82;
-}
-
-/* Open-air Pacific dusk: blue-green slate, soft warm sand ink, no black or brown ground.
-   The dusk values are written twice and must stay identical: here for a visitor who chose dark,
-   and below for a system set to dark where the visitor has not chosen light. */
-:root[data-theme='dark'] {
+  /* Open-air Pacific dusk: blue-green slate, soft warm sand ink, no black or brown ground. The only theme. */
   color-scheme: dark;
   --background: #283639;
   --foreground: #dad6cd;
@@ -101,14 +41,23 @@
   --muted: #314144;
   --border: #d0dbd529;
   --accent: #89b8b014;
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
   --destructive: #dfa192;
+  --destructive-foreground: var(--background);
   --star: #89b8b0;
+  --glow: var(--star);
   --shadow: #152124;
   --scrim: #1a2527cc;
   --selection: #436662;
   --selection-ink: #e5e2da;
   --scroll-thumb: #607878;
+  /* The sticky bar: the page's own ground, nearly opaque, so nothing under it can tint it. */
   --chrome: #283639f0;
+  /* The hero is a deeper stage than the body: --hero-stage across its top, --hero-core behind the
+     folio, both gone into --background by the hero's lower edge. */
   --hero-stage: #1e2a2d;
   --hero-core: #172224;
   --plate-start: #324447;
@@ -121,8 +70,10 @@
   --glare: #ddeae40c;
   --photo-glint: #ddeae41c;
   --gallery-shadow: #111c1e78;
-  --theme-moon: none;
-  --theme-sun: block;
+  /* Which icon the theme switch shows: the mode a click goes to. */
+
+  /* WebGL RGB vectors are lighting/material values, read only when the theme changes.
+     --folio-ground is the lit floor the folio stands on, as it shows at rest. */
   --folio-paper: 0.88 0.845 0.78;
   --folio-through: 0.58 0.46 0.31;
   --folio-spine: 0.11 0.16 0.18;
@@ -136,51 +87,6 @@
   --folio-shadow-strength: 0.95;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --background: #283639;
-    --foreground: #dad6cd;
-    --muted-foreground: #a8b5b1;
-    --faint: #92a29f;
-    --muted: #314144;
-    --border: #d0dbd529;
-    --accent: #89b8b014;
-    --destructive: #dfa192;
-    --star: #89b8b0;
-    --shadow: #152124;
-    --scrim: #1a2527cc;
-    --selection: #436662;
-    --selection-ink: #e5e2da;
-    --scroll-thumb: #607878;
-    --chrome: #283639f0;
-    --hero-stage: #1e2a2d;
-    --hero-core: #172224;
-    --plate-start: #324447;
-    --plate-end: #3a4745;
-    --plate-line: #d0dbd524;
-    --plate-line-hover: #89b8b04d;
-    --plate-edge: #e2e8df1a;
-    --plate-edge-hover: #e2e8df2e;
-    --plate-art-line: #15212455;
-    --glare: #ddeae40c;
-    --photo-glint: #ddeae41c;
-    --gallery-shadow: #111c1e78;
-    --theme-moon: none;
-    --theme-sun: block;
-    --folio-paper: 0.88 0.845 0.78;
-    --folio-through: 0.58 0.46 0.31;
-    --folio-spine: 0.11 0.16 0.18;
-    --folio-floor: 0.035 0.065 0.075;
-    --folio-ground: 0.322 0.388 0.396;
-    --folio-ground-strength: 0.9;
-    --folio-key: 0.88 0.81 0.7;
-    --folio-ambient: 0.28 0.35 0.4;
-    --folio-sweep-low: 1 0.88 0.72;
-    --folio-exposure: 1.12;
-    --folio-shadow-strength: 0.95;
-  }
-}
 
 @layer base {
   * {
@@ -412,35 +318,6 @@
 
   /* The light/dark switch closes each row of section links: one icon at the links' own size and
      colour. Both icons are in the markup; the theme tokens decide which one shows. */
-  .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-inline: -0.375rem;
-    border-radius: 4px;
-    padding-inline: 0.375rem;
-    color: inherit;
-    transition: color 0.3s ease;
-  }
-
-  .theme-toggle:hover,
-  .theme-toggle:focus-visible {
-    color: var(--star);
-  }
-
-  .theme-toggle svg {
-    width: 1.0625em;
-    height: 1.0625em;
-  }
-
-  .theme-toggle-moon {
-    display: var(--theme-moon);
-  }
-
-  .theme-toggle-sun {
-    display: var(--theme-sun);
-  }
-
   .section-frame {
     position: relative;
   }
@@ -1154,7 +1031,6 @@
     }
 
     .scroll-chrome,
-    .theme-toggle,
     .peer-dim .peer-row,
     .peer-dim-soft .peer-row,
     .org-row::before,
