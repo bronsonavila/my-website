@@ -27,7 +27,7 @@ export type Role = {
   orgNote?: string // 'acquired by DoorDash'
   orgUrl?: string
   title: string
-  summary: string // one sentence, the original site's brevity
+  summary: string // one short line, shown under the role in the Experience ledger
   start: YearMonth
   end: YearMonth | null // null = Present
   location: string
@@ -35,13 +35,15 @@ export type Role = {
   tech: string[] // at most 5
 }
 
+export type ProjectImage = { src: string; width: number; height: number; alt: string }
+
 export type Project = {
-  slug: string // also the key into projectImages
+  slug: string
   name: string
   hook: string
-  tier: 'flagship' | 'featured' | 'minor'
   tech: string[]
   links: { live?: string; source?: string }
+  image?: ProjectImage // a screenshot in public/projects; a project without one draws its own plate
 }
 
 export type ImageVariant = { src: string; width: number; height: number }

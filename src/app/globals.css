@@ -208,8 +208,12 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    width: max-content;
     color: var(--faint);
-    font: 0.625rem/1.5 var(--font-mono);
+    /* --font-mono resolves on :root, where the Geist variable (set on body) is not yet defined. */
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.625rem;
+    line-height: 1.5;
     letter-spacing: 0.1em;
     white-space: nowrap;
     pointer-events: none;
@@ -256,7 +260,7 @@
 
   .folio-cue-hint {
     display: inline-block;
-    max-width: 6.5rem;
+    max-width: 9rem;
     padding-left: 0.25rem;
     overflow: hidden;
     color: var(--faint);
@@ -371,119 +375,146 @@
     animation-delay: calc(var(--stagger, 0) * 55ms);
   }
 
-  /* A reading highlight, with no pointer cursor on non-interactive ledger entries. */
+  /* A reading highlight on the Experience ledger: the row brightens and a hairline of light
+     follows the pointer along its lower edge. */
   .ledger-row {
-    transition: background-color 350ms ease;
+    position: relative;
   }
 
   .ledger-row > span {
     transition: color 350ms ease;
   }
 
-  /* Expandable Experience ledger rows. */
-  .exp-trigger {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .exp-trigger::before,
-  .exp-trigger::after {
+  .ledger-row::after {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: -1;
+    inset: auto 0 -1px;
+    height: 1px;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 420ms var(--ease-quiet);
-  }
-
-  .exp-trigger::before {
-    background: var(--accent);
-  }
-
-  .exp-trigger::after {
-    inset: auto 0 0;
-    height: 1px;
     background: radial-gradient(
       220px circle at var(--mx, 50%) 50%,
       oklch(0.96 0.015 80 / 56%),
       oklch(0.76 0.01 80 / 18%) 68%,
       transparent 100%
     );
+    transition: opacity 420ms var(--ease-quiet);
   }
 
-  .exp-plus {
-    display: inline-block;
-    width: 0.75rem;
-    text-align: center;
-    color: var(--faint);
-    transition:
-      transform 420ms var(--ease-quiet),
-      color 300ms ease;
-  }
-
-  .exp-item[data-open] .exp-plus {
-    color: var(--foreground);
-    transform: rotate(45deg);
-  }
-
-  .exp-item[data-open] .exp-title {
-    color: var(--foreground);
-  }
-
-  .exp-drawer {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 460ms var(--ease-quiet),
-      opacity 360ms ease;
-  }
-
-  .exp-drawer[data-open] {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-
-  .exp-trigger:focus-visible::before,
-  .exp-trigger:focus-visible::after {
-    opacity: 1;
-  }
-
-  .work-link {
+  /* Project plates. The plate holds the box; the sheet inside is unveiled on scroll, tips toward
+     a fine pointer, and carries the image, which drifts a little as the page moves. */
+  .plate {
     position: relative;
-    isolation: isolate;
+    display: block;
+    aspect-ratio: 5 / 3;
+    perspective: 1400px;
   }
 
-  .work-link::before,
-  .work-link::after {
+  .plate-sheet {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: 5px;
+    background: var(--muted);
+    transition: transform 800ms var(--ease-quiet);
+  }
+
+  /* The hairline frame sits over the image so it stays crisp on light screenshots. */
+  .plate-sheet::after {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px oklch(0.95 0.01 85 / 13%);
     pointer-events: none;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 550ms var(--ease-quiet);
   }
 
-  .work-link::before {
-    background: var(--accent);
+  .plate-media {
+    position: absolute;
+    inset: 0;
+    display: block;
   }
 
-  .work-link::after {
-    inset: auto 0 -1px;
-    height: 1px;
+  .plate-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transform-origin: 50% 0;
+    filter: brightness(0.88) saturate(0.88);
+    transition: filter 900ms var(--ease-quiet);
+  }
+
+  .plate-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
     background: radial-gradient(
-      240px circle at var(--mx, 50%) 50%,
-      oklch(0.96 0.015 80 / 68%),
-      oklch(0.74 0.01 80 / 28%) 66%,
-      oklch(0.66 0.008 80 / 18%) 100%
+      32rem circle at var(--gx, 50%) var(--gy, 0%),
+      oklch(0.98 0.015 80 / 13%),
+      oklch(0.98 0.015 80 / 0%) 62%
     );
+    transition: opacity 500ms ease;
   }
 
-  .work-link > span:first-child {
-    transition: transform 550ms var(--ease-quiet);
+  .plate[data-watch='pending'] .plate-sheet {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .plate[data-watch='in'] .plate-sheet {
+    animation: plate-unveil 1150ms var(--ease-quiet) backwards;
+  }
+
+  .plate[data-watch='in'] .plate-media {
+    animation: plate-settle 1500ms var(--ease-quiet) backwards;
+  }
+
+  .project-link:focus-visible .plate-art {
+    filter: none;
+  }
+
+  /* The MyHui AI plate draws itself once: answer, citation, source, then the marked quote. */
+  .mh-wipe {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+  }
+
+  .mh-pop {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  .mh-draw {
+    stroke-dasharray: 1;
+  }
+
+  .plate[data-watch='in'] .mh-wipe {
+    animation: mh-wipe 460ms var(--ease-quiet) var(--d, 0ms) backwards;
+  }
+
+  .plate[data-watch='in'] .mh-pop {
+    animation: mh-pop 420ms var(--ease-quiet) var(--d, 0ms) backwards;
+  }
+
+  .plate[data-watch='in'] .mh-rise {
+    animation: mh-rise 620ms var(--ease-quiet) var(--d, 0ms) backwards;
+  }
+
+  .plate[data-watch='in'] .mh-draw {
+    animation: mh-draw 620ms ease-in-out var(--d, 0ms) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      img.plate-art {
+        animation: plate-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
   }
 
   .row-arrow {
@@ -507,16 +538,11 @@
     transform: translate(-100%, 100%);
   }
 
-  .work-link:focus-visible::before,
-  .work-link:focus-visible::after {
-    transform: scaleX(1);
-  }
-
-  :is(.work-link, .resume-link, .ext-link):focus-visible .row-arrow > span:first-child {
+  :is(.project-link, .resume-link, .ext-link):focus-visible .row-arrow > span:first-child {
     transform: translate(100%, -100%);
   }
 
-  :is(.work-link, .resume-link, .ext-link):focus-visible .row-arrow > span + span {
+  :is(.project-link, .resume-link, .ext-link):focus-visible .row-arrow > span + span {
     transform: translate(0);
   }
 
@@ -653,37 +679,38 @@
       opacity: 0.52;
     }
 
-    .ledger-row:hover {
-      background-color: var(--accent);
-    }
-
     .ledger-row:hover > span {
       color: var(--foreground);
     }
 
-    .exp-trigger:hover::before,
-    .exp-trigger:hover::after {
+    .ledger-row:hover::after {
       opacity: 1;
     }
 
-    .exp-trigger:hover .exp-plus {
-      color: var(--foreground);
+    .project-link:hover .plate-art {
+      filter: none;
     }
 
-    .work-link:hover::before,
-    .work-link:hover::after {
-      transform: scaleX(1);
+    .project-link:hover .plate-sheet {
+      transform: translateY(-4px);
     }
 
-    .work-link:hover > span:first-child {
-      transform: translateX(6px);
+    /* Over the plate itself, the sheet tips toward the pointer and catches the light there. */
+    .plate:hover .plate-sheet {
+      transform: translateY(-4px) rotateX(calc(var(--py, 0) * -2.4deg)) rotateY(calc(var(--px, 0) * 3deg));
+      transition-duration: 280ms;
+      transition-timing-function: ease-out;
     }
 
-    :is(.work-link, .resume-link, .ext-link):hover .row-arrow > span:first-child {
+    .plate:hover .plate-glare {
+      opacity: 1;
+    }
+
+    :is(.project-link, .resume-link, .ext-link):hover .row-arrow > span:first-child {
       transform: translate(100%, -100%);
     }
 
-    :is(.work-link, .resume-link, .ext-link):hover .row-arrow > span + span {
+    :is(.project-link, .resume-link, .ext-link):hover .row-arrow > span + span {
       transform: translate(0);
     }
 
@@ -737,9 +764,17 @@
       transform: none;
     }
 
+    .plate[data-watch='pending'] .plate-sheet {
+      clip-path: none;
+    }
+
     .section-frame::before,
     .section-frame > .label,
     .section-frame[data-reveal='entered'] .reveal-item,
+    .plate-sheet,
+    .plate-media,
+    .plate-art,
+    .plate-art *,
     .photo-print,
     .copy-email-mark,
     .gallery-overlay,
@@ -751,15 +786,11 @@
 
     .scroll-chrome,
     .peer-dim .peer-row,
-    .ledger-row,
+    .ledger-row::after,
     .ledger-row > span,
-    .exp-trigger::before,
-    .exp-trigger::after,
-    .exp-plus,
-    .exp-drawer,
-    .work-link::before,
-    .work-link::after,
-    .work-link > span,
+    .plate-sheet,
+    .plate-art,
+    .plate-glare,
     .row-arrow > span,
     .photo-print::before,
     .photo-print::after,
@@ -805,6 +836,64 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* The sheet is uncovered from its top edge while it lies back flat, like a leaf set down. */
+@keyframes plate-unveil {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(20px) rotateX(-7deg);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+@keyframes plate-settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Linked to the plate's passage through the viewport, never to time. Scaled from the top edge
+   so the drift only ever reveals more of the top of the screenshot's own crop. */
+@keyframes plate-drift {
+  from {
+    transform: translateY(0%) scale(1.08);
+  }
+  to {
+    transform: translateY(-4%) scale(1.08);
+  }
+}
+
+@keyframes mh-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes mh-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes mh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes mh-draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

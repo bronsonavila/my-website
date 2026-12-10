@@ -6,14 +6,15 @@ import { site } from '@/content/site'
 const NAV = [
   { href: '#about', id: 'about', label: 'About' },
   { href: '#experience', id: 'experience', label: 'Experience', desktopOnly: true },
-  { href: '#work', id: 'work', label: 'Work' },
+  { href: '#projects', id: 'projects', label: 'Projects' },
   { href: '#contact', id: 'contact', label: 'Contact' }
 ]
 
-const SECTION_IDS = ['about', 'experience', 'work', 'education', 'photographs', 'contact']
+const SECTION_IDS = ['about', 'experience', 'projects', 'photographs', 'contact']
 
 // Orchestrates page-wide craft: quiet sticky compass after the hero, reading-progress hairline,
 // staggered section entrances (text always visible without JS or under reduced motion),
+// project plates that unveil as they scroll in and tip toward the pointer,
 // and a grazing hairline light sheen on fine-pointer hover.
 export function PageMotion() {
   const progressRef = useRef<HTMLSpanElement>(null)
@@ -26,7 +27,11 @@ export function PageMotion() {
 
     // 1. Staggered section reveals for below-the-fold sections only (zero flash above the fold).
     const frames = Array.from(document.querySelectorAll<HTMLElement>('.section-frame'))
+
+    // Plates wait on their own: each is unveiled when it, not its section, comes into view.
+    const plates = Array.from(document.querySelectorAll<HTMLElement>('[data-watch]'))
     let revealObserver: IntersectionObserver | null = null
+    let plateObserver: IntersectionObserver | null = null
 
     const clearPending = () => {
       for (const frame of frames) {
@@ -34,6 +39,9 @@ export function PageMotion() {
           delete frame.dataset.reveal
           frame.dataset.entered = ''
         }
+      }
+      for (const plate of plates) {
+        if (plate.dataset.watch === 'pending') plate.dataset.watch = ''
       }
     }
 
@@ -58,6 +66,26 @@ export function PageMotion() {
         } else {
           frame.dataset.reveal = 'pending'
           revealObserver.observe(frame)
+        }
+      }
+
+      plateObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            const target = entry.target as HTMLElement
+            target.dataset.watch = 'in'
+            plateObserver?.unobserve(target)
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.18 }
+      )
+
+      // A plate already on screen at load stays as it is, so nothing flashes.
+      for (const plate of plates) {
+        if (plate.getBoundingClientRect().top >= fold) {
+          plate.dataset.watch = 'pending'
+          plateObserver.observe(plate)
         }
       }
     }
@@ -102,13 +130,26 @@ export function PageMotion() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
 
-    // 3. Delegated grazing hairline sheen along interactive rows on fine pointers.
+    // 3. Delegated pointer light on fine pointers: a hairline sheen along ledger rows, and the
+    //    tilt and glare of a project plate. Only custom properties change; CSS does the rest.
     const onPointerMove = (event: PointerEvent) => {
       if (reduced.matches || !fine.matches) return
-      const row = (event.target as Element | null)?.closest<HTMLElement>('.sheen-row')
-      if (!row) return
-      const rect = row.getBoundingClientRect()
-      row.style.setProperty('--mx', `${(event.clientX - rect.left).toFixed(1)}px`)
+      const target = event.target as Element | null
+      const row = target?.closest<HTMLElement>('.sheen-row')
+      if (row) {
+        const rect = row.getBoundingClientRect()
+        row.style.setProperty('--mx', `${(event.clientX - rect.left).toFixed(1)}px`)
+        return
+      }
+      const plate = target?.closest<HTMLElement>('.plate')
+      if (!plate) return
+      const rect = plate.getBoundingClientRect()
+      const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width)))
+      const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / Math.max(1, rect.height)))
+      plate.style.setProperty('--px', (x * 2 - 1).toFixed(3))
+      plate.style.setProperty('--py', (y * 2 - 1).toFixed(3))
+      plate.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`)
+      plate.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`)
     }
 
     const onReducedChange = () => {
@@ -121,6 +162,7 @@ export function PageMotion() {
     return () => {
       if (scrollRaf) cancelAnimationFrame(scrollRaf)
       revealObserver?.disconnect()
+      plateObserver?.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
       document.removeEventListener('pointermove', onPointerMove)

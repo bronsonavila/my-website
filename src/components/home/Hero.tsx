@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 const NAV = [
   { href: '#about', label: 'About' },
   { href: '#experience', label: 'Experience', desktopOnly: true },
-  { href: '#work', label: 'Work' },
+  { href: '#projects', label: 'Projects' },
   { href: '#contact', label: 'Contact' }
 ]
 

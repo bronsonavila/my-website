@@ -1,7 +1,7 @@
 import { site } from './site'
 import type { Role } from './types'
 
-// Newest first. Every number here appears on the resume.
+// Newest first. Every number here appears on the resume. `summary` is the one line shown under each role.
 export const roles: Role[] = [
   {
     id: 'myhui-ai',
@@ -9,7 +9,7 @@ export const roles: Role[] = [
     orgUrl: site.links.consultancy,
     title: 'Principal Engineer, MyHui AI',
     summary:
-      "Building a RAG service that answers questions from an organization's documents and cites the exact page behind each answer.",
+      'Built the document pipeline, Python/FastAPI back end, and AWS infrastructure for a multi-tenant RAG service.',
     start: '2026-11',
     end: null,
     location: 'Honolulu, HI',
@@ -31,7 +31,8 @@ export const roles: Role[] = [
     org: 'Bronson Avila, LLC',
     orgUrl: site.links.consultancy,
     title: 'Technology Consultant',
-    summary: 'Custom integrations and web work for Hawaii legal organizations.',
+    summary:
+      'Integrations and SEO for Hawaii legal organizations. One translation build cut projected costs from over $300 to under $30 a month.',
     start: '2025-10',
     end: null,
     location: 'Honolulu, HI',
@@ -55,7 +56,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Researched using AI to create accessible HTML versions of Excel and Word files for people with disabilities.',
+      'Researched using AI to convert Excel and Word files into structured HTML, tested on over 1,000 documents.',
     start: '2026-07',
     end: '2026-11',
     location: 'Remote',
@@ -74,7 +75,7 @@ export const roles: Role[] = [
     id: 'klarity-senior',
     org: 'Klarity',
     title: 'Senior Software Engineer',
-    summary: 'Sped up and modernized the front end of a contract review platform used by enterprise legal teams.',
+    summary: 'Migrated a five-year-old React codebase to Rsbuild, cutting production builds from ~8 minutes to ~2.',
     start: '2024-03',
     end: '2025-10',
     location: 'Remote',
@@ -97,7 +98,7 @@ export const roles: Role[] = [
     id: 'klarity',
     org: 'Klarity',
     title: 'Software Engineer',
-    summary: "Led the platform's WCAG accessibility audit, which helped secure a $600,000 enterprise contract.",
+    summary: 'Led the front end and design of a GPT-4 demo site on a three-week deadline.',
     start: '2022-07',
     end: '2024-03',
     location: 'Remote',
@@ -121,7 +122,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      "Rebuilt the front end of Bbot's web application from AngularJS to React before the company was acquired by DoorDash.",
+      'Rebuilt the mobile ordering app from AngularJS to React, part of the product overhaul that led to the acquisition.',
     start: '2021-01',
     end: '2022-02',
     location: 'Remote',
@@ -144,7 +145,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      'Built accessible websites and applications for clients such as the American Cancer Society, McChrystal Group, and Open Government Partnership.',
+      'Built sites and applications for clients including the American Cancer Society, McChrystal Group, and Open Government Partnership.',
     start: '2018-11',
     end: '2021-01',
     location: 'Remote',

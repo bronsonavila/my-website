@@ -1,35 +1,84 @@
+import { MyHuiPlate } from './MyHuiPlate'
 import { projects } from '@/content/projects'
 import { Section } from './Section'
 import type { CSSProperties } from 'react'
 
-const ROW =
-  'work-link sheen-row group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t py-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-8 sm:py-5'
+// 'https://www.myhui.ai/' → 'myhui.ai'
+function domain(url: string) {
+  return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : ''
+}
 
+function Arrow({ className }: { className: string }) {
+  return (
+    <span aria-hidden="true" className={`row-arrow text-faint font-mono text-xs ${className}`}>
+      <span>↗</span>
+      <span>↗</span>
+    </span>
+  )
+}
+
+// Each project is one link: its name and a line on the ledger's columns, and a plate beside it.
+// PageMotion unveils a plate as it scrolls into view and tips it toward a fine pointer.
 export function ProjectsSection() {
   return (
-    <Section id="work" label="Work">
-      <ul className="peer-dim -mt-4 border-b text-[0.9375rem] sm:-mt-5 [&>li:first-child>*]:border-t-0">
+    <Section id="projects" label="Projects">
+      <ul className="space-y-12 text-[0.9375rem] sm:space-y-14 lg:space-y-16">
         {projects.map((project, index) => {
-          const { live, source } = project.links
+          const href = project.links.live ?? project.links.source ?? '#'
 
           return (
-            <li className="peer-row reveal-item" key={project.slug} style={{ '--stagger': index } as CSSProperties}>
-              <a className={ROW} href={live ?? source ?? '#'}>
-                <span className="text-foreground col-start-1 row-start-1 flex items-baseline gap-2.5">
-                  <span aria-hidden="true" className="text-faint/65 font-mono text-[0.6875rem] tabular-nums">
-                    {String(index + 1).padStart(2, '0')}
+            <li key={project.slug}>
+              <a
+                className="project-link group grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
+                href={href}
+              >
+                <span className="reveal-item flex flex-col gap-1.5" style={{ '--stagger': index * 2 } as CSSProperties}>
+                  <span className="flex items-baseline justify-between gap-4">
+                    <span className="text-foreground flex items-baseline gap-2.5 font-medium">
+                      <span
+                        aria-hidden="true"
+                        className="text-faint/65 font-mono text-[0.6875rem] font-normal tabular-nums"
+                      >
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="quiet-link-in">{project.name}</span>
+                    </span>
+                    <Arrow className="lg:hidden" />
                   </span>
-                  <span className="quiet-link-in">{project.name}</span>
+
+                  <span className="text-muted-foreground group-hover:text-foreground max-w-[34rem] leading-[1.6] transition-colors duration-300 motion-reduce:transition-none">
+                    {project.hook}
+                  </span>
+
+                  <span className="text-faint mt-auto hidden items-center gap-1.5 pt-6 font-mono text-[0.75rem] tracking-[0.03em] lg:flex">
+                    <span className="group-hover:text-foreground transition-colors duration-300 motion-reduce:transition-none">
+                      {domain(href)}
+                    </span>
+                    <Arrow className="" />
+                  </span>
                 </span>
-                <span className="text-muted-foreground group-hover:text-foreground col-span-2 row-start-2 transition-colors duration-300 motion-reduce:transition-none sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                  {project.hook}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="row-arrow text-faint col-start-2 row-start-1 font-mono text-xs sm:col-start-3"
-                >
-                  <span>↗</span>
-                  <span>↗</span>
+
+                <span className="plate" data-watch="">
+                  <span className="plate-sheet">
+                    <span className="plate-media">
+                      {project.image ? (
+                        // One fixed-size WebP per project; the plate reserves its box.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt={project.image.alt}
+                          className="plate-art"
+                          decoding="async"
+                          height={project.image.height}
+                          loading="lazy"
+                          src={project.image.src}
+                          width={project.image.width}
+                        />
+                      ) : (
+                        <MyHuiPlate />
+                      )}
+                    </span>
+                    <span aria-hidden="true" className="plate-glare" />
+                  </span>
                 </span>
               </a>
             </li>
