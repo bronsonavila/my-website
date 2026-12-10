@@ -7,7 +7,13 @@ export const projects: Project[] = [
     name: 'MyHui AI',
     hook: "Answers from an organization's own documents, with the page cited.",
     tech: ['RAG', 'Python', 'FastAPI', 'AWS CDK', 'LLM Evaluation'],
-    links: { live: 'https://www.myhui.ai/' }
+    links: { live: 'https://www.myhui.ai/' },
+    image: {
+      src: '/projects/myhui-ai-406d64f5.webp',
+      width: 1600,
+      height: 960,
+      alt: 'MyHui AI demo: an answer about pet rules with its citations, beside the cited House Rules page with the quoted rule highlighted.'
+    }
   },
   {
     slug: 'hi-lane-ai',

@@ -98,7 +98,7 @@ export function MyHuiPlate() {
           y={y}
         />
       ))}
-      <g className="mh-pop" style={after(950)}>
+      <g className="mh-pop mh-cite" style={after(950)}>
         <rect fill={TEAL} height="26" opacity="0.3" rx="8" width="30" x="376" y="293" />
         <text fill="#5eead4" fontSize="15" fontWeight="600" textAnchor="middle" x="391" y="311.5">
           1
@@ -106,7 +106,7 @@ export function MyHuiPlate() {
       </g>
 
       {/* Source */}
-      <g className="mh-rise" style={after(1450)}>
+      <g className="mh-rise mh-cite" style={after(1450)}>
         <rect fill={TEAL} height="88" opacity="0.1" rx="14" width="476" x="96" y="452" />
         <rect
           fill="none"
@@ -174,7 +174,7 @@ export function MyHuiPlate() {
       <rect fill={INK} height="14" opacity="0.7" rx="3" width="226" x="836" y="724" />
       {MARKS.map(([x, y, width], i) => (
         <rect
-          className="mh-wipe"
+          className="mh-wipe mh-mark"
           fill="#14b8a6"
           height="26"
           key={y}
@@ -201,7 +201,7 @@ export function MyHuiPlate() {
 
       {/* From the citation to the passage */}
       <path
-        className="mh-draw"
+        className="mh-draw mh-link"
         d="M572 496C680 496 716 505 824 505"
         fill="none"
         pathLength="1"
@@ -210,7 +210,7 @@ export function MyHuiPlate() {
         strokeWidth="1.5"
         style={after(1850)}
       />
-      <circle className="mh-pop" cx="826" cy="505" fill={MINT} r="3.5" style={after(2350)} />
+      <circle className="mh-pop mh-link" cx="826" cy="505" fill={MINT} r="3.5" style={after(2350)} />
     </svg>
   )
 }

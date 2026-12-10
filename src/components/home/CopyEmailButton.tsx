@@ -64,7 +64,7 @@ export function CopyEmailButton({ email, targetId }: CopyEmailButtonProps) {
   return (
     <>
       <button
-        className="copy-email-btn inline-flex items-center gap-2 py-1 text-left font-mono text-[0.75rem] tracking-[0.06em]"
+        className="copy-email-btn inline-flex items-center gap-2 rounded-full border border-transparent px-2.5 py-1 text-left font-mono text-[0.75rem] tracking-[0.06em]"
         data-status={status}
         onClick={handleClick}
         type="button"

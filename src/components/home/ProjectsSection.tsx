@@ -1,6 +1,7 @@
 import { MyHuiPlate } from './MyHuiPlate'
 import { projects } from '@/content/projects'
 import { Section } from './Section'
+import { cn } from '@/lib/utils'
 import type { CSSProperties } from 'react'
 
 // 'https://www.myhui.ai/' → 'myhui.ai'
@@ -22,12 +23,19 @@ function Arrow({ className }: { className: string }) {
 export function ProjectsSection() {
   return (
     <Section id="projects" label="Projects">
-      <ul className="space-y-12 text-[0.9375rem] sm:space-y-14 lg:space-y-16">
+      <ul className="peer-dim-soft text-[0.9375rem]">
         {projects.map((project, index) => {
           const href = project.links.live ?? project.links.source ?? '#'
 
           return (
-            <li key={project.slug}>
+            <li
+              className={cn(
+                'project-row sheen-row peer-row',
+                index > 0 && 'border-t pt-10 sm:pt-12 lg:pt-14',
+                index < projects.length - 1 && 'pb-10 sm:pb-12 lg:pb-14'
+              )}
+              key={project.slug}
+            >
               <a
                 className="project-link group grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
                 href={href}
@@ -37,7 +45,7 @@ export function ProjectsSection() {
                     <span className="text-foreground flex items-baseline gap-2.5 font-medium">
                       <span
                         aria-hidden="true"
-                        className="text-faint/65 font-mono text-[0.6875rem] font-normal tabular-nums"
+                        className="project-index text-faint/65 font-mono text-[0.6875rem] font-normal tabular-nums"
                       >
                         {String(index + 1).padStart(2, '0')}
                       </span>
@@ -46,11 +54,12 @@ export function ProjectsSection() {
                     <Arrow className="lg:hidden" />
                   </span>
 
-                  <span className="text-muted-foreground group-hover:text-foreground max-w-[34rem] leading-[1.6] transition-colors duration-300 motion-reduce:transition-none">
+                  <span className="text-muted-foreground group-hover:text-foreground/90 max-w-[34rem] leading-[1.6] transition-colors duration-300 motion-reduce:transition-none">
                     {project.hook}
                   </span>
 
                   <span className="text-faint mt-auto hidden items-center gap-1.5 pt-6 font-mono text-[0.75rem] tracking-[0.03em] lg:flex">
+                    <span aria-hidden="true" className="project-rule" />
                     <span className="group-hover:text-foreground transition-colors duration-300 motion-reduce:transition-none">
                       {domain(href)}
                     </span>

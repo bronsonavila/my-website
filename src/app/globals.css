@@ -202,7 +202,8 @@
 
   .folio-cue {
     position: absolute;
-    transform: translateX(-50%);
+    transform: translate(-50%, 6px);
+    opacity: 0;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -214,7 +215,15 @@
     line-height: 1.5;
     letter-spacing: 0.1em;
     white-space: nowrap;
-    transition: color 300ms ease;
+    transition:
+      color 300ms ease,
+      opacity 700ms var(--ease-quiet) 260ms,
+      transform 700ms var(--ease-quiet) 260ms;
+  }
+
+  .folio-cue[data-ready] {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
   .folio-cue[hidden] {
@@ -255,12 +264,39 @@
 
   .folio-cue-track {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     width: 2.25rem;
-    height: 1px;
+    height: 1.5rem;
     margin-left: 0.15rem;
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (width >= 40rem) {
+    .folio-cue-track {
+      width: 3.25rem;
+    }
+  }
+
+  .folio-cue-rail {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 1px;
     background: var(--border);
     overflow: hidden;
+    transition:
+      height 260ms var(--ease-quiet),
+      background-color 300ms ease;
+  }
+
+  .folio-cue-track:hover .folio-cue-rail,
+  .folio-cue-track[data-scrubbing] .folio-cue-rail {
+    height: 2px;
+    background: oklch(0.95 0.01 85 / 22%);
   }
 
   .folio-cue-fill {
@@ -271,8 +307,17 @@
     transform-origin: left;
     transform: scaleX(0.036);
     transition:
-      transform 240ms var(--ease-quiet),
+      transform 220ms var(--ease-quiet),
       background-color 300ms ease;
+  }
+
+  .folio-cue-track:hover .folio-cue-fill,
+  .folio-cue-track[data-scrubbing] .folio-cue-fill {
+    background: var(--foreground);
+  }
+
+  .folio-cue-track[data-scrubbing] .folio-cue-fill {
+    transition-duration: 60ms;
   }
 
   .folio-cue-hint {
@@ -378,17 +423,28 @@
     animation-delay: calc(var(--stagger, 0) * 55ms);
   }
 
-  /* A reading highlight on the Experience ledger: the row brightens and a hairline of light
-     follows the pointer along its lower edge. */
-  .ledger-row {
+  /* A reading highlight on the Experience ledger: warm grazing light follows the pointer across
+     the org row, a hairline catches the lower edge, and a quiet margin tick marks the active role. */
+  .org-row {
     position: relative;
   }
 
-  .ledger-row > span {
-    transition: color 350ms ease;
+  .org-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.75rem;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      oklch(0.96 0.014 80 / 3.5%),
+      transparent 74%
+    );
+    transition: opacity 480ms var(--ease-quiet);
   }
 
-  .ledger-row::after {
+  .org-row::after {
     content: '';
     position: absolute;
     inset: auto 0 -1px;
@@ -396,12 +452,75 @@
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(
-      220px circle at var(--mx, 50%) 50%,
+      240px circle at var(--mx, 50%) 50%,
       oklch(0.96 0.015 80 / 56%),
       oklch(0.76 0.01 80 / 18%) 68%,
       transparent 100%
     );
     transition: opacity 420ms var(--ease-quiet);
+  }
+
+  .role-entry {
+    position: relative;
+    transition: opacity 300ms ease;
+  }
+
+  .role-entry::before {
+    content: '';
+    position: absolute;
+    left: -0.875rem;
+    top: 0.25em;
+    width: 1.5px;
+    height: 1em;
+    background: var(--foreground);
+    opacity: 0;
+    transform: scaleY(0.35);
+    transform-origin: center;
+    pointer-events: none;
+    transition:
+      opacity 360ms var(--ease-quiet),
+      transform 420ms var(--ease-quiet);
+  }
+
+  .role-title,
+  .role-years,
+  .role-summary {
+    transition: color 320ms ease;
+  }
+
+  /* Project catalog rows: pointer-lit divider hairline, responsive index & domain rule. */
+  .project-row {
+    position: relative;
+  }
+
+  .project-row + .project-row::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      300px circle at var(--mx, 50%) 50%,
+      oklch(0.96 0.015 80 / 52%),
+      oklch(0.76 0.01 80 / 16%) 68%,
+      transparent 100%
+    );
+    transition: opacity 450ms var(--ease-quiet);
+  }
+
+  .project-index {
+    transition: color 320ms ease;
+  }
+
+  .project-rule {
+    display: inline-block;
+    width: 0.75rem;
+    height: 1px;
+    background: var(--border);
+    transition:
+      width 500ms var(--ease-quiet),
+      background-color 320ms ease;
   }
 
   /* Project plates. The plate holds the box; the sheet inside is unveiled on scroll, tips toward
@@ -420,7 +539,10 @@
     overflow: hidden;
     border-radius: 5px;
     background: var(--muted);
-    transition: transform 800ms var(--ease-quiet);
+    box-shadow: 0 20px 44px -28px oklch(0 0 0 / 82%);
+    transition:
+      transform 800ms var(--ease-quiet),
+      box-shadow 700ms var(--ease-quiet);
   }
 
   /* The hairline frame sits over the image so it stays crisp on light screenshots. */
@@ -429,8 +551,11 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px oklch(0.95 0.01 85 / 13%);
+    box-shadow:
+      inset 0 0 0 1px oklch(0.95 0.01 85 / 14%),
+      inset 0 1px 0 oklch(0.98 0.015 85 / 14%);
     pointer-events: none;
+    transition: box-shadow 500ms ease;
   }
 
   .plate-media {
@@ -510,6 +635,32 @@
     animation: mh-draw 620ms ease-in-out var(--d, 0ms) backwards;
   }
 
+  .mh-mark,
+  .mh-link,
+  .mh-cite {
+    transition:
+      opacity 380ms var(--ease-quiet),
+      stroke-opacity 380ms var(--ease-quiet),
+      filter 380ms var(--ease-quiet);
+  }
+
+  .project-link:focus-visible .mh-mark {
+    opacity: 0.44;
+  }
+
+  .project-link:focus-visible .mh-link {
+    stroke-opacity: 1;
+  }
+
+  .project-link:focus-visible .project-index {
+    color: var(--foreground);
+  }
+
+  .project-link:focus-visible .project-rule {
+    width: 1.5rem;
+    background: var(--faint);
+  }
+
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       img.plate-art {
@@ -552,22 +703,33 @@
   .contact-email {
     transition:
       background-size 0.6s var(--ease-quiet),
-      color 0.35s ease;
+      color 0.35s ease,
+      text-shadow 0.45s ease;
   }
 
   .contact-email[data-copied] {
     color: var(--star);
+    text-shadow: 0 0 24px oklch(0.96 0.015 80 / 28%);
   }
 
   .copy-email-btn {
     color: var(--faint);
-    transition: color 300ms ease;
+    transition:
+      color 300ms ease,
+      border-color 300ms ease,
+      background-color 300ms ease;
   }
 
   .copy-email-btn:hover,
-  .copy-email-btn:focus-visible,
+  .copy-email-btn:focus-visible {
+    border-color: var(--border);
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
   .copy-email-btn[data-status='copied'],
   .copy-email-btn[data-status='selected'] {
+    border-color: var(--border);
     color: var(--foreground);
   }
 
@@ -679,33 +841,88 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .peer-dim .peer-row {
+    .peer-dim .peer-row,
+    .peer-dim-soft .peer-row {
       transition: opacity 320ms ease;
     }
 
     .peer-dim:hover .peer-row:not(:hover):not([data-open]) {
-      opacity: 0.52;
+      opacity: 0.48;
     }
 
-    .ledger-row:hover > span {
+    .peer-dim-soft:hover .peer-row:not(:hover) {
+      opacity: 0.62;
+    }
+
+    .org-row:hover::before,
+    .org-row:hover::after {
+      opacity: 1;
+    }
+
+    .org-row:has(.role-entry:hover) .role-entry:not(:hover) {
+      opacity: 0.65;
+    }
+
+    .role-entry:hover::before {
+      opacity: 0.72;
+      transform: scaleY(1);
+    }
+
+    .role-entry:hover .role-title {
+      color: var(--star);
+    }
+
+    .role-entry:hover .role-years {
       color: var(--foreground);
     }
 
-    .ledger-row:hover::after {
+    .role-entry:hover .role-summary {
+      color: oklch(0.84 0.008 82);
+    }
+
+    .project-row:hover::before {
       opacity: 1;
+    }
+
+    .project-link:hover .project-index {
+      color: var(--foreground);
+    }
+
+    .project-link:hover .project-rule {
+      width: 1.5rem;
+      background: var(--faint);
     }
 
     .project-link:hover .plate-art {
       filter: none;
     }
 
+    .project-link:hover .mh-mark {
+      opacity: 0.44;
+    }
+
+    .project-link:hover .mh-link {
+      stroke-opacity: 1;
+    }
+
+    .project-link:hover .mh-cite {
+      filter: brightness(1.12);
+    }
+
     .project-link:hover .plate-sheet {
-      transform: translateY(-4px);
+      transform: translateY(-5px);
+      box-shadow: 0 28px 56px -22px oklch(0 0 0 / 92%);
+    }
+
+    .project-link:hover .plate-sheet::after {
+      box-shadow:
+        inset 0 0 0 1px oklch(0.95 0.01 85 / 22%),
+        inset 0 1px 0 oklch(0.98 0.015 85 / 22%);
     }
 
     /* Over the plate itself, the sheet tips toward the pointer and catches the light there. */
     .plate:hover .plate-sheet {
-      transform: translateY(-4px) rotateX(calc(var(--py, 0) * -2.4deg)) rotateY(calc(var(--px, 0) * 3deg));
+      transform: translateY(-5px) rotateX(calc(var(--py, 0) * -2.6deg)) rotateY(calc(var(--px, 0) * 3.2deg));
       transition-duration: 280ms;
       transition-timing-function: ease-out;
     }
@@ -792,11 +1009,24 @@
 
     .scroll-chrome,
     .peer-dim .peer-row,
-    .ledger-row::after,
-    .ledger-row > span,
+    .peer-dim-soft .peer-row,
+    .org-row::before,
+    .org-row::after,
+    .role-entry,
+    .role-entry::before,
+    .role-title,
+    .role-years,
+    .role-summary,
+    .project-row::before,
+    .project-index,
+    .project-rule,
     .plate-sheet,
+    .plate-sheet::after,
     .plate-art,
     .plate-glare,
+    .mh-mark,
+    .mh-link,
+    .mh-cite,
     .row-arrow > span,
     .photo-underprint,
     .photo-crop,
@@ -810,7 +1040,9 @@
       transition: none;
     }
 
+    .folio-cue,
     .folio-cue-arrow,
+    .folio-cue-rail,
     .folio-cue-fill,
     .folio-cue-hint {
       transition: none;
