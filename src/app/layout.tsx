@@ -38,6 +38,8 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <meta name="color-scheme" content="light" />
+        {/* Dark Reader repaints pages; this site has its own palette. */}
+        <meta name="darkreader-lock" />
 
         <StructuredData />
       </head>
