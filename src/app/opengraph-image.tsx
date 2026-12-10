@@ -8,9 +8,10 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 // A fixed shaded-daylight palette for previews, independent of the viewer's scheme.
-const SAND = '#deddd4'
-const INK = '#34474a'
-const MUTED = '#526164'
+const SAND = '#e0dad0'
+const INK = '#27393d'
+const MUTED = '#435558'
+const REEF = '#265f5d'
 
 // The hero's folio seen square on: 28 leaves, loose in the middle and packed at both ends,
 // brighter toward the side the light comes from.
@@ -72,7 +73,7 @@ export default async function Image() {
             fontWeight: 400,
             fontSize: 22,
             letterSpacing: 2,
-            color: MUTED
+            color: REEF
           }}
         >
           bronsonavila.dev

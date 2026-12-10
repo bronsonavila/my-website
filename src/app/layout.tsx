@@ -38,6 +38,8 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e0dad0" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#283639" />
         {/* Dark Reader repaints pages; this site has its own palette. */}
         <meta name="darkreader-lock" />
 

@@ -32,92 +32,94 @@
 }
 
 :root {
-  /* Mineral paper in shaded daylight; sea-glass accents stay deliberately quiet. */
-  --background: #deddd4;
-  --foreground: #34474a;
-  --muted-foreground: #526164;
+  /* Shaded coral-sand paper in coastal daylight; deep ocean ink and quiet reef-teal accents. */
+  --background: #e0dad0;
+  --foreground: #27393d;
+  --muted-foreground: #435558;
   --faint: #526365;
-  --muted: #d2d5cd;
-  --border: #34474a30;
-  --accent: #32676310;
+  --muted: #d4cfc4;
+  --border: #27393d2b;
+  --accent: #265f5d12;
   --primary: var(--foreground);
   --primary-foreground: var(--background);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --destructive: #934a40;
+  --destructive: #8f4238;
   --destructive-foreground: var(--background);
-  --star: #326763;
+  --star: #265f5d;
   --glow: var(--star);
-  --shadow: #354749;
-  --scrim: #293638b8;
-  --selection: #b3c8bd;
-  --selection-ink: #293e40;
-  --scroll-thumb: #899590;
-  --hero-pool: #a9c3bc30;
-  --plate-start: #c7d3cd;
-  --plate-end: #d5d3c5;
-  --plate-line: #34474a24;
-  --plate-line-hover: #32676340;
-  --plate-edge: #eeeee440;
-  --plate-edge-hover: #eeeee460;
-  --glare: #eef3eb16;
-  --photo-glint: #eef3eb28;
-  --gallery-shadow: #29363840;
+  --shadow: #2c3e42;
+  --scrim: #233033b8;
+  --selection: #b8cdc7;
+  --selection-ink: #1f3337;
+  --scroll-thumb: #8c9691;
+  --hero-pool: #c6d5cf24;
+  --plate-start: #cad5d0;
+  --plate-end: #d8d3c6;
+  --plate-line: #27393d22;
+  --plate-line-hover: #265f5d42;
+  --plate-edge: #f3efe64d;
+  --plate-edge-hover: #f3efe66e;
+  --plate-art-line: #27393d1c;
+  --glare: #f5f2ea1c;
+  --photo-glint: #f5f2ea2e;
+  --gallery-shadow: #23303344;
 
   /* WebGL RGB vectors are linear lighting/material values, read only at scheme changes. */
-  --folio-paper: 0.87 0.842 0.785;
-  --folio-through: 0.55 0.445 0.315;
-  --folio-spine: 0.16 0.23 0.25;
+  --folio-paper: 0.89 0.86 0.8;
+  --folio-through: 0.56 0.45 0.315;
+  --folio-spine: 0.15 0.22 0.24;
   --folio-floor: 0.2 0.26 0.28;
-  --folio-key: 0.92 0.9 0.83;
-  --folio-ambient: 0.5 0.55 0.59;
+  --folio-key: 0.94 0.91 0.84;
+  --folio-ambient: 0.48 0.54 0.58;
   --folio-sweep-low: 1 0.86 0.72;
-  --folio-exposure: 1.2;
-  --folio-shadow-strength: 0.85;
+  --folio-exposure: 1.22;
+  --folio-shadow-strength: 0.82;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Open-air dusk: blue-green slate, softened paper type, no black or brown ground. */
-    --background: #293638;
-    --foreground: #d5d9d2;
-    --muted-foreground: #b2bfbc;
-    --faint: #9baaa7;
-    --muted: #334244;
-    --border: #c5d5ce2b;
-    --accent: #93bab012;
+    /* Open-air Pacific dusk: blue-green slate, soft warm sand ink, no black or brown ground. */
+    --background: #283639;
+    --foreground: #dad6cd;
+    --muted-foreground: #a8b5b1;
+    --faint: #92a29f;
+    --muted: #314144;
+    --border: #d0dbd529;
+    --accent: #89b8b014;
     --primary: var(--foreground);
     --primary-foreground: var(--background);
     --secondary: var(--muted);
     --secondary-foreground: var(--foreground);
-    --destructive: #dea294;
+    --destructive: #dfa192;
     --destructive-foreground: var(--background);
-    --star: #93bab0;
+    --star: #89b8b0;
     --glow: var(--star);
-    --shadow: #172426;
-    --scrim: #1c292bc9;
-    --selection: #4b6b65;
-    --selection-ink: #e1e5dd;
-    --scroll-thumb: #637b79;
-    --hero-pool: #81aaa518;
-    --plate-start: #3b504f;
-    --plate-end: #424e49;
-    --plate-line: #c5d5ce24;
-    --plate-line-hover: #93bab04d;
-    --plate-edge: #d8e2d51a;
-    --plate-edge-hover: #d8e2d52b;
-    --glare: #d7e6df0a;
-    --photo-glint: #d7e6df1c;
-    --gallery-shadow: #14212366;
-    --folio-paper: 0.87 0.842 0.785;
-    --folio-through: 0.55 0.445 0.315;
-    --folio-spine: 0.16 0.23 0.25;
-    --folio-floor: 0.08 0.12 0.13;
-    --folio-key: 0.64 0.67 0.65;
-    --folio-ambient: 0.48 0.54 0.57;
-    --folio-sweep-low: 1 0.93 0.84;
-    --folio-exposure: 1.18;
-    --folio-shadow-strength: 0.65;
+    --shadow: #152124;
+    --scrim: #1a2527cc;
+    --selection: #436662;
+    --selection-ink: #e5e2da;
+    --scroll-thumb: #607878;
+    --hero-pool: #7ca39f14;
+    --plate-start: #324447;
+    --plate-end: #3a4745;
+    --plate-line: #d0dbd524;
+    --plate-line-hover: #89b8b04d;
+    --plate-edge: #e2e8df1a;
+    --plate-edge-hover: #e2e8df2e;
+    --plate-art-line: #15212455;
+    --glare: #ddeae40c;
+    --photo-glint: #ddeae41c;
+    --gallery-shadow: #111c1e78;
+    --folio-paper: 0.88 0.845 0.78;
+    --folio-through: 0.58 0.46 0.31;
+    --folio-spine: 0.11 0.16 0.18;
+    --folio-floor: 0.035 0.065 0.075;
+    --folio-key: 0.88 0.81 0.7;
+    --folio-ambient: 0.28 0.35 0.4;
+    --folio-sweep-low: 1 0.88 0.72;
+    --folio-exposure: 1.12;
+    --folio-shadow-strength: 0.95;
   }
 }
 
@@ -303,7 +305,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: color-mix(in oklch, var(--foreground) 40%, transparent);
+    background: color-mix(in oklch, var(--star) 68%, transparent);
     transform-origin: left;
     transform: scaleX(0);
   }
@@ -396,7 +398,7 @@
     top: 0.25em;
     width: 1.5px;
     height: 1em;
-    background: var(--foreground);
+    background: var(--star);
     opacity: 0;
     transform: scaleY(0.35);
     transform-origin: center;
@@ -500,7 +502,9 @@
     max-height: 100%;
     object-fit: contain;
     border-radius: 3px;
-    box-shadow: 0 10px 22px -8px color-mix(in oklch, var(--shadow) 65%, transparent);
+    box-shadow:
+      0 0 0 1px var(--plate-art-line),
+      0 12px 26px -10px color-mix(in oklch, var(--shadow) 62%, transparent);
     transform-origin: 50% 0;
   }
 
@@ -623,7 +627,7 @@
   }
 
   .row-arrow > span + span {
-    color: var(--foreground);
+    color: var(--star);
     transform: translate(-100%, 100%);
   }
 
@@ -650,7 +654,7 @@
     bottom: 0;
     left: 0;
     height: 1px;
-    background: var(--foreground);
+    background: var(--star);
     content: '';
     transform: scaleX(0);
     transform-origin: 0 50%;
