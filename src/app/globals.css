@@ -881,43 +881,6 @@
       color 0.35s ease;
   }
 
-  .contact-email[data-copied] {
-    color: var(--star);
-  }
-
-  .copy-email-btn {
-    color: var(--faint);
-    transition:
-      color 300ms ease,
-      border-color 300ms ease,
-      background-color 300ms ease;
-  }
-
-  .copy-email-btn:hover,
-  .copy-email-btn:focus-visible {
-    border-color: var(--border);
-    background: var(--accent);
-    color: var(--foreground);
-  }
-
-  .copy-email-btn[data-status='copied'],
-  .copy-email-btn[data-status='selected'] {
-    border-color: var(--border);
-    color: var(--foreground);
-  }
-
-  .copy-email-mark {
-    display: inline-block;
-    width: 0.75rem;
-    text-align: center;
-    transition: transform 360ms var(--ease-quiet);
-  }
-
-  .copy-email-btn[data-status='copied'] .copy-email-mark {
-    color: var(--star);
-    animation: copy-pop 380ms var(--ease-quiet) both;
-  }
-
   /* Small photographic prints. On hover they move like a project plate: the same lift, shadow,
      hairline, tilt toward a fine pointer and glare, on the print itself since it has no sheet. */
   .photo-print {
@@ -1189,7 +1152,6 @@
     .plate-art,
     .plate-art *,
     .photo-print,
-    .copy-email-mark,
     .gallery-overlay,
     .gallery-modal,
     .gallery-slide-next,
@@ -1224,8 +1186,6 @@
     .photo-glint,
     .photo-arrow,
     .contact-email,
-    .copy-email-btn,
-    .copy-email-mark,
     .quiet-link,
     .quiet-link-in {
       transition: none;

@@ -1,10 +1,7 @@
 import { ContactForm } from './ContactForm'
-import { CopyEmailButton } from './CopyEmailButton'
 import { Section } from './Section'
 import { site } from '@/content/site'
 import type { CSSProperties } from 'react'
-
-const EMAIL_ID = 'contact-email'
 
 export function ContactSection() {
   const links = [
@@ -29,16 +26,9 @@ export function ContactSection() {
             className="reveal-item mt-12 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center md:mt-14"
             style={{ '--stagger': 2 } as CSSProperties}
           >
-            <div className="flex items-center gap-x-3">
-              <a
-                className="contact-email quiet-link-in text-muted-foreground"
-                href={`mailto:${site.email}`}
-                id={EMAIL_ID}
-              >
-                {site.email}
-              </a>
-              <CopyEmailButton email={site.email} targetId={EMAIL_ID} />
-            </div>
+            <a className="contact-email quiet-link-in text-muted-foreground" href={`mailto:${site.email}`}>
+              {site.email}
+            </a>
 
             <ul className="text-muted-foreground flex flex-wrap gap-x-7 gap-y-2">
               {links.map((link) => (

@@ -6,7 +6,7 @@ export const projects: Project[] = [
   {
     slug: 'myhui-ai',
     name: 'MyHui AI',
-    hook: "Answers questions from an organization's documents and cites the exact page.",
+    hook: 'Helps Hawaii condo and homeowner associations find answers in their bylaws, house rules and other documents. Each answer links to the exact page, so owners and boards can check it for themselves.',
     tech: ['RAG', 'Python', 'FastAPI', 'AWS CDK', 'LLM Evaluation'],
     links: { live: 'https://www.myhui.ai/' },
     image: {
@@ -17,7 +17,7 @@ export const projects: Project[] = [
   {
     slug: 'hi-lane-ai',
     name: 'HI Lane AI',
-    hook: 'See how lane closures in Hawaii affect your drive.',
+    hook: 'See how lane closures across Hawaii affect your drive. Choose an island, set where you start and end, and see each closure on your route over the next 24 hours.',
     tech: ['Next.js', 'TypeScript', 'Google Gemini API', 'Mapbox', 'Supabase'],
     links: { live: 'https://www.hilane.ai/' },
     image: {
@@ -28,7 +28,7 @@ export const projects: Project[] = [
   {
     slug: 'hawaii-attorney-database',
     name: 'Hawaii Attorney Database',
-    hook: 'Search and chart data on 12,000+ attorneys licensed in Hawaii.',
+    hook: 'Search and chart data on 12,000+ attorneys licensed in Hawaii. Look up any attorney, or see how bar admissions, license status and law schools have changed over a century.',
     tech: ['React', 'TypeScript', 'Node.js', 'Material UI', 'Google Gemini API'],
     links: { live: 'https://www.hawaiiattorneydatabase.com/' },
     image: {
