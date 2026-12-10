@@ -863,10 +863,6 @@ export function Folio({ className }: { className?: string }) {
       if (!frame && canAnimate()) frame = requestAnimationFrame(draw)
     }
 
-    const markInteracted = () => {
-      if (!('interacted' in cue.dataset)) cue.dataset.interacted = ''
-    }
-
     const draw = (now: number) => {
       frame = 0
       if (!canAnimate()) return
@@ -1137,7 +1133,6 @@ export function Folio({ className }: { className?: string }) {
         drag.time = event.timeStamp
         if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6) {
           suppressClick = true
-          markInteracted()
         }
         requestDraw()
       }
@@ -1186,7 +1181,6 @@ export function Folio({ className }: { className?: string }) {
     }
 
     const step = (direction: number) => {
-      markInteracted()
       velocity = 0
       needsSnap = false
       turnTarget = Math.round(turnTarget) + direction
@@ -1224,7 +1218,6 @@ export function Folio({ className }: { className?: string }) {
       // Respond only to clear horizontal trackpad/wheel gestures; never touch vertical page scroll.
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.6 || Math.abs(event.deltaX) < 1.5) return
       event.preventDefault()
-      markInteracted()
       velocity = 0
       needsSnap = false
       turnTarget += Math.max(-2.5, Math.min(2.5, event.deltaX * 0.011))
@@ -1255,7 +1248,6 @@ export function Folio({ className }: { className?: string }) {
       }
       velocity = 0
       needsSnap = false
-      markInteracted()
       track.dataset.scrubbing = ''
       track.setPointerCapture(event.pointerId)
       scrubTo(event.clientX)
@@ -1417,9 +1409,6 @@ export function Folio({ className }: { className?: string }) {
           <span className="folio-cue-rail">
             <span className="folio-cue-fill" ref={progressFillRef} />
           </span>
-        </span>
-        <span aria-hidden="true" className="folio-cue-hint">
-          Drag to leaf
         </span>
       </div>
     </>

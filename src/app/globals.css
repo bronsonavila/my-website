@@ -320,21 +320,6 @@
     transition-duration: 60ms;
   }
 
-  .folio-cue-hint {
-    display: inline-block;
-    max-width: 9rem;
-    padding-left: 0.25rem;
-    overflow: hidden;
-    color: var(--faint);
-    opacity: 0.85;
-    transition: opacity 450ms var(--ease-quiet);
-  }
-
-  .folio-cue[data-interacted] .folio-cue-hint {
-    /* Keep the controls in place for repeated taps while the instruction recedes. */
-    opacity: 0.45;
-  }
-
   .folio-control:is(:hover, :focus-visible, [data-dragging]) + .folio-cue,
   .folio-cue:focus-within {
     color: var(--foreground);
@@ -1107,8 +1092,7 @@
     .folio-cue,
     .folio-cue-arrow,
     .folio-cue-rail,
-    .folio-cue-fill,
-    .folio-cue-hint {
+    .folio-cue-fill {
       transition: none;
     }
   }
