@@ -713,7 +713,7 @@ export const galleryPhotos: Record<GallerySlug, { cover: GalleryCover; photos: G
       {
         id: '3THbsJXFgjxO8W8nYFwIo7',
         caption:
-          'A militiaman casually shares his firearm with a child on an APC parked in Maidan Square. The crowd was entirely unphased.',
+          'A militiaman casually shares his firearm with a child on an APC parked in Maidan Square. The crowd was entirely unfazed.',
         variants: [
           { src: '/galleries/kyiv/01-a6b4ae3b-960.webp', width: 960, height: 640 },
           { src: '/galleries/kyiv/01-a6b4ae3b-1920.webp', width: 1920, height: 1280 }
