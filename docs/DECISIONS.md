@@ -9,7 +9,7 @@ The owner's standing decisions for bronsonavila.dev. Reviewers should not flag t
 - No mention of the Hawaii State Bar Association (HSBA) on any HTML page or in metadata. The resume PDF lists it on
   purpose.
 - Klarity stays one role on the site: "Senior Software Engineer 2022–2025". The resume splits it in two; that is fine.
-- Search engines and crawlers are allowed.
+- Not in search engines (owner, 2026-12-10): every page and the resume PDF send `noindex, nofollow` (meta tag and `X-Robots-Tag` header). Crawling stays allowed in robots.txt, so search engines can read the noindex and LinkedIn link cards still work. No sitemap.
 - The phone number stays in the resume PDF.
 - No accessibility selling in the copy. Basic good practice stays silent in the code.
 - Check phone layouts at 360 px wide (360x800).

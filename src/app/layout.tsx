@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: './'
   },
-  robots: { follow: true, index: true },
+  robots: { follow: false, index: false },
   title: { default: siteMetadata.fullTitle, template: `%s | ${siteMetadata.title}` },
   twitter: {
     card: 'summary_large_image',
