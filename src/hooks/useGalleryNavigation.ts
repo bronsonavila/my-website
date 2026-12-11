@@ -4,7 +4,7 @@ import type { GalleryPhoto } from '@/content/types'
 export const galleryImageSizes =
   '(min-width: 1536px) 968px, (min-width: 1280px) 840px, (min-width: 1024px) 712px, (min-width: 640px) calc(100vw - 152px), calc(100vw - 136px)'
 
-export function getGalleryImageSources(photo: GalleryPhoto) {
+export function getGalleryImageSources(photo: Pick<GalleryPhoto, 'variants'>) {
   const largest = photo.variants[photo.variants.length - 1]
 
   return {

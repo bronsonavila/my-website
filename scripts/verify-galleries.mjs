@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Run after a full export: node scripts/verify-galleries.mjs
+// Checks the local photo manifest against the WebP files after photo edits.
+// Run with: node scripts/verify-galleries.mjs
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -89,23 +90,35 @@ async function verifyBlur(image, label) {
   }
 }
 
-async function verifyPhoto(photo, label) {
-  if (!photo || typeof photo.id !== 'string' || typeof photo.caption !== 'string' || typeof photo.alt !== 'string') {
-    failures.push(`${label}: invalid photo fields.`)
-    return
-  }
-  if (!Array.isArray(photo.variants) || photo.variants.length === 0) {
+async function verifyImage(image, label) {
+  if (!image || !Array.isArray(image.variants) || image.variants.length === 0) {
     failures.push(`${label}: no image variants.`)
     return
   }
   let previousWidth = 0
-  for (const variant of photo.variants) {
+  for (const variant of image.variants) {
     await verifyVariant(variant, label)
     if (variant.width <= previousWidth || variant.width > 1920)
       failures.push(`${label}: invalid variant width ordering.`)
     previousWidth = variant.width
   }
-  await verifyBlur(photo, label)
+  await verifyBlur(image, label)
+}
+
+async function verifyPhoto(photo, label) {
+  if (!photo || typeof photo.id !== 'string' || !photo.id.trim() || typeof photo.caption !== 'string') {
+    failures.push(`${label}: invalid photo fields.`)
+    return
+  }
+  if (photo.alt !== undefined && typeof photo.alt !== 'string') {
+    failures.push(`${label}: invalid alt text.`)
+    return
+  }
+  if (photo.caption === '' && !photo.alt?.trim()) {
+    failures.push(`${label}: missing alt text for uncaptioned photo.`)
+    return
+  }
+  await verifyImage(photo, label)
 }
 
 async function verifyGallery(slug, gallery, expected) {
@@ -113,27 +126,8 @@ async function verifyGallery(slug, gallery, expected) {
   const photos = Array.isArray(gallery?.photos) ? gallery.photos : []
   if (!gallery || !Array.isArray(gallery.photos)) failures.push(`${label}: missing gallery photos.`)
   if (photos.length !== expected) failures.push(`${label}: manifest count ${photos.length}, expected ${expected}.`)
-  try {
-    const response = await fetch(`https://bronsonavila.dev/api/galleries/${slug}`, {
-      signal: AbortSignal.timeout(60_000)
-    })
-    if (!response.ok) throw new Error()
-    const { images } = await response.json()
-    if (!Array.isArray(images)) throw new Error()
-    console.log(`${label}: expected ${expected}, manifest ${photos.length}, live ${images.length}`)
-    if (images.length !== expected) failures.push(`${label}: live count ${images.length}, expected ${expected}.`)
-    if (photos.length !== images.length) failures.push(`${label}: manifest and live counts differ.`)
-    for (let index = 0; index < Math.max(photos.length, images.length); index++) {
-      const local = photos[index]
-      const live = images[index]
-      if (!local || !live || local.id !== live.id) failures.push(`${label}: photo ${index + 1} ID/order mismatch.`)
-      if (local && live && local.caption !== live.description)
-        failures.push(`${label}: photo ${index + 1} caption mismatch.`)
-    }
-  } catch {
-    failures.push(`${label}: live API request failed or returned an invalid response; manifest count ${photos.length}.`)
-  }
-  await verifyPhoto(gallery?.cover, `${label} cover`)
+  console.log(`${label}: expected ${expected}, manifest ${photos.length}`)
+  await verifyImage(gallery?.cover, `${label} cover`)
   for (const [index, photo] of photos.entries()) await verifyPhoto(photo, `${label} photo ${index + 1}`)
 }
 
@@ -149,18 +143,23 @@ async function main() {
   }
   for (const image of Object.values(projectImages)) {
     await verifyVariant(image, 'public/projects/')
-    await verifyBlur(image, 'public/projects/')
     if (image.width > 1600) failures.push('public/projects/: thumbnail exceeds 1600 pixels wide.')
   }
   if (failures.length) {
     console.error(`${failures.length} verification failures:\n${failures.map((failure) => `- ${failure}`).join('\n')}`)
     process.exitCode = 1
   } else {
-    console.log('Verified 3 galleries and 5 project thumbnails.')
+    const galleries = Object.keys(galleryPhotos).length
+    const photos = Object.values(galleryPhotos).reduce((total, gallery) => total + gallery.photos.length, 0)
+    console.log(
+      `Verified ${galleries} galleries (${photos} photos) and ${Object.keys(projectImages).length} project thumbnails.`
+    )
   }
 }
 
 main().catch(() => {
-  console.error('Could not read or validate src/content/galleries.generated.ts. Run the full export first.')
+  console.error(
+    'Could not read or validate src/content/galleries.generated.ts. After editing local photos, update the manifest and rerun this check.'
+  )
   process.exitCode = 1
 })

@@ -9,30 +9,19 @@ export type Site = {
   description: string
   lede: string
   about: string[] // About paragraphs, first person, in display order (addition to the contract)
-  location: string // 'Honolulu, HI · HST'
   availability: string // 'Need a website, an app, or an AI tool? Get in touch.'
   resumeHref: '/resume'
-  email: string
   links: { github: string; linkedin: string; consultancy: string }
-}
-
-export type Outcome = {
-  text: string
-  metric?: string // '$600K', '25s → 5s'; set in mono; must appear on the resume
 }
 
 export type Role = {
   id: string
   org: string // consecutive roles with the same org are grouped in the ledger
   orgNote?: string // 'acquired by DoorDash'
-  orgUrl?: string
   title: string
   summary: string // one short line, shown under the role in the Experience ledger
   start: YearMonth
   end: YearMonth | null // null = Present
-  location: string
-  outcomes: Outcome[] // 2–3
-  tech: string[] // at most 5
 }
 
 export type ProjectImage = { src: string; width: number; height: number; alt: string }
@@ -41,7 +30,6 @@ export type Project = {
   slug: string
   name: string
   hook: string
-  tech: string[]
   links: { live?: string; source?: string }
   image?: ProjectImage // a screenshot in public/projects; a project without one draws its own plate
 }
@@ -49,13 +37,14 @@ export type Project = {
 export type ImageVariant = { src: string; width: number; height: number }
 
 export type GalleryPhoto = {
-  id: string // Contentful sys.id, kept for parity checks
+  id: string // stable key
   caption: string // '' when none; never invented
-  alt: string
+  alt?: string // only on uncaptioned photos, where the dialog falls back to it
   variants: ImageVariant[] // ascending: 960w, 1920w (smaller if the original is smaller)
   blurDataURL: string
 }
 
 export type GallerySlug = 'kyiv' | 'chernobyl' | 'appalachian-trail'
-export type GalleryMeta = { slug: GallerySlug; title: string; year: string; intro: string }
-export type Gallery = GalleryMeta & { cover: GalleryPhoto; photos: GalleryPhoto[] } // display order
+export type GalleryMeta = { slug: GallerySlug; title: string; year: string }
+export type GalleryCover = Pick<GalleryPhoto, 'variants' | 'blurDataURL'>
+export type Gallery = GalleryMeta & { cover: GalleryCover; photos: GalleryPhoto[] } // display order

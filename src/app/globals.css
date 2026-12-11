@@ -70,7 +70,6 @@
   --glare: #ddeae40c;
   --photo-glint: #ddeae41c;
   --gallery-shadow: #111c1e78;
-  /* Which icon the theme switch shows: the mode a click goes to. */
 
   /* WebGL RGB vectors are lighting/material values, read only when the theme changes.
      --folio-ground is the lit floor the folio stands on, as it shows at rest. */

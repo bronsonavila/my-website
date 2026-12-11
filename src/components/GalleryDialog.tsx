@@ -10,40 +10,53 @@ import { useSwipeNavigation } from '@/hooks/useSwipeNavigation'
 import { setSkyPaused } from '@/lib/sky'
 import { cn } from '@/lib/utils'
 
+type PhotoFrameStatus = 'loading' | 'loaded' | 'failed'
+
 function GalleryPhotoFrame({ photo, title }: { photo: GalleryPhoto; title: string }) {
-  const [loaded, setLoaded] = useState(false)
+  const [status, setStatus] = useState<PhotoFrameStatus>('loading')
   const imageRef = useRef<HTMLImageElement | null>(null)
   const frameIdRef = useRef<number | null>(null)
+
+  const cancelReveal = useCallback(() => {
+    if (frameIdRef.current !== null) {
+      window.cancelAnimationFrame(frameIdRef.current)
+      frameIdRef.current = null
+    }
+  }, [])
 
   const reveal = useCallback(() => {
     if (frameIdRef.current !== null) return
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setLoaded(true)
+      setStatus('loaded')
 
       return
     }
 
     frameIdRef.current = window.requestAnimationFrame(() => {
       frameIdRef.current = null
-      setLoaded(true)
+      setStatus('loaded')
     })
   }, [])
+
+  const fail = useCallback(() => {
+    cancelReveal()
+    setStatus('failed')
+  }, [cancelReveal])
 
   useEffect(() => {
     const img = imageRef.current
 
-    if (img && img.complete && img.naturalWidth > 0) {
-      reveal()
-    }
-
-    return () => {
-      if (frameIdRef.current !== null) {
-        window.cancelAnimationFrame(frameIdRef.current)
-        frameIdRef.current = null
+    if (img?.complete) {
+      if (img.naturalWidth > 0) {
+        reveal()
+      } else {
+        fail()
       }
     }
-  }, [reveal])
+
+    return cancelReveal
+  }, [cancelReveal, fail, reveal])
 
   return (
     <>
@@ -51,7 +64,11 @@ function GalleryPhotoFrame({ photo, title }: { photo: GalleryPhoto; title: strin
         aria-hidden="true"
         className={cn(
           'pointer-events-none absolute inset-0 bg-contain bg-center bg-no-repeat transition-opacity duration-150 ease-out motion-reduce:transition-none motion-reduce:delay-0',
-          loaded ? 'opacity-0 delay-200' : 'opacity-100 delay-0'
+          status === 'loaded'
+            ? 'opacity-0 delay-200'
+            : status === 'failed'
+              ? 'opacity-0 delay-0'
+              : 'opacity-100 delay-0'
         )}
         style={{ backgroundImage: `url(${photo.blurDataURL})` }}
       />
@@ -64,15 +81,22 @@ function GalleryPhotoFrame({ photo, title }: { photo: GalleryPhoto; title: strin
         alt={photo.caption || photo.alt || title}
         className={cn(
           'absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ease-out motion-reduce:transition-none',
-          loaded ? 'opacity-100' : 'opacity-0'
+          status === 'loaded' ? 'opacity-100' : 'opacity-0'
         )}
         decoding="async"
         draggable={false}
         fetchPriority="high"
         loading="eager"
+        onError={fail}
         onLoad={reveal}
         sizes={galleryImageSizes}
       />
+
+      {status === 'failed' && (
+        <p className="text-muted-foreground absolute inset-0 grid place-items-center px-4 text-center text-[0.8125rem] sm:text-[0.875rem]">
+          {"This photo didn't load."}
+        </p>
+      )}
     </>
   )
 }
@@ -221,7 +245,7 @@ export function GalleryDialog({
 
             <button
               aria-label="Previous"
-              className="hover:bg-accent hover:border-faint/40 col-[1] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 relative col-[1] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 before:absolute before:inset-[-3px] before:content-[''] hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11 sm:before:hidden"
               disabled={photos.length <= 1}
               onClick={handlePrevious}
               type="button"
@@ -253,7 +277,7 @@ export function GalleryDialog({
             <button
               ref={nextButtonRef}
               aria-label="Next"
-              className="hover:bg-accent hover:border-faint/40 col-[3] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 relative col-[3] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 before:absolute before:inset-[-3px] before:content-[''] hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11 sm:before:hidden"
               disabled={photos.length <= 1}
               onClick={handleNext}
               type="button"
@@ -263,7 +287,7 @@ export function GalleryDialog({
 
             <DialogClose
               ref={closeButtonRef}
-              className="hover:bg-accent hover:border-faint/40 col-[3] row-[1] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent opacity-80 transition-[opacity,background-color,border-color] hover:opacity-100 motion-reduce:transition-none sm:h-11 sm:w-11"
+              className="hover:bg-accent hover:border-faint/40 relative col-[3] row-[1] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent opacity-80 transition-[opacity,background-color,border-color] before:absolute before:inset-[-3px] before:content-[''] hover:opacity-100 motion-reduce:transition-none sm:h-11 sm:w-11 sm:before:hidden"
             >
               <X aria-hidden="true" className="h-4 w-4" />
               <span className="sr-only">Close</span>
