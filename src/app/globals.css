@@ -1039,6 +1039,106 @@
   }
 }
 
+/* Gallery lightbox on a phone held sideways. The stacked layout leaves the photo a thin strip, so
+   the lightbox fills the screen: the photo takes the full height on the left, and a side column
+   holds the title and close button at the top, the caption in the middle, and the progress line,
+   count and arrows at the bottom. Unlayered so it outranks the stacked layout's utilities. */
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  .gallery-sheet {
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .gallery-stage {
+    width: 100vw;
+    max-width: none;
+  }
+
+  .gallery-grid {
+    --gallery-side: clamp(11.5rem, 26vw, 15rem);
+    height: 100dvh;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, calc(var(--gallery-side) - 5.5rem)) 2.75rem 2.75rem;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    column-gap: 0;
+    row-gap: 0.75rem;
+    padding-block: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-bottom));
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .gallery-head {
+    display: contents;
+  }
+
+  .gallery-title {
+    grid-column: 3 / 5;
+    grid-row: 1;
+    align-self: center;
+    line-height: 1.6;
+  }
+
+  .gallery-count {
+    grid-column: 3;
+    grid-row: 4;
+    align-self: center;
+  }
+
+  .gallery-photo {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+
+  .gallery-prev,
+  .gallery-next {
+    grid-row: 4;
+    justify-self: end;
+  }
+
+  .gallery-prev {
+    grid-column: 4;
+  }
+
+  .gallery-next {
+    grid-column: 5;
+  }
+
+  .gallery-close {
+    grid-column: 5;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .gallery-progress {
+    grid-column: 3 / 6;
+    grid-row: 3;
+  }
+
+  /* A long caption scrolls inside its column rather than being cut off. */
+  .gallery-caption {
+    grid-column: 3 / 6;
+    grid-row: 2;
+    display: block;
+    height: auto;
+    align-self: stretch;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    text-align: left;
+  }
+
+  .gallery-caption > p {
+    display: block;
+    max-width: none;
+    min-height: 0;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+}
+
 @keyframes rule-arrive {
   0% {
     transform: scaleX(0);

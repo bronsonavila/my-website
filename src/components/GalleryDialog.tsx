@@ -214,7 +214,7 @@ export function GalleryDialog({
 
       <DialogContent
         aria-describedby={undefined}
-        className="bg-background/95 border-border/80 border p-0"
+        className="gallery-sheet bg-background/95 border-border/80 border p-0"
         ref={placeOrigin}
         onOpenAutoFocus={(event) => {
           event.preventDefault()
@@ -226,14 +226,15 @@ export function GalleryDialog({
           }
         }}
       >
-        <div className="relative mx-auto w-[100vw] lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
-          <div className="grid max-h-[78dvh] grid-cols-[auto_1fr_auto] grid-rows-[auto_1fr_auto_auto] items-center gap-x-2 gap-y-2 p-3 sm:gap-x-4 sm:gap-y-3 sm:p-4 lg:max-h-[84dvh] lg:gap-x-6 lg:gap-y-3 lg:p-6 xl:max-h-[90dvh] 2xl:max-h-[94dvh]">
-            <div className="col-[1/3] row-[1] flex items-baseline justify-between gap-4 pl-1 sm:pl-2">
-              <DialogTitle className="text-faint font-mono text-[0.6875rem] font-normal tracking-[0.14em] uppercase">
-                {`${title} · ${year}`}
+        <div className="gallery-stage relative mx-auto w-[100vw] lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
+          <div className="gallery-grid grid max-h-[78dvh] grid-cols-[auto_1fr_auto] grid-rows-[auto_1fr_auto_auto] items-center gap-x-2 gap-y-2 p-3 sm:gap-x-4 sm:gap-y-3 sm:p-4 lg:max-h-[84dvh] lg:gap-x-6 lg:gap-y-3 lg:p-6 xl:max-h-[90dvh] 2xl:max-h-[94dvh]">
+            <div className="gallery-head col-[1/3] row-[1] flex items-baseline justify-between gap-4 pl-1 sm:pl-2">
+              <DialogTitle className="gallery-title text-faint font-mono text-[0.6875rem] font-normal tracking-[0.14em] uppercase">
+                {/* Non-breaking around the dot: a narrow column wraps the title's words, never "· year" alone. */}
+                {`${title}\u00a0·\u00a0${year}`}
               </DialogTitle>
 
-              <div className="font-mono text-[0.75rem] tabular-nums">
+              <div className="gallery-count font-mono text-[0.75rem] tabular-nums">
                 <span aria-live="polite" aria-atomic="true" className="sr-only">
                   Photo {index + 1} of {photos.length}
                 </span>
@@ -245,7 +246,7 @@ export function GalleryDialog({
 
             <button
               aria-label="Previous"
-              className="hover:bg-accent hover:border-faint/40 relative col-[1] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 before:absolute before:inset-[-3px] before:content-[''] hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11 sm:before:hidden"
+              className="gallery-prev hover:bg-accent hover:border-faint/40 relative col-[1] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-start rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 before:absolute before:inset-[-3px] before:content-[''] hover:-translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11 sm:before:hidden"
               disabled={photos.length <= 1}
               onClick={handlePrevious}
               type="button"
@@ -255,7 +256,7 @@ export function GalleryDialog({
 
             <div
               {...swipeHandlers}
-              className="relative col-[1/4] row-[2] -mx-3 aspect-[3/2] h-full w-[calc(100%+1.5rem)] touch-pan-y overflow-hidden outline-none select-none sm:col-[2] sm:mx-auto sm:w-full sm:rounded-sm"
+              className="gallery-photo relative col-[1/4] row-[2] -mx-3 aspect-[3/2] h-full w-[calc(100%+1.5rem)] touch-pan-y overflow-hidden outline-none select-none sm:col-[2] sm:mx-auto sm:w-full sm:rounded-sm"
             >
               {current && (
                 <div
@@ -277,7 +278,7 @@ export function GalleryDialog({
             <button
               ref={nextButtonRef}
               aria-label="Next"
-              className="hover:bg-accent hover:border-faint/40 relative col-[3] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 before:absolute before:inset-[-3px] before:content-[''] hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11 sm:before:hidden"
+              className="gallery-next hover:bg-accent hover:border-faint/40 relative col-[3] row-[4] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent transition-[background-color,border-color,transform] duration-200 before:absolute before:inset-[-3px] before:content-[''] hover:translate-x-0.5 disabled:opacity-35 motion-reduce:transition-none sm:row-[2] sm:h-11 sm:w-11 sm:before:hidden"
               disabled={photos.length <= 1}
               onClick={handleNext}
               type="button"
@@ -287,20 +288,23 @@ export function GalleryDialog({
 
             <DialogClose
               ref={closeButtonRef}
-              className="hover:bg-accent hover:border-faint/40 relative col-[3] row-[1] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent opacity-80 transition-[opacity,background-color,border-color] before:absolute before:inset-[-3px] before:content-[''] hover:opacity-100 motion-reduce:transition-none sm:h-11 sm:w-11 sm:before:hidden"
+              className="gallery-close hover:bg-accent hover:border-faint/40 relative col-[3] row-[1] inline-flex h-10 w-10 items-center justify-center justify-self-end rounded-sm border border-transparent opacity-80 transition-[opacity,background-color,border-color] before:absolute before:inset-[-3px] before:content-[''] hover:opacity-100 motion-reduce:transition-none sm:h-11 sm:w-11 sm:before:hidden"
             >
               <X aria-hidden="true" className="h-4 w-4" />
               <span className="sr-only">Close</span>
             </DialogClose>
 
-            <div aria-hidden="true" className="bg-border col-[1/4] row-[3] h-px w-full overflow-hidden sm:col-[2]">
+            <div
+              aria-hidden="true"
+              className="gallery-progress bg-border col-[1/4] row-[3] h-px w-full overflow-hidden sm:col-[2]"
+            >
               <div
                 className="bg-foreground/65 h-full w-full origin-left transition-transform duration-500 ease-[var(--ease-quiet)] motion-reduce:transition-none"
                 style={{ transform: `scaleX(${rollProgress})` }}
               />
             </div>
 
-            <div className="col-[2] row-[4] flex h-[4.5em] items-center justify-center text-center text-[0.8125rem] sm:col-[1/4] sm:h-auto sm:items-start sm:px-4 sm:text-[0.875rem]">
+            <div className="gallery-caption col-[2] row-[4] flex h-[4.5em] items-center justify-center text-center text-[0.8125rem] sm:col-[1/4] sm:h-auto sm:items-start sm:px-4 sm:text-[0.875rem]">
               <p className="text-muted-foreground line-clamp-3 max-w-[52ch] leading-[1.5] sm:line-clamp-2 sm:min-h-[3em]">
                 {current?.caption}
               </p>
