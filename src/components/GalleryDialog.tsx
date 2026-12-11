@@ -58,39 +58,52 @@ function GalleryPhotoFrame({ photo, title }: { photo: GalleryPhoto; title: strin
     return cancelReveal
   }, [cancelReveal, fail, reveal])
 
+  const { width, height } = photo.variants[photo.variants.length - 1]
+
+  // The placeholder and the photo share one box cut to the photo's own shape, as large as fits the
+  // frame. Without it the placeholder (a 16x11 thumbnail) was laid out against the whole frame, and
+  // where the frame is much taller than the photo (a phone held sideways) its scaled-up edges showed
+  // as a blurred band above and below the photo while it faded in.
   return (
     <>
-      <div
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute inset-0 bg-contain bg-center bg-no-repeat transition-opacity duration-150 ease-out motion-reduce:transition-none motion-reduce:delay-0',
-          status === 'loaded'
-            ? 'opacity-0 delay-200'
-            : status === 'failed'
-              ? 'opacity-0 delay-0'
-              : 'opacity-100 delay-0'
-        )}
-        style={{ backgroundImage: `url(${photo.blurDataURL})` }}
-      />
+      <div className="[container-type:size] absolute inset-0 grid place-items-center">
+        <div
+          className="relative overflow-hidden"
+          style={{ aspectRatio: `${width} / ${height}`, width: `min(100cqw, 100cqh * ${width / height})` }}
+        >
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-150 ease-out motion-reduce:transition-none motion-reduce:delay-0',
+              status === 'loaded'
+                ? 'opacity-0 delay-200'
+                : status === 'failed'
+                  ? 'opacity-0 delay-0'
+                  : 'opacity-100 delay-0'
+            )}
+            style={{ backgroundImage: `url(${photo.blurDataURL})` }}
+          />
 
-      {/* Exported WebP variants already supply responsive image optimization. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={imageRef}
-        {...getGalleryImageSources(photo)}
-        alt={photo.caption || photo.alt || title}
-        className={cn(
-          'absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ease-out motion-reduce:transition-none',
-          status === 'loaded' ? 'opacity-100' : 'opacity-0'
-        )}
-        decoding="async"
-        draggable={false}
-        fetchPriority="high"
-        loading="eager"
-        onError={fail}
-        onLoad={reveal}
-        sizes={galleryImageSizes}
-      />
+          {/* Exported WebP variants already supply responsive image optimization. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={imageRef}
+            {...getGalleryImageSources(photo)}
+            alt={photo.caption || photo.alt || title}
+            className={cn(
+              'absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ease-out motion-reduce:transition-none',
+              status === 'loaded' ? 'opacity-100' : 'opacity-0'
+            )}
+            decoding="async"
+            draggable={false}
+            fetchPriority="high"
+            loading="eager"
+            onError={fail}
+            onLoad={reveal}
+            sizes={galleryImageSizes}
+          />
+        </div>
+      </div>
 
       {status === 'failed' && (
         <p className="text-muted-foreground absolute inset-0 grid place-items-center px-4 text-center text-[0.8125rem] sm:text-[0.875rem]">
