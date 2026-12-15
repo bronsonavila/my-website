@@ -1,10 +1,10 @@
 // Prints resume/resume.html to public/resume.pdf with headless Chrome.
-// Usage: pnpm resume [--variant <a|b|c|d>] [--out <path>]
+// Usage: pnpm resume [--out <path>]
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import puppeteer from 'puppeteer-core'
 
-const { values } = parseArgs({ options: { variant: { type: 'string' }, out: { type: 'string' } } })
+const { values } = parseArgs({ options: { out: { type: 'string' } } })
 const root = new URL('..', import.meta.url)
 const file = (path) => fileURLToPath(new URL(path, root))
 
@@ -19,7 +19,6 @@ const browser = await puppeteer.launch({
 try {
   const page = await browser.newPage()
   await page.goto(`file://${file('resume/resume.html')}`, { waitUntil: 'load' })
-  if (values.variant) await page.evaluate((v) => (document.documentElement.dataset.v = v), values.variant)
   await page.evaluate(() => document.fonts.ready)
   await page.pdf({
     path: values.out ?? file('public/resume.pdf'),

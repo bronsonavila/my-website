@@ -70,8 +70,8 @@
         <div>
           <dt>Platforms &amp; Services:</dt>
           <dd>
-            AWS, Google Cloud, Vercel, Netlify, Cloudflare R2, Supabase, Contentful, Squarespace, Okta, Sentry, Snyk,
-            Mapbox, Docker
+            AWS, Google Cloud, Vercel, Netlify, Cloudflare, Supabase, Contentful, Squarespace, Okta, Sentry, Snyk,
+            Mapbox
           </dd>
         </div>
         <div>
@@ -84,7 +84,7 @@
         </div>
         <div>
           <dt>Tooling:</dt>
-          <dd>Git, Cursor, Figma, Storybook, Vite, Rsbuild, Webpack, Puppeteer, Ahrefs, n8n</dd>
+          <dd>Git, Docker, Cursor, Figma, Storybook, Vite, Rsbuild, Webpack, Puppeteer, Ahrefs, n8n</dd>
         </div>
         <div>
           <dt>Core Competencies:</dt>
@@ -108,17 +108,18 @@
           </div>
           <ul>
             <li>
-              Built a multi-tenant RAG service for organizations in Hawaii, providing AI-generated answers to questions
-              from their own documents. Each answer cites the exact page and opens the document with the quote
-              highlighted.
+              Launched a multi-tenant RAG service now piloted by a Hawaii property management company (14 HOAs) and a
+              private school. Answers from each organization’s own documents cite the exact page and open the document
+              with the quote highlighted.
             </li>
             <li>
               Designed the document pipeline and the AWS infrastructure (CDK) behind a Python/FastAPI back-end, using
-              layout-aware extraction ensuring tables and multi-column pages read accurately.
+              layout-aware extraction so tables and multi-column pages read accurately.
             </li>
             <li>
               Protected answer quality with regression evaluations and automated tests for tenant isolation and access
-              control. Routed all customer data through zero-data-retention AI models.
+              control. Routed customer data only to zero-data-retention AI models and rate-limited the public demo with
+              Cloudflare.
             </li>
           </ul>
         </article>
@@ -131,7 +132,7 @@
             <li>
               Led the 2027 license renewal launch for the Hawaii State Bar Association and its thousands of member
               attorneys on its association management system. Rebuilt the online renewal form with custom JavaScript,
-              tested it end to end with Playwright, and built a Python pipeline that audits new renewal orders daily.
+              tested it end to end with Playwright, and built a Python pipeline for recurring audits of new orders.
             </li>
             <li>
               Built a custom translation integration for the Squarespace site of a legal services organization (The
@@ -166,8 +167,8 @@
           </div>
           <ul>
             <li>
-              Researched using AI to create accessible HTML versions of Excel and Word files for people with
-              disabilities, tested on over 1,000 documents through an automated pipeline. Ran vision-model experiments
+              Researched using AI to convert Excel and Word files into accessible HTML for people with disabilities,
+              testing the approach on over 1,000 documents through an automated pipeline. Ran vision-model experiments
               to find the most accurate and cost-effective way to describe charts and images for screen readers.
             </li>
           </ul>
@@ -199,7 +200,9 @@
               Incorporated end-to-end testing with Playwright by configuring the test runner and writing foundational
               tests.
             </li>
-            <li>Resolved security vulnerabilities reported by Snyk to ensure the company remained SOC 2 compliant.</li>
+            <li>
+              Resolved security vulnerabilities reported by Snyk to support the company’s ongoing SOC 2 compliance.
+            </li>
             <li>
               Evaluated in-browser spreadsheet solutions and integrated SpreadJS to provide Excel-like functionality,
               which was a key requirement in securing a $400,000 enterprise contract (Colgate).
@@ -210,10 +213,6 @@
               Material UI.
             </li>
             <li>Configured and maintained front-end deployment pipelines using Azure DevOps and GitHub Actions.</li>
-            <li>
-              Deployed a personal development instance of the Python/Django back-end on an AWS EC2 instance and used
-              MongoDB Atlas to directly modify data in QA for testing purposes.
-            </li>
             <li>
               Collaborated with product managers and designers in Figma to convert mockups into front-end features.
             </li>
@@ -233,8 +232,8 @@
               Led the front-end development and design of a demo website with GPT-4 integration on a 3-week deadline.
             </li>
             <li>
-              Led the integration of Sentry error monitoring to assist engineering and customer success teams in
-              identifying and resolving client-side issues, including complex Okta authentication bugs.
+              Integrated Sentry error monitoring to help engineering and customer success teams identify and resolve
+              client-side issues, including complex Okta authentication bugs.
             </li>
           </ul>
         </article>
@@ -253,8 +252,8 @@
           <ul>
             <li>
               Rebuilt the front-end of a customer-facing mobile ordering application by migrating the codebase from
-              AngularJS to React and using MobX for state management, which was part of a product overhaul leading to
-              the company's acquisition by DoorDash.
+              AngularJS to React and using MobX for state management, as part of a product overhaul ahead of the
+              company’s acquisition by DoorDash.
             </li>
             <li>
               Developed features for a React Native terminal application operated by “back-of-house” restaurant staff.
@@ -275,7 +274,7 @@
             <p class="meta">November 2018 – January 2021</p>
           </div>
           <ul>
-            <li>Developed responsive and accessible websites and web applications for noteworthy clients including:</li>
+            <li>Developed responsive and accessible websites and web applications for clients including:</li>
           </ul>
           <div class="client">
             <h5>American Cancer Society</h5>
@@ -310,8 +309,8 @@
             <ul>
               <li>
                 Built a WordPress plugin and Google Apps Script to synchronize the website’s PostgreSQL database with
-                450,000 cells of Google Sheets data to be used in populating front-end content, reducing a manual
-                process that once consumed hours of daily effort to an automated task completed within 90 seconds.
+                450,000 cells of Google Sheets data to populate front-end content, reducing a manual process that once
+                took hours of daily effort to an automated task completed in 90 seconds.
               </li>
             </ul>
           </div>
@@ -341,8 +340,8 @@
             through a Supabase edge function, processes GeoJSON, and displays active closures on a Mapbox map.
           </li>
           <li>
-            Used the Google Gemini API with structured output to score each relevant closure’s impact on a user-provided
-            driving plan with per-closure analysis.
+            Used the Google Gemini API with structured output to score and analyze each relevant closure’s impact on a
+            user-provided driving plan.
           </li>
         </ul>
       </article>

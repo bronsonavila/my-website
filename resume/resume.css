@@ -60,6 +60,9 @@ a {
 
 /* Header */
 header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
   padding-bottom: 9pt;
   border-bottom: 0.75pt solid var(--rule);
 }
@@ -76,8 +79,16 @@ h1 {
 }
 
 .contact {
-  margin-top: 5pt;
+  text-align: right;
+  line-height: 1.5;
   color: var(--soft);
+}
+
+/* The separator becomes a line break, so email and phone stack. */
+.contact .sep {
+  display: block;
+  height: 0;
+  overflow: hidden;
 }
 
 /* Sections */
@@ -86,8 +97,13 @@ section {
 }
 
 h2 {
-  font: 420 13pt/1.1 var(--serif);
-  margin-bottom: 4pt;
+  font: 600 9pt/1.2 var(--sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-bottom: 3pt;
+  border-bottom: 0.5pt solid var(--rule);
+  margin-bottom: 6pt;
   break-after: avoid;
 }
 
@@ -226,52 +242,4 @@ h5 {
 
 .nowrap {
   white-space: nowrap;
-}
-
-/* ---------- Variations ---------- */
-
-/* B: Geist only. */
-[data-v='b'] {
-  --serif: Geist, sans-serif;
-}
-
-[data-v='b'] h1 {
-  font-weight: 560;
-  font-size: 22pt;
-  letter-spacing: -0.02em;
-}
-
-[data-v='b'] h2 {
-  font-size: 12pt;
-  font-weight: 650;
-  letter-spacing: -0.005em;
-}
-
-/* D: Split header and small capital labels, closer to the original layout. */
-[data-v='d'] header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-}
-
-[data-v='d'] .contact {
-  text-align: right;
-  margin: 0;
-  line-height: 1.5;
-}
-
-[data-v='d'] .contact .sep {
-  display: block;
-  height: 0;
-  overflow: hidden;
-}
-
-[data-v='d'] h2 {
-  font: 600 9pt/1.2 var(--sans);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--accent);
-  padding-bottom: 3pt;
-  border-bottom: 0.5pt solid var(--rule);
-  margin-bottom: 6pt;
 }
