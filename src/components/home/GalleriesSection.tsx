@@ -48,7 +48,8 @@ export function GalleriesSection() {
                           alt=""
                           className="photo-cover absolute inset-0 h-full w-full object-cover brightness-[0.97] saturate-[0.92] transition-[filter] duration-[800ms] ease-[var(--ease-quiet)] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
                           decoding="async"
-                          loading="lazy"
+                          fetchPriority="low"
+                          loading="eager"
                           sizes="(min-width: 1344px) 300px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 96px"
                           style={{ backgroundImage: `url(${gallery.cover.blurDataURL})`, backgroundSize: 'cover' }}
                         />
