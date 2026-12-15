@@ -53,42 +53,47 @@
       <h2>Skills</h2>
       <dl class="skills">
         <div>
+          <dt>Languages:</dt>
+          <dd>TypeScript, JavaScript, Python, PHP, HTML, CSS, SCSS</dd>
+        </div>
+        <div>
+          <dt>AI:</dt>
+          <dd>RAG, LLM Evaluation, Google Gemini API, OpenRouter</dd>
+        </div>
+        <div>
           <dt>Front-End:</dt>
           <dd>
-            React, TypeScript, JavaScript, Next.js, Material UI, HTML, CSS, SCSS, Tailwind CSS, Radix UI, React Native,
-            AngularJS, Framer Motion, Highcharts, SpreadJS, StimulusJS, MobX, Redux, Nunjucks
+            React, Next.js, React Native, Material UI, Tailwind CSS, Radix UI, Framer Motion, Redux, MobX, Highcharts,
+            SpreadJS
           </dd>
         </div>
         <div>
           <dt>Back-End:</dt>
-          <dd>Node.js, Express, Python, FastAPI, Django, Wagtail, GraphQL, REST APIs, Hugo, WordPress, PHP</dd>
+          <dd>Node.js, FastAPI, Express, Django, GraphQL, REST APIs</dd>
         </div>
         <div>
           <dt>Databases:</dt>
-          <dd>PostgreSQL, MySQL, MongoDB, SQLite, Qdrant</dd>
+          <dd>PostgreSQL, Qdrant, MySQL, MongoDB, SQLite</dd>
         </div>
         <div>
-          <dt>Platforms &amp; Services:</dt>
-          <dd>
-            AWS, Google Cloud, Vercel, Netlify, Cloudflare, Supabase, Contentful, Squarespace, Okta, Sentry, Snyk,
-            Mapbox
-          </dd>
+          <dt>Cloud &amp; Services:</dt>
+          <dd>AWS (CDK), Google Cloud, Cloudflare, Vercel, Netlify, Supabase, Sentry, Okta, Snyk, Mapbox</dd>
         </div>
         <div>
-          <dt>AI:</dt>
-          <dd>Google Gemini API, OpenRouter, RAG, LLM Evaluation, Chrome DevTools MCP</dd>
+          <dt>CMS &amp; Site Builders:</dt>
+          <dd>WordPress, Wagtail, Contentful, Squarespace, Hugo</dd>
         </div>
         <div>
           <dt>CI/CD &amp; Testing:</dt>
-          <dd>GitHub Actions, Azure DevOps, Cypress, Playwright, Vitest</dd>
+          <dd>GitHub Actions, Azure DevOps, Playwright, Vitest, Cypress</dd>
         </div>
         <div>
-          <dt>Tooling:</dt>
-          <dd>Git, Docker, Cursor, Figma, Storybook, Vite, Rsbuild, Webpack, Puppeteer, Ahrefs, n8n</dd>
+          <dt>Developer Tools:</dt>
+          <dd>Git, Docker, Vite, Rsbuild, Webpack, Storybook, Figma, Cursor, Chrome DevTools MCP, Puppeteer, n8n</dd>
         </div>
         <div>
-          <dt>Core Competencies:</dt>
-          <dd>Web Accessibility, SEO, Serverless/Edge Computing, Web Scraping, Data Automation</dd>
+          <dt>Practices:</dt>
+          <dd>Web Accessibility, SEO (Ahrefs), Serverless/Edge Computing, Web Scraping, Data Automation</dd>
         </div>
       </dl>
     </section>
@@ -108,12 +113,11 @@
           </div>
           <ul>
             <li>
-              Built a multi-tenant RAG service for organizations in Hawaii, providing AI-generated answers to questions
-              from their own documents. Each answer cites the exact page and opens the document with the quote
-              highlighted.
+              Built a multi-tenant RAG service for Hawaii organizations that answers questions from their own documents.
+              Each answer cites the exact page and opens the document with the quote highlighted.
             </li>
             <li>
-              Designed the document pipeline and the AWS infrastructure (CDK) behind a Python/FastAPI back-end, using
+              Designed the document pipeline and AWS infrastructure (CDK) for a Python/FastAPI back-end. Used
               layout-aware extraction so tables and multi-column pages read accurately.
             </li>
             <li>
@@ -130,26 +134,23 @@
           </div>
           <ul>
             <li>
-              Led the 2027 license renewal launch for the Hawaii State Bar Association and its thousands of member
-              attorneys on its association management system. Rebuilt the online renewal form with custom JavaScript,
-              tested it end to end with Playwright, and built a Python pipeline for recurring audits of new orders.
+              Led the Hawaii State Bar Association’s 2027 license renewal launch on its association management system.
+              Rebuilt the online renewal form with custom JavaScript, tested it end to end with Playwright and built a
+              Python pipeline for recurring audits of new orders.
             </li>
             <li>
-              Built a custom translation integration for the Squarespace site of a legal services organization (The
-              Legal Clinic, Hawaii). Used the Google Cloud Translation API and Cloud Run to offer multi-language support
-              without the high fees of commercial SaaS alternatives, reducing projected expenses from over $300/month to
+              Added multi-language support to the Squarespace site of The Legal Clinic (Hawaii) with the Google Cloud
+              Translation API and Cloud Run instead of a paid SaaS service. Cut projected costs from over $300/month to
               under $30/month.
             </li>
             <li>
-              Increased total weekly Google Search impressions from ~50 to ~1,300 by performing an SEO overhaul for a
-              law firm’s website (August Law, Maui). Used Google Ads Keyword Planner and Ahrefs to expand the site into
-              targeted service pages with updated metadata and copy, enabling it to rank for high-intent local legal
-              queries.
+              Grew weekly Google Search impressions for a Maui law firm (August Law) from ~50 to ~1,300. Used Google Ads
+              Keyword Planner and Ahrefs to add targeted service pages and update metadata and copy for local legal
+              searches.
             </li>
             <li>
-              Built Cloudflare R2 presigned image handling for a case management platform designed for probation
-              agencies (CaseBase). Used batched requests and caching to reduce redundant network calls and improve UI
-              performance.
+              Built image handling with Cloudflare R2 presigned URLs for CaseBase, a case management platform for
+              probation agencies. Batched and cached requests to cut duplicate network calls and speed up the interface.
             </li>
           </ul>
         </article>
@@ -167,9 +168,9 @@
           </div>
           <ul>
             <li>
-              Researched using AI to convert Excel and Word files into accessible HTML for people with disabilities,
-              testing the approach on over 1,000 documents through an automated pipeline. Ran vision-model experiments
-              to find the most accurate and cost-effective way to describe charts and images for screen readers.
+              Researched whether AI could convert Excel and Word files into accessible HTML for people with disabilities
+              and built an automated pipeline to test it. Compared vision models on accuracy and cost when describing
+              charts and images for screen readers.
             </li>
           </ul>
         </article>
@@ -187,35 +188,23 @@
           </div>
           <ul>
             <li>
-              Improved the front-end of Klarity’s contract review platform by optimizing GraphQL queries and
-              implementing caching strategies with the CacheStorage API to reduce network traffic from large, repetitive
-              data fetches.
+              Reduced network traffic on Klarity’s contract review platform by tuning GraphQL queries and caching
+              responses with the CacheStorage API.
             </li>
             <li>
-              Migrated a 5-year-old ejected Create React App codebase to the Webpack-compatible Rsbuild tool, reducing
-              development server startup times from ~25 seconds to ~5 seconds, cutting production build times from ~8
-              minutes to ~2 minutes, and resolving dependency conflicts that unblocked a React 16 to 17 upgrade.
+              Migrated a 5-year-old ejected Create React App codebase to Rsbuild. Cut dev server startup from ~25 to ~5
+              seconds and production builds from ~8 to ~2 minutes. Resolved dependency conflicts that had blocked a
+              React 16 to 17 upgrade.
             </li>
+            <li>Set up Playwright end-to-end testing and wrote the first tests.</li>
+            <li>Fixed security vulnerabilities flagged by Snyk as part of SOC 2 compliance work.</li>
             <li>
-              Incorporated end-to-end testing with Playwright by configuring the test runner and writing foundational
-              tests.
+              Compared browser spreadsheet libraries and integrated SpreadJS for Excel-like features, a key requirement
+              for a $400,000 Colgate contract.
             </li>
-            <li>
-              Resolved security vulnerabilities reported by Snyk to support the company’s ongoing SOC 2 compliance.
-            </li>
-            <li>
-              Evaluated in-browser spreadsheet solutions and integrated SpreadJS to provide Excel-like functionality,
-              which was a key requirement in securing a $400,000 enterprise contract (Colgate).
-            </li>
-            <li>Renegotiated the annual SpreadJS licensing agreement to secure a 15% discount.</li>
-            <li>
-              Authored Cursor rules to enforce AI-assisted development best practices for React, TypeScript, and
-              Material UI.
-            </li>
+            <li>Renegotiated the annual SpreadJS license for a 15% discount.</li>
+            <li>Wrote Cursor rules to guide AI-assisted coding in React, TypeScript and Material UI.</li>
             <li>Configured and maintained front-end deployment pipelines using Azure DevOps and GitHub Actions.</li>
-            <li>
-              Collaborated with product managers and designers in Figma to convert mockups into front-end features.
-            </li>
           </ul>
         </article>
         <article>
@@ -225,15 +214,13 @@
           </div>
           <ul>
             <li>
-              Led Klarity’s WCAG 2.0 accessibility audit, drafted a VPAT-based Accessibility Conformance Report, and
-              resolved all outstanding issues to help secure a $600,000 enterprise contract (Google Cloud).
+              Led Klarity’s WCAG 2.0 accessibility audit, drafted a VPAT-based Accessibility Conformance Report and
+              fixed all open issues. This helped win a $600,000 Google Cloud contract.
             </li>
+            <li>Led front-end design and development for a GPT-4 demo website on a 3-week deadline.</li>
             <li>
-              Led the front-end development and design of a demo website with GPT-4 integration on a 3-week deadline.
-            </li>
-            <li>
-              Integrated Sentry error monitoring to help engineering and customer success teams identify and resolve
-              client-side issues, including complex Okta authentication bugs.
+              Set up Sentry error tracking so engineering and customer success teams could find and fix client-side
+              bugs, including Okta authentication issues.
             </li>
           </ul>
         </article>
@@ -251,13 +238,10 @@
           </div>
           <ul>
             <li>
-              Rebuilt the front-end of a customer-facing mobile ordering application by migrating the codebase from
-              AngularJS to React and using MobX for state management, as part of a product overhaul ahead of the
-              company’s acquisition by DoorDash.
+              Rebuilt the front-end of a customer-facing mobile ordering app, moving it from AngularJS to React with
+              MobX for state management.
             </li>
-            <li>
-              Developed features for a React Native terminal application operated by “back-of-house” restaurant staff.
-            </li>
+            <li>Built features for a React Native terminal app used by back-of-house restaurant staff.</li>
             <li>Wrote end-to-end tests in Cypress and maintained documentation in Confluence.</li>
           </ul>
         </article>
@@ -280,13 +264,13 @@
             <h5>American Cancer Society</h5>
             <ul>
               <li>
-                Led project management and front-end development for “The Cancer Atlas” by collaborating with client
-                contacts and an external design agency to deliver the WordPress site under budget and on time for its
-                unveiling at the 2019 World Cancer Leaders’ Summit.
+                Managed the project and led front-end development for “The Cancer Atlas” with client contacts and an
+                outside design agency. Delivered the WordPress site on time and under budget for the 2019 World Cancer
+                Leaders’ Summit.
               </li>
               <li>
-                Developed and shared a reusable JavaScript configuration template to simplify the Highcharts API, which
-                enabled the design team to create and style over 100 data visualizations independently.
+                Built a reusable JavaScript template for Highcharts so designers could create and style charts on their
+                own.
               </li>
             </ul>
           </div>
@@ -294,13 +278,13 @@
             <h5>McChrystal Group</h5>
             <ul>
               <li>
-                Led the front-end development of a single-page application by collaborating with a designer and project
-                manager to convert Figma mockups into a component library with React and Storybook, and supported
-                back-end development by configuring content models in Django and the Wagtail CMS.
+                Led front-end development of a single-page application. Worked with a designer and project manager to
+                turn Figma mockups into a React component library in Storybook. Configured content models in Django and
+                the Wagtail CMS.
               </li>
               <li>
-                Deployed the Storybook component library as a client-facing visual guide for CMS editors, and configured
-                AWS Lambda functions to allow integration with Lever and Mailchimp APIs.
+                Published the Storybook component library as a visual guide for CMS editors. Set up AWS Lambda functions
+                to connect the site to the Lever and Mailchimp APIs.
               </li>
             </ul>
           </div>
@@ -308,19 +292,15 @@
             <h5>Open Government Partnership</h5>
             <ul>
               <li>
-                Built a WordPress plugin and Google Apps Script to synchronize the website’s PostgreSQL database with
-                450,000 cells of Google Sheets data to populate front-end content, reducing a manual process that once
-                took hours of daily effort to an automated task completed in 90 seconds.
+                Built a WordPress plugin and Google Apps Script to sync Google Sheets data into the site’s PostgreSQL
+                database. Replaced hours of daily manual updates with an automated 90-second run.
               </li>
             </ul>
           </div>
           <div class="client">
             <h5>U.S. Chamber of Commerce</h5>
             <ul>
-              <li>
-                Performed quarterly updates and improvements on a microsite for the “Small Business Index” using the
-                Hugo static site generator, Tailwind CSS, and StimulusJS for lightweight interactivity.
-              </li>
+              <li>Updated the “Small Business Index” microsite each quarter with Hugo, Tailwind CSS and StimulusJS.</li>
             </ul>
           </div>
         </article>
@@ -336,12 +316,12 @@
         </div>
         <ul>
           <li>
-            Built and deployed a Next.js application on Vercel that fetches Hawaii DOT lane-closure data from ArcGIS
-            through a Supabase edge function, processes GeoJSON, and displays active closures on a Mapbox map.
+            Built a Next.js app on Vercel that maps active Hawaii DOT lane closures with Mapbox. Used a Supabase edge
+            function to fetch the data from ArcGIS and process the GeoJSON.
           </li>
           <li>
-            Used the Google Gemini API with structured output to score and analyze each relevant closure’s impact on a
-            user-provided driving plan.
+            Used structured output from the Google Gemini API to score and explain how each closure could affect a
+            planned drive.
           </li>
         </ul>
       </article>
@@ -352,12 +332,11 @@
         </div>
         <ul>
           <li>
-            Built a Node.js data pipeline that collects 12,000+ attorney profiles from the Hawaii State Bar directory on
-            a recurring basis and uses Gemini to normalize address fields into structured geographic data via the Google
-            Geocoding API.
+            Built a scheduled Node.js pipeline that collects attorney profiles from the Hawaii State Bar directory,
+            normalizes addresses with Gemini and geocodes them with the Google Geocoding API.
           </li>
           <li>
-            Developed a React/TypeScript front end with Vite and Material UI, including a searchable data grid,
+            Developed a React/TypeScript front-end with Vite and Material UI, including a searchable data grid,
             interactive charts, and CSV export.
           </li>
         </ul>
