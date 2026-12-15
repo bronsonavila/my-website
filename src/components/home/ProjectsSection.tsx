@@ -72,14 +72,15 @@ export function ProjectsSection() {
                   <span className="plate-sheet">
                     <span className="plate-media">
                       {project.image && (
-                        // One fixed-size WebP per project; the plate reserves its box.
+                        // One fixed-size WebP per project; the plate reserves its box. They load with the page, after everything else, so none is still loading when scrolled to.
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           alt={project.image.alt}
                           className="plate-art"
                           decoding="async"
                           height={project.image.height}
-                          loading="lazy"
+                          fetchPriority="low"
+                          loading="eager"
                           src={project.image.src}
                           width={project.image.width}
                         />
