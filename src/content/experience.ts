@@ -7,7 +7,7 @@ export const roles: Role[] = [
     org: 'Self-employed',
     title: 'Principal Engineer, MyHui AI',
     summary:
-      'Founded MyHui AI to help Hawaii organizations get answers from their own handbooks and policies. I run the whole business alone and build everything from the product to the servers it runs on.',
+      'Building a service for Hawaii organizations that answers questions from their own documents. Each answer cites the exact page and opens the document with the quote highlighted.',
     start: '2026-11',
     end: null
   },
@@ -16,7 +16,7 @@ export const roles: Role[] = [
     org: 'Self-employed',
     title: 'Technology Consultant',
     summary:
-      "Built websites and small tools for Hawaii businesses and nonprofits. These include low‑cost translation for a nonprofit's site and an SEO overhaul that made a law firm far more visible in Google Search.",
+      'Building websites, apps and AI tools for Hawaii organizations. Projects include a website translation tool for a nonprofit and Google Search improvements for a Maui law firm.',
     start: '2025-10',
     end: null
   },
@@ -25,7 +25,7 @@ export const roles: Role[] = [
     org: 'CivicPlus',
     title: 'AI Product Engineer',
     summary:
-      'Ran a feasibility study on whether AI could turn Excel and Word files into web pages that work with screen readers. The goal was to help local governments make their public documents usable for people with disabilities.',
+      'Researched how AI can turn Excel and Word files into accessible web pages for people with disabilities. Compared ways to describe charts and images for screen readers by accuracy and cost.',
     start: '2026-07',
     end: '2026-11'
   },
@@ -34,7 +34,7 @@ export const roles: Role[] = [
     org: 'Klarity',
     title: 'Senior Software Engineer',
     summary:
-      "Built features for Klarity's AI contract review platform used by enterprise customers such as Google Cloud and Colgate. Led an accessibility audit and added an Excel‑like spreadsheet that helped secure both contracts.",
+      "Built features for Klarity's AI contract review software used by enterprise customers such as Google Cloud and Colgate. Led an accessibility audit and integrated Excel-like spreadsheet features, which helped win both contracts.",
     start: '2022-07',
     end: '2025-10'
   },
@@ -44,7 +44,7 @@ export const roles: Role[] = [
     orgNote: 'acquired by DoorDash',
     title: 'Software Engineer',
     summary:
-      'Rebuilt the screens restaurant guests used to order on their phones without waiting for a server. The rebuild was part of the product overhaul that contributed to the acquisition of Bbot by DoorDash.',
+      'Rebuilt the customer-facing side of a mobile app for ordering food at restaurants. Also built features for an app used by restaurant staff.',
     start: '2021-01',
     end: '2022-02'
   },
@@ -54,7 +54,7 @@ export const roles: Role[] = [
     orgNote: 'Atlantic 57',
     title: 'Developer',
     summary:
-      "Built websites and interactive data projects for clients of The Atlantic's creative studio such as the American Cancer Society, the Open Government Partnership and McChrystal Group.",
+      "Built websites and web apps for clients of The Atlantic's creative consultancy such as the American Cancer Society, the Open Government Partnership and the U.S. Chamber of Commerce.",
     start: '2018-11',
     end: '2021-01'
   }
