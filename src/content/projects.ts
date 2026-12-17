@@ -26,7 +26,7 @@ export const projects: Project[] = [
   {
     slug: 'hawaii-attorney-database',
     name: 'Hawaii Attorney Database',
-    hook: 'Search and chart data on 12,000+ attorneys licensed in Hawaii. Look up any attorney or review statistics across a century of bar admissions.',
+    hook: 'Search and visualize data on 12,000+ attorneys licensed in Hawaii. Look up any attorney or review statistics across a century of bar admissions.',
     links: { live: 'https://www.hawaiiattorneydatabase.com/' },
     image: {
       ...projectImages['hawaii-attorney-database'],

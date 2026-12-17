@@ -8,7 +8,7 @@ export const site: Site = {
     'Bronson Avila is a software engineer in Honolulu who builds websites, apps, and AI tools. Before working in software, he practiced law in Hawaii.',
   lede: 'Software engineer in Honolulu. Former attorney.',
   about: [
-    'I build websites, apps, and AI tools. For over eight years, I have worked with software companies, large businesses, and nonprofits.',
+    'I build websites, apps, and AI tools, with over eight years of experience working with software companies, large businesses, and nonprofits.',
     'Before working in software, I practiced law in Hawaii: criminal defense, civil rights litigation, and legislative policy.'
   ],
   availability: 'Need a website, an app, or an AI tool? Get in touch.',
