@@ -15,6 +15,25 @@ export function getGalleryImageSources(photo: Pick<GalleryPhoto, 'variants'>) {
   }
 }
 
+const preloadedImages = new Set<string>()
+
+// Starts fetching a photo at the size the gallery dialog shows it, once per photo per page load.
+export function preloadGalleryImage(photo: Pick<GalleryPhoto, 'variants'>, fetchPriority: 'auto' | 'low' = 'low') {
+  const source = getGalleryImageSources(photo)
+
+  if (preloadedImages.has(source.src)) return
+
+  preloadedImages.add(source.src)
+
+  const image = new window.Image()
+
+  image.decoding = 'async'
+  image.fetchPriority = fetchPriority
+  image.sizes = galleryImageSizes
+  image.srcset = source.srcSet
+  image.src = source.src
+}
+
 let legacyCachesCleaned = false
 
 async function cleanLegacyCaches() {
@@ -80,16 +99,7 @@ export function useGalleryNavigation(photos: GalleryPhoto[], open: boolean, opti
 
     const neighbours = new Set([(index + 1) % photos.length, (index - 1 + photos.length) % photos.length])
 
-    for (const neighbour of neighbours) {
-      const source = getGalleryImageSources(photos[neighbour])
-      const image = new window.Image()
-
-      image.decoding = 'async'
-      image.fetchPriority = 'low'
-      image.sizes = galleryImageSizes
-      image.srcset = source.srcSet
-      image.src = source.src
-    }
+    for (const neighbour of neighbours) preloadGalleryImage(photos[neighbour])
   }, [photos, index, open])
 
   return { index, current: photos[index], goToPreviousImage, goToNextImage, resetNavigation }

@@ -3,7 +3,7 @@
 import { DialogTrigger } from '@/components/ui/dialog'
 import { GalleryDialog } from '@/components/GalleryDialog'
 import { galleries } from '@/content/galleries'
-import { getGalleryImageSources } from '@/hooks/useGalleryNavigation'
+import { getGalleryImageSources, preloadGalleryImage } from '@/hooks/useGalleryNavigation'
 import { useGalleryUrlSync } from '@/hooks/useGalleryUrlSync'
 import { Section } from './Section'
 import type { CSSProperties } from 'react'
@@ -32,6 +32,8 @@ export function GalleriesSection() {
                 <DialogTrigger asChild>
                   <button
                     aria-label={`Open ${gallery.title} gallery`}
+                    onFocus={() => preloadGalleryImage(gallery.photos[0], 'auto')}
+                    onPointerEnter={() => preloadGalleryImage(gallery.photos[0], 'auto')}
                     className="photo-link group grid w-full grid-cols-[6rem_1fr] items-center gap-5 text-left sm:block"
                     style={{ '--photo-order': index } as CSSProperties}
                     type="button"
