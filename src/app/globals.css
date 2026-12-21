@@ -420,7 +420,7 @@
     transition: color 320ms ease;
   }
 
-  /* Project catalog rows: pointer-lit divider hairline, responsive index & domain rule. */
+  /* Project catalog rows: pointer-lit divider hairline, responsive domain rule. */
   .project-row {
     position: relative;
   }
@@ -439,10 +439,6 @@
       transparent 100%
     );
     transition: opacity 450ms var(--ease-quiet);
-  }
-
-  .project-index {
-    transition: color 320ms ease;
   }
 
   .project-rule {
@@ -587,10 +583,6 @@
 
   .project-link:focus-visible .mh-link {
     stroke-opacity: 1;
-  }
-
-  .project-link:focus-visible .project-index {
-    color: var(--foreground);
   }
 
   .project-link:focus-visible .project-rule {
@@ -870,10 +862,6 @@
       opacity: 1;
     }
 
-    .project-link:hover .project-index {
-      color: var(--foreground);
-    }
-
     .project-link:hover .project-rule {
       width: 1.5rem;
       background: var(--faint);
@@ -1019,7 +1007,6 @@
     .role-years,
     .role-summary,
     .project-row::before,
-    .project-index,
     .project-rule,
     .plate-sheet,
     .plate-sheet::after,

@@ -42,16 +42,8 @@ export function ProjectsSection() {
                 target="_blank"
               >
                 <span className="reveal-item flex flex-col gap-1.5" style={{ '--stagger': index * 2 } as CSSProperties}>
-                  <span className="flex items-baseline justify-between gap-4">
-                    <span className="text-foreground flex items-baseline gap-2.5 font-medium">
-                      <span
-                        aria-hidden="true"
-                        className="project-index text-faint/65 font-mono text-[0.6875rem] font-normal tabular-nums"
-                      >
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="quiet-link-in">{project.name}</span>
-                    </span>
+                  <span className="flex items-center justify-between gap-4">
+                    <span className="quiet-link-in text-foreground font-medium">{project.name}</span>
                     <Arrow className="lg:hidden" />
                   </span>
 
