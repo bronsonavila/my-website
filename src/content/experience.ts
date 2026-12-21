@@ -24,8 +24,7 @@ export const roles: Role[] = [
     id: 'civicplus',
     org: 'CivicPlus',
     title: 'AI Product Engineer',
-    summary:
-      'Researched how AI can turn Excel and Word files into accessible web pages for people with disabilities. Compared ways to describe charts and images for screen readers by accuracy and cost.',
+    summary: 'Built an automated system to test how well AI could turn Excel and Word files into accessible web pages.',
     start: '2026-07',
     end: '2026-11'
   },
