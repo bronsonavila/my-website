@@ -1320,6 +1320,7 @@
 }
 
 /* Contact fields show focus with their own drawn underline instead of a box. */
+.folio-control:focus-visible,
 .contact-input:focus-visible {
   outline: none;
 }

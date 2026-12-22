@@ -1338,6 +1338,7 @@ export function Folio({ className }: { className?: string }) {
         className="folio-control"
         hidden
         ref={controlRef}
+        tabIndex={-1}
         type="button"
       />
     </>
