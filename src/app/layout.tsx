@@ -48,10 +48,6 @@ export default function RootLayout({
       </head>
 
       <body className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-
         {children}
 
         <HashlessLinks />
