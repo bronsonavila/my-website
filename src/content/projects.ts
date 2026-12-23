@@ -16,7 +16,7 @@ export const projects: Project[] = [
   {
     slug: 'hi-lane-ai',
     name: 'HI Lane AI',
-    hook: 'See how lane closures across Hawaii affect your drive. Set your start and end points to see each closure on your route, and compare departure times through tomorrow.',
+    hook: 'See how lane closures across Hawaii affect your drive. Set your start and end points to see each closure on your route, and compare departure times.',
     links: { live: 'https://www.hilane.ai/' },
     image: {
       ...projectImages['hi-lane-ai'],
