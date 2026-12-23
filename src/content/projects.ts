@@ -16,11 +16,11 @@ export const projects: Project[] = [
   {
     slug: 'hi-lane-ai',
     name: 'HI Lane AI',
-    hook: 'See how lane closures across Hawaii affect your drive. Choose an island and set your start and end points to see each closure on your route over the next 24 hours.',
+    hook: 'See how lane closures across Hawaii affect your drive. Set your start and end points to see each closure on your route, and compare departure times through tomorrow.',
     links: { live: 'https://www.hilane.ai/' },
     image: {
       ...projectImages['hi-lane-ai'],
-      alt: "HI Lane AI: the closure list beside a map of Oahu with the day's lane closures traced along its roads."
+      alt: "HI Lane AI: a drive from Kapolei to Hawaii Kai with its lane closures by departure time, beside a map of the route with the closures marked."
     }
   },
   {

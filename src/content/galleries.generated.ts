@@ -912,7 +912,7 @@ export const projectImages: Record<string, ImageVariant> = {
     height: 951
   },
   'hi-lane-ai': {
-    src: '/projects/hi-lane-ai-9567de29.webp',
+    src: '/projects/hi-lane-ai-7c7a6b7d.webp',
     width: 1600,
     height: 960
   },
