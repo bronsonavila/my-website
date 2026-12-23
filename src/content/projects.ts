@@ -20,7 +20,7 @@ export const projects: Project[] = [
     links: { live: 'https://www.hilane.ai/' },
     image: {
       ...projectImages['hi-lane-ai'],
-      alt: "HI Lane AI: a drive from Kapolei to Hawaii Kai with its lane closures by departure time, beside a map of the route with the closures marked."
+      alt: 'HI Lane AI: a drive from Kapolei to Hawaii Kai with its lane closures by departure time, beside a map of the route with the closures marked.'
     }
   },
   {
