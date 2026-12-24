@@ -906,6 +906,11 @@ export const galleryPhotos: Record<GallerySlug, { cover: GalleryCover; photos: G
 }
 
 export const projectImages: Record<string, ImageVariant> = {
+  gptodo: {
+    src: '/projects/gptodo-e79cfce6.webp',
+    width: 1600,
+    height: 960
+  },
   'hawaii-attorney-database': {
     src: '/projects/hawaii-attorney-database-ebbe608b.webp',
     width: 1585,

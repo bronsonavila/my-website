@@ -9,7 +9,7 @@ import ts from 'typescript'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const expectedCounts = { kyiv: 18, chernobyl: 35, 'appalachian-trail': 30 }
-const projectSlugs = ['hawaii-attorney-database', 'hi-lane-ai', 'myhui-ai']
+const projectSlugs = ['gptodo', 'hawaii-attorney-database', 'hi-lane-ai', 'myhui-ai']
 const failures = []
 
 // Read literal data only. Do not execute the generated module or depend on its types file.

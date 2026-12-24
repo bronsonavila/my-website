@@ -32,5 +32,15 @@ export const projects: Project[] = [
       ...projectImages['hawaii-attorney-database'],
       alt: 'Hawaii Attorney Database: a bar chart of Hawaii bar admissions by year, 1917 to the present.'
     }
+  },
+  {
+    slug: 'gptodo',
+    name: 'GPToDo',
+    hook: 'Turn a photo of a list into a checklist you can edit and sort. Works with handwriting, printed pages and screenshots.',
+    links: { live: 'https://gptodo.app/' },
+    image: {
+      ...projectImages['gptodo'],
+      alt: 'GPToDo: a photo of a handwritten list on notepaper, beside the checklist made from it, with the crossed-out item checked off.'
+    }
   }
 ]
